@@ -1,72 +1,149 @@
-# DNA 🧬 Programming Language v0.5.0
+<h1 align="center">
+  <img src="docs/banner.svg" width="100%" alt="DNA Programming Language">
+</h1>
 
-A new experimental general-purpose native language with Python-style syntax, LLVM native output, explicit static typing, scoped ownership and no language garbage collector. DNA is the chosen project name; name uniqueness and trademark clearance have not been checked.
+<p align="center">
+  <strong>Python-style syntax · Static types · Native code via LLVM</strong>
+</p>
 
-## Native CLI (no Python, restricted bootstrap syntax)
+<p align="center">
+  <img src="https://img.shields.io/badge/version-0.5.0-53e5c2?style=flat-square" alt="Version 0.5.0">
+  <img src="https://img.shields.io/badge/status-experimental-b6a6ff?style=flat-square" alt="Experimental">
+  <a href="https://github.com/Tanvir-yzu/DNA_Programming_Language/actions/workflows/test.yml"><img src="https://github.com/Tanvir-yzu/DNA_Programming_Language/actions/workflows/test.yml/badge.svg" alt="Native compiler tests"></a>
+</p>
 
-From PowerShell at the extracted root:
+<p align="center">
+  <a href="#quick-start">Quick start</a> ·
+  <a href="#ownership-in-action">Ownership</a> ·
+  <a href="docs/language.md">Language reference</a> ·
+  <a href="docs/roadmap.md">Roadmap</a> ·
+  <a href="README_BN.md">বাংলা নির্দেশিকা</a>
+</p>
 
-```powershell
-.\native\build-native.cmd
-$env:Path = "$PWD\bin;$env:Path"
-dna --version
-dna run main.dna
+DNA is an experimental programming language that compiles to native executables. You declare function signatures, and the compiler infers local types. Each heap buffer has one owner, so DNA can free it when its scope ends without a garbage collector.
+
+## Quick start
+
+Choose a compiler and run the commands from the repository root.
+
+| Compiler | Use it for | Requirements |
+| --- | --- | --- |
+| [LLVM frontend](#llvm-frontend) | Indented syntax, ownership checks and optimized native builds | Python 3.10+, Clang/LLVM 17+ and a native linker |
+| [Native CLI](#native-cli) | Running the smaller brace-syntax subset without Python | A C compiler |
+
+> [!WARNING]
+> Only run trusted source files. Both compilers execute native code directly when you use `run`.
+
+### LLVM frontend
+
+Start with [ownership.dna](examples/ownership.dna). The program fills a four-element buffer with `[1, 2, 3, 4]`, replaces the first value with `10` and prints **`19`**.
+
+```sh
+python -m dna --version
+python -m dna check examples/ownership.dna
+python -m dna run examples/ownership.dna
 ```
 
-Expected output: 50. See native/README.md.
+Python runs the compiler. The resulting executable runs independently.
 
-## Run the full LLVM frontend
+<details>
+<summary><strong>Build an executable, export LLVM IR or run the tests</strong></summary>
 
-Extract the ZIP and open the extracted root in VS Code. Requires Python 3.10+ and Clang/LLVM 17+ with a native linker. On Windows x64, your existing Clang, Windows SDK, and MSVC installation can be used if configured.
+In Windows PowerShell with Clang, the Windows SDK and MSVC configured, run the following commands.
 
 ```powershell
-python --version
-clang --version
-python -m dna --version
-python -m dna check examples/hello.dna
-python -m dna run examples/ownership.dna
 python -m dna build examples/ownership.dna -O 3 -o ownership.exe
 .\ownership.exe
 python -m dna emit-ir examples/ownership.dna -o ownership.ll
 python -m unittest discover -s tests -v
 ```
 
-Local launcher: `.\dna.cmd run examples/modern.dna` on Windows; `sh dna.sh run examples/modern.dna` on Linux/macOS. On Linux x86-64 LLVM shared library and a system C linker can be used if Clang is not available. The compiler implementation uses Python, but the resulting native binary does not require Python. Windows and macOS are intended targets, not verified here.
+The local launchers also support the LLVM frontend. Try `.\dna.cmd run examples/modern.dna` on Windows or `sh dna.sh run examples/modern.dna` on Linux and macOS.
 
-## DNA source: main.dna
+On Linux x86-64, the LLVM shared library and a system C linker can be used when Clang is unavailable. See the [setup guide](SETUP.md) for more details.
 
-```text
+</details>
+
+### Native CLI
+
+The native driver translates [main.dna](main.dna) to C and runs it. The example adds `20` and `30` and prints **`50`**.
+
+**Windows PowerShell**
+
+```powershell
+.\native\build-native.cmd
+.\bin\dna.exe --version
+.\bin\dna.exe run main.dna
+```
+
+**Linux and macOS**
+
+```sh
+sh native/build-native.sh
+./bin/dna --version
+./bin/dna run main.dna
+```
+
+The native CLI supports a restricted brace syntax. Its `check` command checks translation and C syntax only. Use the LLVM frontend for ownership and full type checks. See the [native CLI guide](native/README.md) for compiler settings and platform notes.
+
+## Ownership in action
+
+This standalone LLVM example prints **`42`**. The indentation shows exactly where the mutable borrow ends.
+
+```python
 def main() -> int:
     data = heap(4)
     set(data, 0, 40)
     owned = move(data)
+
     if True:
         ref = borrow_mut(owned)
         set(ref, 1, 2)
+
     view = borrow(owned)
     print(get(view, 0) + get(view, 1))
     return 0
 ```
 
-Output: `42`. The exclusive borrow ends at block exit and the owned allocation is freed before return. No GC is used.
+| Operation | What changes |
+| --- | --- |
+| `move(data)` | Ownership passes to `owned`. Using `data` again is a compile error. |
+| `borrow_mut(owned)` | Only `ref` can access the buffer inside the block. |
+| `borrow(owned)` | After the block, `view` can read the buffer. Writes through it are rejected. |
+| `return 0` | DNA frees the owned buffer before returning. |
 
-## Implemented
+## Explore the language
 
-- Python-style indentation, inferred locals, immutable let, mutable variables, explicit typed functions, recursion, conditionals, while, short-circuit logic.
-- Int, Bool, String (immutable static literals), Void. Previous brace syntax accepted for compatibility.
-- Native LLVM code generation, optimization O0–O3 and IR export.
-- Checked arithmetic, bounds-checked stack and heap Int buffers, zero-initialized memory, allocation-failure check.
-- Heap ownership transfers via move, shared or exclusive lexical borrow, non-escaping references, automatic free on normal block/function exit.
-- Rejection of use-after-move, conflicting borrows, shared mutation, cross-scope moves, value copies and reference escapes.
-- 54 automated tests, including actual Linux native executions and a test-only linker wrapper checking 17 allocations and 17 frees, zero outstanding.
-- Optional syntax-highlighting extension source for VS Code in `vscode-dna/` (not published or live-tested).
+| Example | What to look for |
+| --- | --- |
+| [Hello, DNA!](examples/hello.dna) | A minimal program using the original brace syntax |
+| [Modern syntax](examples/modern.dna) | Typed functions, inferred locals, immutable `let` bindings and short-circuit logic |
+| [Fibonacci](examples/fibonacci.dna) | Recursive function calls |
+| [Buffers](examples/buffer.dna) | Indexed reads and writes |
+| [Ownership](examples/ownership.dna) | Heap allocation, moves and scoped borrows |
 
-## DNA-written compiler bootstrap
+The LLVM frontend supports `Int`, `Bool`, static `String` literals and `Void`. It checks arithmetic, buffer bounds and allocation failures. Stack and heap buffers start zeroed. Builds support optimization levels `-O0` through `-O3` and LLVM IR export.
 
-The `bootstrap/compiler.dna` compiler recompiles its own restricted brace-syntax subset through a C11 backend. A generated C seed and Linux/Windows rebuild scripts allow native rebuilding without Python after seeding. Stage2–stage4 emitted identical C bytes. See `bootstrap/README.md`. This is not yet a full self-hosted replacement for the main LLVM compiler or its ownership checks.
+### Current limits
 
-## Limitations
+- Heap buffers hold integers only. Their length is fixed at allocation time between 1 and 1,000,000 elements.
+- Moves stay within a block. Borrows are local aliases that cannot escape their scope.
+- Automatic cleanup applies to normal control flow. Traps terminate the process, and stack exhaustion remains possible. The compiler, backend and runtime are trusted and have no formal safety proof.
+- Floats, growable vectors, generics, structs, enums, user modules, a package registry, concurrency and arbitrary FFI remain unsupported.
 
-This is an experimental core, not a fully general Rust/Blood replacement. Heap buffers contain Int only and have runtime-selected fixed length (1–1,000,000). Moves are same-block only; borrows are lexical local aliases, not first-class reference types. No vector growth, generic types, structs/enums, floats, user-defined modules, package registry, async/concurrency, arbitrary FFI, or formal proof. Ownership checks are deliberately conservative; the compiler/backend/runtime are trusted. Trap terminates the process; cleanup guarantees concern normal control flow, not traps or process kills. Stack exhaustion and compiler bugs remain possible. No speed parity claim with Blood or Rattle.
+## Inside the compiler
 
-Run trusted source only; `run` executes native code directly. See the language reference, ownership design, roadmap, measured test report and benchmark in `docs/`.
+[The bootstrap compiler](bootstrap/compiler.dna) can compile its own restricted DNA subset through a C11 backend. A generated C seed supports rebuilds without Python on Linux and Windows. Stages 2 through 4 produced identical C output. The full LLVM frontend and ownership checks still use Python.
+
+The [recorded test run](docs/test-results.txt) passed 54 tests. A test-only linker wrapper counted 17 allocations and 17 frees, leaving no outstanding allocations.
+
+| Resource | Contents |
+| --- | --- |
+| [Language reference](docs/language.md) · [Ownership design](docs/ownership-design.md) | Syntax, type rules and memory management |
+| [Bootstrap guide](bootstrap/README.md) · [Build evidence](docs/bootstrap-evidence.txt) | Rebuild instructions and compiler stage comparisons |
+| [Benchmark data](docs/benchmark.json) · [Roadmap](docs/roadmap.md) | Recorded measurements and planned features |
+| [VS Code extension](vscode-dna/) | Optional syntax highlighting source, unpublished and untested in a live editor |
+
+---
+
+<sub>DNA is the project name. Name uniqueness and trademark clearance have not been checked.</sub>

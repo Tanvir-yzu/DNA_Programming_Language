@@ -1,0 +1,44 @@
+﻿<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 1200 288" width="1200" height="288" role="img" aria-labelledby="title">
+  <title id="title">DNA Programming Language</title>
+  <defs>
+    <linearGradient id="sky">
+      <stop stop-color="#081326"/>
+      <stop offset=".7" stop-color="#10284a"/>
+      <stop offset="1" stop-color="#19183c"/>
+    </linearGradient>
+    <pattern id="grid" width="24" height="24" patternUnits="userSpaceOnUse">
+      <circle cx="12" cy="12" r="1.2" fill="#9abcdc" opacity=".22"/>
+    </pattern>
+    <clipPath id="frame"><rect width="1200" height="288" rx="24"/></clipPath>
+    <g id="bases" stroke-width="5" stroke-linecap="round">
+      <path d="M20 -29V29 M40 -53V53 M60 -70V70 M80 -79V79 M100 -82V82 M120 -79V79 M140 -70V70 M160 -53V53 M180 -29V29" stroke="#81bfff" opacity=".44"/>
+      <path d="M40 -53V-8 M80 8V79 M120 -79V-8 M160 8V53" stroke="#53f4d3" opacity=".76"/>
+    </g>
+    <g id="helix">
+      <use xlink:href="#bases"/>
+      <use xlink:href="#bases" x="200"/>
+      <g fill="none" stroke-width="12">
+        <path d="M0 0Q100 -164 200 0T400 0" stroke="#a593ff"/>
+        <path d="M0 0Q100 164 200 0T400 0" stroke="#53f4d3"/>
+        <path d="M175 -35.875Q200 0 225 35.875" stroke="#a593ff"/>
+      </g>
+      <g fill="#fff" stroke-width="4">
+        <circle cx="100" cy="-82" r="8" stroke="#a593ff"/>
+        <circle cx="300" cy="-82" r="8" stroke="#53f4d3"/>
+      </g>
+    </g>
+  </defs>
+  <g clip-path="url(#frame)">
+    <rect width="1200" height="288" fill="url(#sky)"/>
+    <rect x="480" width="720" height="288" fill="url(#grid)"/>
+    <g transform="translate(511 246) rotate(-15)">
+      <use xlink:href="#helix"/>
+      <use xlink:href="#helix" x="400"/>
+    </g>
+    <g font-family="Arial, Helvetica, sans-serif">
+      <text x="64" y="163" font-size="138" font-weight="bold" letter-spacing="-5" fill="#f5faff">DNA</text>
+      <path d="M384 156h54" stroke="#53f4d3" stroke-width="14"/>
+      <text x="72" y="219" fill="#ade4fa" font-size="23" font-weight="bold" letter-spacing="5">PROGRAMMING LANGUAGE</text>
+    </g>
+  </g>
+</svg>
