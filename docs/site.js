@@ -1,5 +1,30 @@
 const byId = id => document.getElementById(id);
 
+// Keep the release page links usable when the API is offline or rate limited.
+async function loadDownloads() {
+  const repo = 'Tanvir-yzu/DNA_Programming_Language';
+  const response = await fetch('https://api.github.com/repos/' + repo + '/releases/latest');
+  if (!response.ok) return;
+  const {tag_name: tag, assets} = await response.json();
+  if (!/^v\d+\.\d+\.\d+$/.test(tag)) return;
+  const version = tag.slice(1);
+  const names = {
+    setup: 'DNA-Setup-' + version + '-windows-x64.exe',
+    zip: 'DNA-' + version + '-windows-x64.zip',
+    hash: 'SHA256SUMS.txt'
+  };
+  const url = 'https://github.com/' + repo + '/releases/download/' + tag + '/';
+  const files = new Map(assets.map(asset => [asset.name, asset]));
+  if (!Object.values(names).every(name => files.get(name)?.browser_download_url === url + name)) return;
+  for (const link of document.querySelectorAll('[data-file]')) {
+    link.href = url + names[link.dataset.file];
+  }
+  byId('version').textContent = 'DNA ' + tag;
+  byId('version').href = 'https://github.com/' + repo + '/releases/tag/' + tag;
+  byId('size').textContent = 'x64 · ' + (files.get(names.setup).size / 1e6).toFixed(1) + ' MB';
+}
+loadDownloads().catch(() => {});
+
 // Keep source text intact for selection and clipboard use.
 function highlight(el, text) {
   const tokens = /("[^"\n]*"|\b(?:def|return|fn|let|int)\b|\b(?:sum_to|main|print|println|heap|move|set|get)\b|\b\d+\b)/g;

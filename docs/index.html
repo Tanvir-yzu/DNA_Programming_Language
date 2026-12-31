@@ -53,6 +53,7 @@
 <body id="top">
 <svg class="icons" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
  <symbol id="external" viewBox="0 0 16 16"><path d="M3 13 13 3M4 3h9v9"/></symbol>
+ <symbol id="download" viewBox="0 0 20 20"><path d="M10 2v11m-5-5 5 5 5-5M2 13v4h16v-4"/></symbol>
  <symbol id="copy" viewBox="0 0 20 20"><rect x="7" y="7" width="10" height="11" rx="1"/><path d="M13 4V2H2v11h2"/></symbol>
  <symbol id="github" viewBox="0 0 24 24"><path fill="currentColor" stroke="none" d="M12 .7a11.6 11.6 0 0 0-3.67 22.6c.58.11.79-.25.79-.56v-2.2c-3.24.71-3.92-1.38-3.92-1.38-.53-1.35-1.29-1.71-1.29-1.71-1.05-.73.08-.71.08-.71 1.17.08 1.78 1.2 1.78 1.2 1.04 1.78 2.72 1.27 3.39.97.1-.75.4-1.27.74-1.56-2.59-.3-5.31-1.29-5.31-5.75 0-1.27.45-2.31 1.2-3.13-.12-.29-.52-1.48.11-3.09 0 0 .98-.31 3.2 1.2a11 11 0 0 1 5.83 0c2.22-1.51 3.2-1.2 3.2-1.2.63 1.61.23 2.8.11 3.09.74.82 1.2 1.86 1.2 3.13 0 4.47-2.73 5.45-5.32 5.74.42.36.79 1.07.79 2.16v3.24c0 .31.21.67.8.56A11.6 11.6 0 0 0 12 .7Z"/></symbol>
 </svg>
@@ -60,7 +61,7 @@
  <a class="brand" href="#top"><img src="./assets/mark.svg" width="35" height="35" alt="">DNA</a>
  <nav aria-label="Primary">
   <a href="#examples">Examples</a>
-  <a href="#setup">Install</a>
+  <a href="#setup">Download</a>
   <a href="#docs">Docs</a>
   <a href="https://github.com/Tanvir-yzu/DNA_Programming_Language" aria-label="DNA on GitHub"><svg><use href="#github"/></svg><span>GitHub</span></a>
  </nav>
@@ -75,7 +76,7 @@
    <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M6 4v12M14 4v12"/><path d="M5 3l11 7-11 7Z"/></svg>
   </button>
   <div class="intro">
-   <div class="release"><i></i> DNA <span>/</span> Experimental</div>
+   <div class="release"><i></i> <a id="version" href="https://github.com/Tanvir-yzu/DNA_Programming_Language/releases/latest">DNA</a> <span>/</span> Experimental</div>
    <h1><span class="sr-only">DNA Programming Language</span>
     <svg viewBox="0 0 472 180" aria-hidden="true">
      <path fill-rule="evenodd" d="M0 0H97Q147 0 147 52V128Q147 180 97 180H0ZM54 42V138H77Q93 138 93 120V60Q93 42 77 42Z"/>
@@ -86,8 +87,13 @@
    <p>DNA is a native programming language with <a href="#examples">Python-style syntax</a>, static types and <a href="#ownership">scoped ownership</a>.</p>
    <p class="sub">Compiles to machine code via LLVM.<br>No garbage collector.</p>
    <div class="actions">
-    <a class="primary" href="#setup">Get started <svg viewBox="0 0 20 20"><path d="M10 2v15m-7-7 7 7 7-7"/></svg></a>
-    <a href="https://github.com/Tanvir-yzu/DNA_Programming_Language"><svg><use href="#github"/></svg> View on GitHub</a>
+    <a class="primary" data-file="setup" href="https://github.com/Tanvir-yzu/DNA_Programming_Language/releases/latest"><svg aria-hidden="true"><use href="#download"/></svg>Download for Windows</a>
+    <a href="./getting-started/">Get started <svg aria-hidden="true"><use href="#external"/></svg></a>
+   </div>
+   <div class="downloads">
+    <span id="size">x64 · EXE</span>
+    <a data-file="zip" href="https://github.com/Tanvir-yzu/DNA_Programming_Language/releases/latest">Portable ZIP</a>
+    <a data-file="hash" href="https://github.com/Tanvir-yzu/DNA_Programming_Language/releases/latest/download/SHA256SUMS.txt">SHA-256</a>
    </div>
   </div>
  </section>
@@ -136,10 +142,13 @@ def main() -&gt; int:
  <section class="band" id="setup">
   <div class="rail">
    <small>03 / Install</small>
-   <h2>Install DNA</h2>
-   <a class="link" href="https://github.com/Tanvir-yzu/DNA_Programming_Language/releases/latest">Windows x64 installer ↗</a>
-   <p>Download the latest Setup EXE and verify its SHA-256 checksum. Windows builds are unsigned.</p>
-   <p>Install Git, Python 3.10+ and Clang/LLVM 17+ with a native linker. On Windows, configure MSVC Build Tools and the Windows SDK.</p>
+   <h2>Download DNA</h2>
+   <p>Windows x64 Setup can install missing tools via WinGet. Choose the ZIP for manual setup.</p>
+   <div class="actions">
+    <a class="primary" data-file="setup" href="https://github.com/Tanvir-yzu/DNA_Programming_Language/releases/latest"><svg aria-hidden="true"><use href="#download"/></svg>Setup EXE</a>
+    <a data-file="zip" href="https://github.com/Tanvir-yzu/DNA_Programming_Language/releases/latest">Portable ZIP</a>
+   </div>
+   <p class="verify">Windows builds are unsigned. Check the <a data-file="hash" href="https://github.com/Tanvir-yzu/DNA_Programming_Language/releases/latest/download/SHA256SUMS.txt">SHA-256 checksums</a> before running.</p>
    <a class="link" href="./getting-started/">Write your first DNA program →</a>
   </div>
   <div class="stage">
@@ -151,7 +160,7 @@ def main() -&gt; int:
 cd DNA_Programming_Language
 python -m dna check main.dna
 python -m dna run main.dna</code></pre>
-   <p>Python runs the compiler. The executable it builds runs independently. Only run source files you trust.</p>
+   <p>Building from source requires Git, Python 3.10+ and Clang/LLVM 17+ with a native linker. On Windows, install MSVC Build Tools and the Windows SDK.</p>
   </div>
  </section>
  <section class="band" id="docs">
