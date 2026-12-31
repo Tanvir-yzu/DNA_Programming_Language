@@ -1,0 +1,1 @@
+Development-only declarative syntax highlighting for DNA .dna files. The source has no executable extension code or external dependencies. To try it locally, open this folder in VS Code and use Extension Development Host, or package with vsce after checking your publisher ID. No Marketplace publication or actual VS Code host validation has been performed.

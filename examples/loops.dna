@@ -1,0 +1,17 @@
+fn sum_to(n: Int) -> Int {
+    assert(n >= 0);
+    var total: Int = 0;
+    var i = 1;
+    while i <= n {
+        total = total + i;
+        i = i + 1;
+    }
+    return total;
+}
+fn main() -> Int {
+    let result = sum_to(100);
+    assert(result == 5050);
+    print(result);
+    print(result > 5000 && result < 6000);
+    return 0;
+}

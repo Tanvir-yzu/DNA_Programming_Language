@@ -1,0 +1,31 @@
+{
+  "scope": "Single deterministic integer workload; not a comparison with Blood or Rattle.",
+  "platform": "Linux-6.18.64-x86_64-with-glibc2.41",
+  "python": "3.12.16",
+  "results": [
+    {
+      "optimization": 0,
+      "compile_wall_seconds": 0.23551,
+      "run_seconds": [
+        0.127717,
+        0.134647,
+        0.132677
+      ],
+      "median_run_seconds": 0.132677,
+      "checksum": "715021",
+      "binary_bytes": 15976
+    },
+    {
+      "optimization": 3,
+      "compile_wall_seconds": 0.193686,
+      "run_seconds": [
+        0.082594,
+        0.08132,
+        0.082024
+      ],
+      "median_run_seconds": 0.082024,
+      "checksum": "715021",
+      "binary_bytes": 15976
+    }
+  ]
+}

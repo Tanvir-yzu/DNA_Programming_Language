@@ -1,0 +1,65 @@
+import os, platform, shutil, subprocess, tempfile, unittest
+from pathlib import Path
+ROOT=Path(__file__).resolve().parents[1]
+CC=shutil.which("clang") or shutil.which("cc") or shutil.which("gcc")
+SUFFIX=".exe" if os.name=="nt" else ""
+@unittest.skipUnless(CC,"C toolchain required")
+class NativeCLI(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        cls.tmp=tempfile.TemporaryDirectory(prefix="dna cli test ")
+        cls.root=Path(cls.tmp.name)
+        cls.exe=cls.root/("dna"+SUFFIX)
+        obj=cls.root/"seed.o"
+        subprocess.run([CC,"-std=c11","-O2","-Dmain=dna_translate_main","-c",str(ROOT/"bootstrap/seed.c"),"-o",str(obj)],check=True)
+        subprocess.run([CC,"-std=c11","-O2",str(ROOT/"native/driver.c"),str(obj),"-o",str(cls.exe)],check=True)
+    @classmethod
+    def tearDownClass(cls):
+        cls.tmp.cleanup()
+    def cmd(self,*args,data=b''):
+        env=os.environ.copy();env["DNA_CC"]=CC
+        return subprocess.run([str(self.exe),*map(str,args)],input=data,capture_output=True,timeout=30,env=env,cwd=self.root)
+    def sample(self,name="arithmetic"):
+        return ROOT/"bootstrap/examples"/(name+".dna")
+    def test_version(self):
+        r=self.cmd("--version");self.assertEqual(r.returncode,0);self.assertIn(b"DNA 0.5.0",r.stdout)
+    def test_run(self):
+        r=self.cmd("run",self.sample());self.assertEqual((r.returncode,r.stdout.strip()),(0,b"50"),r.stderr)
+    def test_recursive(self):
+        r=self.cmd("run",self.sample("recursive"),"-O","3");self.assertEqual((r.returncode,r.stdout.strip()),(0,b"6765"),r.stderr)
+    def test_run_stdin(self):
+        r=self.cmd("run",self.sample("echo"),data=b"native stdin\n")
+        self.assertEqual((r.returncode,r.stdout.strip()),(0,b"native stdin"),r.stderr)
+    def test_build(self):
+        dest=self.root/("my binary"+SUFFIX)
+        r=self.cmd("build",self.sample(),"-o",dest,"-O3");self.assertEqual(r.returncode,0,r.stderr)
+        self.assertTrue(dest.is_file())
+        out=subprocess.check_output([str(dest)]);self.assertEqual(out.strip(),b"50")
+        again=self.cmd("build",self.sample(),"-o",dest)
+        self.assertNotEqual(again.returncode,0)
+        self.assertEqual(subprocess.check_output([str(dest)]).strip(),b"50")
+    def test_check(self):
+        r=self.cmd("check",self.sample());self.assertEqual(r.returncode,0,r.stderr);self.assertIn(b"not full DNA",r.stdout)
+    def test_emit(self):
+        r=self.cmd("emit-c",self.sample());self.assertEqual(r.returncode,0,r.stderr);self.assertIn(b"int64_t",r.stdout)
+        dest=self.root/"export.c"
+        r=self.cmd("emit-c",self.sample(),"-o",dest);self.assertEqual(r.returncode,0,r.stderr)
+        self.assertEqual(dest.read_bytes(),self.cmd("emit-c",self.sample()).stdout)
+    def test_space_and_metacharacter_filename(self):
+        f=self.root/"safe & test.dna"
+        f.write_text("fn main() -> Int { print(42); return 0; }",encoding="utf-8")
+        r=self.cmd("run",f);self.assertEqual((r.returncode,r.stdout.strip()),(0,b"42"),r.stderr)
+    def test_exit_status(self):
+        f=self.root/"status.dna";f.write_text("fn main() -> Int { return 7; }")
+        r=self.cmd("run",f);self.assertEqual(r.returncode,7)
+    def test_missing_and_invalid(self):
+        self.assertNotEqual(self.cmd("run",self.root/"missing.dna").returncode,0)
+        bad=self.root/"invalid.dna";bad.write_text("fn main() -> Int { print(; }")
+        self.assertNotEqual(self.cmd("check",bad).returncode,0)
+        self.assertNotEqual(self.cmd("run",self.sample(),"-O9").returncode,0)
+    def test_does_not_overwrite_source(self):
+        src=self.root/"original.dna";src.write_text("fn main() -> Int { return 0; }")
+        before=src.read_bytes()
+        self.assertNotEqual(self.cmd("build",src,"-o",src).returncode,0)
+        self.assertEqual(src.read_bytes(),before)
+if __name__=="__main__":unittest.main()

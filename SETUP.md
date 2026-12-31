@@ -1,0 +1,194 @@
+# 🧬 DNA Programming Language — Setup Guide
+
+**Version:** 0.5.0 (Native CLI)  
+**Platform:** Windows x64 (CMD / PowerShell), Linux x64  
+**Source file extension:** `.dna`
+
+DNA is an experimental native programming language. The native CLI uses the DNA-written bootstrap compiler through a C/Clang backend; the fuller LLVM-based compiler and Python-style syntax are available separately.
+
+## 1. Windows requirements
+
+- LLVM/Clang 17 or newer, installed for the correct CPU architecture.
+- Visual Studio C++ Build Tools and Windows SDK (native linker and runtime libraries).
+- The extracted DNA v0.5.0 source project.
+
+The following Windows environment has been tested by the project owner: Clang **23.1.7**, target **x86_64-pc-windows-msvc**, Windows SDK **10.0.26100.0**, MSVC Build Tools **14.51.36231**.
+
+The native bootstrap CLI does **not** require Python. Python 3.10+ is needed only for the fuller LLVM frontend and the automated test suite.
+
+## 2. Windows CMD setup (verified)
+
+Open Command Prompt, then navigate to your extracted project. This example uses the project owner's actual installation folder; adjust it if your folder is different.
+
+```bat
+cd /d "D:\Programming\DNA_Programming"
+set "PATH=C:\Program Files\LLVM\bin;%PATH%"
+clang --version
+native\build-native.cmd
+.\bin\dna.exe --version
+.\bin\dna.exe run main.dna
+```
+
+Expected output:
+
+```text
+DNA 0.5.0 (native bootstrap CLI)
+50
+```
+
+The build produces `bin\dna.exe`. The current Windows build may show seven CRT deprecation warnings. These were observed during the successful build, not compilation errors.
+
+### Use the short `dna` command
+
+In the same CMD session:
+
+```bat
+doskey dna=.\bin\dna.exe $*
+dna run main.dna
+```
+
+This DOSKEY alias works while the current directory is the DNA project root and the session is open. It does not configure future terminals.
+
+To make the native CLI available in new terminals, open **Edit environment variables for your account**, edit the user `Path`, and add these directories without removing existing entries:
+
+```text
+C:\Program Files\LLVM\bin
+D:\Programming\DNA_Programming\bin
+```
+
+Open a new terminal and run `where dna` and `dna --version`. In the project root, CMD may still select the legacy `dna.cmd` Python launcher before PATH. Use the explicit `.\bin\dna.exe` command or the DOSKEY alias. If you prefer, rename the legacy launcher to `dna-python.cmd` yourself so the native EXE can be found through PATH. The full frontend remains accessible with `python -m dna`.
+
+## 3. Windows PowerShell alternative
+
+Do not paste PowerShell syntax into CMD.
+
+```powershell
+Set-Location 'D:\Programming\DNA_Programming'
+$env:Path = "C:\Program Files\LLVM\bin;$env:Path"
+clang --version
+.\native\build-native.cmd
+$env:Path = "$PWD\bin;$env:Path"
+Get-Command dna
+dna --version
+dna run main.dna
+```
+
+If `Get-Command dna` selects the wrong launcher, explicitly run `.\bin\dna.exe run main.dna`.
+
+## 4. Write your first DNA program
+
+Create `main.dna` in the project root:
+
+```text
+fn main() -> Int {
+    var x = 20;
+    var y = 30;
+    print(x + y);
+    return 0;
+}
+```
+
+Run it with the native compiler:
+
+```bat
+dna run main.dna
+```
+
+Output: `50`.
+
+## 5. Native CLI reference
+
+| Command | Purpose |
+|---|---|
+| `dna --version` | Display native compiler version |
+| `dna run main.dna` | Compile and run |
+| `dna build main.dna -O3 -o main.exe` | Build Windows executable |
+| `dna check main.dna` | Translate and perform a C syntax check |
+| `dna emit-c main.dna -o main.c` | Export generated C |
+| `dna --help` | Show available commands |
+
+Run the generated executable in CMD with `main.exe`, or in PowerShell with `.\main.exe`.
+
+- `-O0`: no optimization
+- `-O1`: basic optimization
+- `-O2`: balanced optimization (default)
+- `-O3`: aggressive optimization (not always faster)
+- `-o`: output filename
+
+The native driver intentionally refuses to overwrite an existing output file. Use a new output name, or remove your old generated executable before rebuilding.
+
+## 6. Full LLVM frontend (modern syntax)
+
+The current native bootstrap supports a restricted **brace-syntax subset** only. To use the fuller LLVM frontend, including modern indentation syntax and implemented ownership checks, install Python 3.10+ and use:
+
+```bat
+python --version
+python -m dna --version
+python -m dna run examples\modern.dna
+python -m dna run examples\ownership.dna
+python -m dna build examples\modern.dna -O 3 -o modern.exe
+```
+
+Modern DNA syntax:
+
+```text
+def main() -> int:
+    x = 20
+    y = 30
+    print(x + y)
+    return 0
+```
+
+The compiler runs with Python, but its generated native executable does not need Python or a language garbage collector.
+
+## 7. Self-hosting bootstrap
+
+The bootstrap compiler itself is written in `bootstrap\compiler.dna`. A generated C seed allows it to be rebuilt without Python.
+
+In CMD:
+
+```bat
+clang -std=c11 -O2 bootstrap\seed.c -o dna-seed.exe
+bootstrap\rebuild.cmd dna-seed.exe
+```
+
+The rebuild script compares generated C output across successive compiler generations. The Linux proof-of-concept generated byte-identical C output. This is a true restricted source-to-C self-hosted subset, not yet a full self-hosting implementation of the modern LLVM frontend.
+
+## 8. Troubleshooting
+
+| Error or symptom | Fix |
+|---|---|
+| `'clang' is not recognized` | In CMD, run `set "PATH=C:\Program Files\LLVM\bin;%PATH%"`, then `where clang` and `clang --version`. |
+| `The filename, directory name, or volume label syntax is incorrect` after `$env:Path` | PowerShell syntax was used in CMD. Follow the CMD section instead. |
+| `DNA 0.5.0` without `(native bootstrap CLI)` | You are running the legacy Python launcher. Use `.\bin\dna.exe --version`. |
+| `Clang is required on this platform` | Clang is not available in PATH or the legacy compiler is running. Check Clang and the selected DNA command. |
+| `7 warnings generated` | The observed warnings concerned deprecated Windows CRT APIs; check that the build actually produced `bin\dna.exe`. |
+| Build cannot link Windows libraries | Check MSVC C++ Build Tools and Windows SDK installation. Try a configured Developer Command Prompt and verify Clang's target. |
+| Output file already exists | Choose another output name or remove the old generated build yourself. |
+| Native compiler rejects modern indentation or ownership code | Use `python -m dna run <file.dna>`; the native bootstrap subset does not support these yet. |
+
+## 9. Linux native setup
+
+From the project root:
+
+```sh
+sh native/build-native.sh
+export PATH="$PWD/bin:$PATH"
+dna --version
+dna run main.dna
+```
+
+A C compiler (`cc` by default, configurable via `DNA_CC`) is required. Linux x64 has been verified; the macOS and full Windows regression suite have not been independently completed.
+
+## 10. Run tests and project status
+
+```bat
+python -m unittest discover -s tests -v
+```
+
+- **54/54 automated tests passed on Linux** for v0.5.0.
+- The project owner's Windows CMD transcript verified the native CLI build and `main.dna` output **50**.
+- Native CLI checks are limited to bootstrap translation and C syntax, not comprehensive static DNA verification.
+- Full self-hosting, complete memory-safety proof and general-purpose standard library remain development goals.
+
+Only compile and run trusted source code. The native bootstrap is experimental, not a sandbox or production-grade verified compiler.

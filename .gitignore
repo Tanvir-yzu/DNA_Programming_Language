@@ -1,0 +1,10 @@
+__pycache__/
+*.pyc
+*.exe
+*.bin
+*.ll
+*.o
+core
+core.*
+
+bin/

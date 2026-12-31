@@ -1,0 +1,24 @@
+def total(n: int) -> int:
+    data = heap(n)
+    i = 0
+    while i < len(data):
+        set(data, i, i + 1)
+        i = i + 1
+    # Transfer the allocation. 'data' may not be used afterwards.
+    owned = move(data)
+    if n > 0:
+        ref = borrow_mut(owned)
+        set(ref, 0, 10)
+    # Exclusive borrow ends at block exit.
+    view = borrow(owned)
+    sum = 0
+    i = 0
+    while i < len(view):
+        sum = sum + get(view, i)
+        i = i + 1
+    return sum
+    # The owned heap is automatically freed before return.
+
+def main() -> int:
+    print(total(4))
+    return 0

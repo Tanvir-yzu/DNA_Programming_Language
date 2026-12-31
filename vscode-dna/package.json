@@ -1,0 +1,13 @@
+{
+  "name": "dna-language",
+  "displayName": "DNA Programming Language",
+  "version": "0.5.0",
+  "publisher": "tanvir-yzu",
+  "description": "Experimental DNA language syntax highlighting for .dna files",
+  "engines": {"vscode": "^1.80.0"},
+  "categories": ["Programming Languages"],
+  "contributes": {
+    "languages": [{"id":"dna-lang","aliases":["DNA","DNA Language"],"extensions":[".dna"],"configuration":"./language-configuration.json"}],
+    "grammars": [{"language":"dna-lang","scopeName":"source.dna","path":"./syntaxes/dna.tmLanguage.json"}]
+  }
+}

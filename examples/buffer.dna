@@ -1,0 +1,8 @@
+def main() -> int:
+    data = buffer(8)
+    i = 0
+    while i < len(data):
+        set(data, i, i * i)
+        i = i + 1
+    print(get(data, 7))
+    return 0

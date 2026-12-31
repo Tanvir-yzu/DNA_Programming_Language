@@ -1,0 +1,397 @@
+"""DNA v0.1 experimental typed language frontend and LLVM IR emitter."""
+import re
+from dataclasses import dataclass
+from .ownership import Owner,Borrow,RESOURCE_TYPES,RESOURCE_INITIALIZERS
+
+class CompileError(Exception):
+    pass
+
+@dataclass(frozen=True)
+class Token:
+    kind: str
+    value: str
+    line: int
+    col: int
+
+TOKEN = re.compile(r'(?P<space>\s+)|(?P<comment>//[^\n]*)|(?P<string>"(?:[^"\\\r\n]|\\["\\nrt])*")|(?P<int>[0-9]+)|(?P<id>[A-Za-z_][A-Za-z0-9_]*)|(?P<punct>->|==|!=|<=|>=|&&|\|\||[{}();,:+*/%<>=!\-])')
+KEYWORDS = set("fn let var if else while return true false Int Bool String Void print assert".split())
+
+def lex(source):
+    result=[]; p=0; line=col=1
+    while p<len(source):
+        m=TOKEN.match(source,p)
+        if not m:
+            raise CompileError(f"{line}:{col}: unexpected character {source[p]!r}")
+        k=m.lastgroup; v=m.group()
+        if k not in ('space','comment'):
+            result.append(Token(v if k=='punct' or k=='id' and v in KEYWORDS else k,v,line,col))
+        if '\n' in v:
+            line+=v.count('\n'); col=len(v.rsplit('\n',1)[1])+1
+        else: col+=len(v)
+        p=m.end()
+    result.append(Token('eof','',line,col)); return result
+
+class Parser:
+    def __init__(self, source):
+        from .indent import looks_indented, lex_indented
+        self.indented=looks_indented(source)
+        self.ts=lex_indented(source) if self.indented else lex(source); self.i=0
+    @property
+    def t(self): return self.ts[self.i]
+    def fail(self,m): raise CompileError(f"{self.t.line}:{self.t.col}: {m}")
+    def take(self,k):
+        if self.t.kind!=k: self.fail(f"expected {k}, got {self.t.value or 'end of file'}")
+        t=self.t; self.i+=1; return t
+    def match(self,k):
+        if self.t.kind==k: return self.take(k)
+        return None
+    def typ(self, allow_void=False):
+        if self.t.kind not in (('Int','Bool','String','Void') if allow_void else ('Int','Bool','String')):
+            self.fail("expected type")
+        return self.take(self.t.kind).value
+    def parse(self):
+        funcs=[]
+        while self.t.kind!='eof':
+            self.take('fn'); name=self.take('id'); self.take('('); args=[]
+            if self.t.kind!=')':
+                while True:
+                    a=self.take('id'); self.take(':'); args.append((a,self.typ()))
+                    if not self.match(','): break
+            self.take(')'); self.take('->'); ty=self.typ(True)
+            funcs.append((name,args,ty,self.block()))
+        return funcs
+    def block(self):
+        self.take('{'); st=[]
+        while self.t.kind!='}':
+            if self.t.kind=='eof': self.fail('unterminated block')
+            st.append(self.stmt())
+        self.take('}'); return st
+    def stmt(self):
+        t=self.t
+        if t.kind in ('let','var'):
+            self.take(t.kind); name=self.take('id'); ty=self.typ() if self.match(':') else None
+            self.take('='); e=self.expr(); self.take(';'); return (t.kind,name,ty,e)
+        if t.kind=='return':
+            self.take('return'); e=None if self.t.kind==';' else self.expr()
+            self.take(';'); return ('return',t,e)
+        if t.kind in ('if','while'):
+            self.take(t.kind); cond=self.expr(); body=self.block()
+            other=self.block() if t.kind=='if' and self.match('else') else []
+            return (t.kind,t,cond,body,other)
+        if t.kind in ('print','assert'):
+            self.take(t.kind); self.take('('); e=self.expr(); self.take(')'); self.take(';')
+            return (t.kind,t,e)
+        if self.indented and t.kind=='id' and self.ts[self.i+1].kind==':':
+            name=self.take('id'); self.take(':'); ty=self.typ(); self.take('='); e=self.expr(); self.take(';'); return ('var',name,ty,e)
+        if t.kind=='id' and self.ts[self.i+1].kind=='=':
+            name=self.take('id'); self.take('='); e=self.expr(); self.take(';'); return ('autoassign' if self.indented else 'assign',name,e)
+        e=self.expr(); self.take(';'); return ('expr',t,e)
+    PREC={'||':1,'&&':2,'==':3,'!=':3,'<':4,'<=':4,'>':4,'>=':4,'+':5,'-':5,'*':6,'/':6,'%':6}
+    def expr(self,minimum=1):
+        t=self.t
+        if t.kind in ('-','!','not'):
+            self.take(t.kind); left=('unary',t,self.expr(3 if t.kind=='not' else 7))
+        elif t.kind=='(':
+            self.take('('); left=self.expr(); self.take(')')
+        elif t.kind in ('int','string','true','false'):
+            self.take(t.kind); left=('lit',t)
+        elif t.kind=='id':
+            self.take('id')
+            if self.match('('):
+                args=[]
+                if self.t.kind!=')':
+                    while True:
+                        args.append(self.expr())
+                        if not self.match(','): break
+                self.take(')'); left=('call',t,args)
+            else: left=('name',t)
+        else: self.fail("expected expression")
+        while self.PREC.get(self.t.kind,0)>=minimum:
+            op=self.take(self.t.kind); right=self.expr(self.PREC[op.kind]+1); left=('binary',op,left,right)
+        return left
+
+IRTYPE={'Int':'i64','Bool':'i1','String':'ptr','Void':'void'}
+def error(t,m): raise CompileError(f"{t.line}:{t.col}: {m}")
+
+class Module:
+    def __init__(self, funcs):
+        self.funcs=funcs; self.sigs={}; self.globals=[]; self.strings={}; self.uses_heap=False; self.uses_io=False
+        for name,args,ret,_ in funcs:
+            if name.value in RESOURCE_INITIALIZERS | {'get','set','len','read_byte','write_byte','write_text'}: error(name,'reserved builtin')
+            if name.value in self.sigs: error(name,"duplicate function")
+            if len({a.value for a,_ in args})!=len(args): error(name,"duplicate parameter")
+            self.sigs[name.value]=([ty for _,ty in args],ret)
+        if self.sigs.get('main')!=([],'Int'):
+            raise CompileError("program requires fn main() -> Int")
+    def string(self,s):
+        b=s.encode('utf-8')+b'\0'
+        if b not in self.strings:
+            name=f'@.str{len(self.strings)}'
+            self.globals.append(f'{name} = private unnamed_addr constant [{len(b)} x i8] c"'+''.join(f'\\{x:02X}' for x in b)+'"')
+            self.strings[b]=name
+        return self.strings[b]
+    def emit(self):
+        fs=[Function(self,*f).emit() for f in self.funcs]
+        header=['; DNA v0.4 LLVM IR','declare i32 @printf(ptr, ...)','declare void @llvm.trap() cold noreturn nounwind', 'declare void @llvm.memset.p0.i64(ptr, i8, i64, i1)',
+            'declare {i64, i1} @llvm.sadd.with.overflow.i64(i64, i64)',
+            'declare {i64, i1} @llvm.ssub.with.overflow.i64(i64, i64)',
+            'declare {i64, i1} @llvm.smul.with.overflow.i64(i64, i64)']
+        if self.uses_heap: header += ['declare ptr @calloc(i64, i64)', 'declare void @free(ptr)']
+        if self.uses_io: header += ['declare i32 @getchar()', 'declare i32 @putchar(i32)']
+        return '\n'.join(header+self.globals+fs+['define i32 @main() {','entry:','  %r = call i64 @tl_main()','  %exit = trunc i64 %r to i32','  ret i32 %exit','}'])+'\n'
+
+class Function:
+    def __init__(self, mod,name,args,ret,body):
+        self.mod=mod; self.name=name; self.args=args; self.ret=ret; self.body=body
+        self.lines=[]; self.alloc=[]; self.scopes=[{}]; self.count=0; self.ended=False
+        self.label='entry'
+    def fresh(self,p='v'):
+        self.count+=1; return f'{p}{self.count}'
+    def ins(self,s): self.lines.append('  '+s)
+    def val(self,s):
+        r='%'+self.fresh(); self.ins(f'{r} = {s}'); return r
+    def br(self,l): self.ins(f'br label %{l}'); self.ended=True
+    def branch(self,v,a,b):
+        self.ins(f'br i1 {v}, label %{a}, label %{b}'); self.ended=True
+    def start(self,l): self.lines.append(l+':'); self.label=l; self.ended=False
+    def guard(self,cond):
+        bad=self.fresh('trap'); good=self.fresh('ok'); self.branch(cond,bad,good)
+        self.start(bad); self.ins('call void @llvm.trap()'); self.ins('unreachable')
+        self.start(good)
+    def var(self,t,ty,mut,v):
+        if t.value in self.scopes[-1]: error(t,'duplicate local variable')
+        ptr='%'+self.fresh('slot')
+        self.alloc.append(f'  {ptr} = alloca {IRTYPE[ty]}')
+        self.ins(f'store {IRTYPE[ty]} {v}, ptr {ptr}')
+        self.scopes[-1][t.value]=(ty,mut,ptr)
+    def find(self,t):
+        for scope in reversed(self.scopes):
+            if t.value in scope: return scope[t.value]
+        return None
+    def lookup(self,t):
+        found=self.find(t)
+        if found is not None: return found
+        error(t,f'unknown variable {t.value}')
+    def buffer_decl(self,t,mut,e):
+        if t.value in self.scopes[-1]: error(t,'duplicate local variable')
+        args=e[2]
+        if len(args)!=1 or args[0][0]!='lit' or args[0][1].kind!='int': error(e[1],'buffer size must be an integer literal')
+        n=int(args[0][1].value)
+        if not 1<=n<=4096: error(e[1],'buffer size must be 1..4096')
+        ptr='%'+self.fresh('array')
+        self.alloc.append(f'  {ptr} = alloca [{n} x i64], align 8')
+        self.ins(f'call void @llvm.memset.p0.i64(ptr {ptr}, i8 0, i64 {n*8}, i1 false)')
+        self.scopes[-1][t.value]=('Buffer',mut,(ptr,n))
+    def resource_decl(self,t,mut,e):
+        if t.value in self.scopes[-1]: error(t,'duplicate local variable')
+        op=e[1].value; args=e[2]
+        if op=='buffer': self.buffer_decl(t,mut,e); return
+        if op=='heap':
+            if len(args)!=1: error(e[1],'heap requires one length')
+            ty,n=self.expr(args[0]); self.expect(e[1],ty,'Int')
+            invalid=self.val(f'icmp uge i64 {n}, 1000001')
+            empty=self.val(f'icmp eq i64 {n}, 0')
+            self.guard(self.val(f'or i1 {invalid}, {empty}'))
+            self.mod.uses_heap=True
+            ptr=self.val(f'call ptr @calloc(i64 {n}, i64 8)')
+            self.guard(self.val(f'icmp eq ptr {ptr}, null'))
+            self.scopes[-1][t.value]=('Heap',mut,Owner(ptr,n)); return
+        if len(args)!=1 or args[0][0]!='name': error(e[1],f'{op} requires a heap owner name')
+        src=args[0][1]; ty,src_mut,owner=self.lookup(src)
+        if ty!='Heap': error(src,f'{op} requires a heap owner, not {ty}')
+        if not owner.alive: error(src,'use after move')
+        if op=='move':
+            if src.value not in self.scopes[-1] or self.scopes[-1][src.value][2] is not owner:
+                error(src,'move requires an owner declared in the same lexical block')
+            if owner.shared or owner.exclusive: error(src,'cannot move a borrowed owner')
+            owner.alive=False
+            self.scopes[-1][t.value]=('Heap',mut,Owner(owner.ptr,owner.length)); return
+        exclusive=op=='borrow_mut'
+        if owner.exclusive or (exclusive and owner.shared): error(src,'conflicting borrow')
+        if exclusive and not src_mut: error(src,'mutable borrow requires a mutable owner')
+        if exclusive: owner.exclusive=True
+        else: owner.shared+=1
+        self.scopes[-1][t.value]=('Borrow',exclusive,Borrow(owner,exclusive))
+    def cleanup_scope(self,scope):
+        # Emitting cleanup is path-specific; do not mutate compiler state at return.
+        for ty,_,resource in reversed(list(scope.values())):
+            if ty=='Heap' and resource.alive:
+                self.ins(f'call void @free(ptr {resource.ptr})')
+    def cleanup_return(self):
+        for scope in reversed(self.scopes): self.cleanup_scope(scope)
+    def release_borrows(self,scope):
+        for ty,_,resource in reversed(list(scope.values())):
+            if ty=='Borrow':
+                if resource.exclusive: resource.owner.exclusive=False
+                else: resource.owner.shared-=1
+    def buffer_call(self,t,args):
+        op=t.value; expected={'get':2,'set':3,'len':1}[op]
+        if len(args)!=expected or args[0][0]!='name': error(t,f'{op} requires a local buffer name and {expected-1} other arguments')
+        ty,mut,loc=self.lookup(args[0][1])
+        if ty=='Buffer':
+            ptr,n=loc
+        elif ty=='Heap':
+            if not loc.alive: error(args[0][1],'use after move')
+            if loc.exclusive or (op=='set' and loc.shared): error(args[0][1],'owner access conflicts with active borrow')
+            ptr,n=loc.ptr,loc.length
+        elif ty=='Borrow':
+            if not loc.owner.alive: error(args[0][1],'borrowed owner is no longer live')
+            ptr,n=loc.owner.ptr,loc.owner.length
+        else: error(t,'expected Buffer, Heap or Borrow')
+        if op=='len': return 'Int',str(n)
+        if op=='set' and not mut: error(t,'cannot mutate immutable buffer or shared borrow')
+        it,idx=self.expr(args[1]); self.expect(t,it,'Int')
+        self.guard(self.val(f'icmp uge i64 {idx}, {n}'))
+        if ty=='Buffer': address=self.val(f'getelementptr [{n} x i64], ptr {ptr}, i64 0, i64 {idx}')
+        else: address=self.val(f'getelementptr i64, ptr {ptr}, i64 {idx}')
+        if op=='get': return 'Int',self.val(f'load i64, ptr {address}')
+        vt,v=self.expr(args[2]); self.expect(t,vt,'Int'); self.ins(f'store i64 {v}, ptr {address}'); return 'Void',None
+    def expect(self,t,actual,wanted):
+        if actual!=wanted: error(t,f'expected {wanted}, got {actual}')
+    def checked(self,op,a,b):
+        pair=self.val(f'call {{i64, i1}} @llvm.s{op}.with.overflow.i64(i64 {a}, i64 {b})')
+        v=self.val(f'extractvalue {{i64, i1}} {pair}, 0')
+        o=self.val(f'extractvalue {{i64, i1}} {pair}, 1'); self.guard(o); return v
+    def expr(self,e):
+        k,t,*args=e
+        if k=='lit':
+            if t.kind=='int':
+                if int(t.value)>2**63-1: error(t,'integer literal out of range')
+                return 'Int',t.value
+            if t.kind=='string':
+                import json
+                try: value=json.loads(t.value)
+                except ValueError: error(t,'invalid string literal')
+                return 'String',self.mod.string(value)
+            return 'Bool','1' if t.kind=='true' else '0'
+        if k=='name':
+            ty,_,ptr=self.lookup(t)
+            if ty in RESOURCE_TYPES: error(t,'owned buffers and borrows cannot be copied, returned, or passed as values')
+            return ty,self.val(f'load {IRTYPE[ty]}, ptr {ptr}')
+        if k=='call':
+            if t.value in ('read_byte','write_byte','write_text'):
+                self.mod.uses_io=True
+                vals=args[0]
+                if t.value=='read_byte':
+                    if vals: error(t,'read_byte expects no arguments')
+                    v=self.val('call i32 @getchar()'); return 'Int',self.val(f'sext i32 {v} to i64')
+                if len(vals)!=1: error(t,'output expects one argument')
+                ty,v=self.expr(vals[0])
+                if t.value=='write_byte':
+                    self.expect(t,ty,'Int'); self.guard(self.val(f'icmp uge i64 {v}, 256'))
+                    q=self.val(f'trunc i64 {v} to i32'); result=self.val(f'call i32 @putchar(i32 {q})')
+                else:
+                    self.expect(t,ty,'String'); fmt=self.mod.string('%s')
+                    result=self.val(f'call i32 (ptr, ...) @printf(ptr {fmt}, ptr {v})')
+                self.guard(self.val(f'icmp slt i32 {result}, 0')); return 'Void',None
+            if t.value in RESOURCE_INITIALIZERS: error(t,f'{t.value} must initialize a local binding')
+            if t.value in ('get','set','len'): return self.buffer_call(t,args[0])
+            if t.value not in self.mod.sigs: error(t, f'unknown function {t.value}')
+            types,ret=self.mod.sigs[t.value]
+            if len(args[0])!=len(types): error(t,'incorrect number of arguments')
+            vals=[]
+            for e,wanted in zip(args[0],types):
+                ty,v=self.expr(e); self.expect(t,ty,wanted); vals.append(f'{IRTYPE[ty]} {v}')
+            call=f'call {IRTYPE[ret]} @tl_{t.value}('+', '.join(vals)+')'
+            if ret=='Void': self.ins(call); return ret,None
+            return ret,self.val(call)
+        if k=='unary':
+            if t.kind=='-' and args[0][0]=='lit' and args[0][1].kind=='int' and int(args[0][1].value)==2**63:
+                return 'Int',str(-2**63)
+            ty,v=self.expr(args[0])
+            if t.kind in ('!','not'):
+                self.expect(t,ty,'Bool'); return ty,self.val(f'xor i1 {v}, true')
+            self.expect(t,ty,'Int'); return ty,self.checked('sub','0',v)
+        a,b=args; op=t.kind
+        ta,va=self.expr(a)
+        if op in ('&&','||'):
+            self.expect(t,ta,'Bool'); prev=self.label; rhs=self.fresh('rhs'); end=self.fresh('logic')
+            if op=='&&': self.branch(va,rhs,end); skip='0'
+            else: self.branch(va,end,rhs); skip='1'
+            self.start(rhs); tb,vb=self.expr(b); self.expect(t,tb,'Bool'); right=self.label
+            self.br(end); self.start(end)
+            return 'Bool',self.val(f'phi i1 [{skip}, %{prev}], [{vb}, %{right}]')
+        tb,vb=self.expr(b)
+        if op in ('==','!='):
+            self.expect(t,tb,ta)
+            if ta not in ('Int','Bool'): error(t,'equality requires Int or Bool')
+            return 'Bool',self.val(f'icmp {"eq" if op=="==" else "ne"} {IRTYPE[ta]} {va}, {vb}')
+        self.expect(t,ta,'Int'); self.expect(t,tb,'Int')
+        if op in ('+','-','*'): return 'Int',self.checked({'+':'add','-':'sub','*':'mul'}[op],va,vb)
+        if op in ('/','%'):
+            z=self.val(f'icmp eq i64 {vb}, 0')
+            mn=self.val(f'icmp eq i64 {va}, -9223372036854775808')
+            neg=self.val(f'icmp eq i64 {vb}, -1')
+            both=self.val(f'and i1 {mn}, {neg}'); self.guard(self.val(f'or i1 {z}, {both}'))
+            return 'Int',self.val(f'{"sdiv" if op=="/" else "srem"} i64 {va}, {vb}')
+        pred={"<":"slt","<=":"sle",">":"sgt",">=":"sge"}[op]; return 'Bool',self.val(f'icmp {pred} i64 {va}, {vb}')
+    def block(self,body,nested=True):
+        if nested: self.scopes.append({})
+        for st in body:
+            if self.ended: error(st[1],'unreachable statement')
+            self.stmt(st)
+        if nested:
+            scope=self.scopes[-1]
+            if not self.ended: self.cleanup_scope(scope)
+            self.release_borrows(scope); self.scopes.pop()
+    def stmt(self,s):
+        k,t,*a=s
+        if k in ('let','var'):
+            if a[1][0]=='call' and a[1][1].value in RESOURCE_INITIALIZERS:
+                if a[0] is not None: error(t,'resource uses inferred type')
+                self.resource_decl(t,k=='var',a[1]); return
+            ty,v=self.expr(a[1]); declared=a[0] or ty
+            if ty=='Void': error(t,'cannot bind Void')
+            self.expect(t,ty,declared); self.var(t,ty,k=='var',v)
+        elif k in ('assign','autoassign'):
+            found=self.find(t)
+            if k=='autoassign' and found is None:
+                if a[0][0]=='call' and a[0][1].value in RESOURCE_INITIALIZERS: self.resource_decl(t,True,a[0]); return
+                ty,v=self.expr(a[0])
+                if ty=='Void': error(t,'cannot bind Void')
+                self.var(t,ty,True,v); return
+            ty,mut,ptr=self.lookup(t)
+            if ty in RESOURCE_TYPES: error(t,'owned buffer cannot be reassigned or borrow rebound')
+            if not mut: error(t,'cannot assign to immutable let')
+            actual,v=self.expr(a[0]); self.expect(t,actual,ty); self.ins(f'store {IRTYPE[ty]} {v}, ptr {ptr}')
+        elif k=='return':
+            ty,v=self.expr(a[0]) if a[0] else ('Void',None)
+            self.expect(t,ty,self.ret); self.cleanup_return(); self.ins('ret void' if ty=='Void' else f'ret {IRTYPE[ty]} {v}'); self.ended=True
+        elif k=='assert':
+            ty,v=self.expr(a[0]); self.expect(t,ty,'Bool'); self.guard(self.val(f'xor i1 {v}, true'))
+        elif k=='print':
+            ty,v=self.expr(a[0])
+            if ty=='Int': fmt=self.mod.string('%lld\n'); self.ins(f'call i32 (ptr, ...) @printf(ptr {fmt}, i64 {v})')
+            elif ty=='String': fmt=self.mod.string('%s\n'); self.ins(f'call i32 (ptr, ...) @printf(ptr {fmt}, ptr {v})')
+            elif ty=='Bool':
+                fmt=self.mod.string('%s\n'); yes=self.mod.string('true'); no=self.mod.string('false')
+                chosen=self.val(f'select i1 {v}, ptr {yes}, ptr {no}')
+                self.ins(f'call i32 (ptr, ...) @printf(ptr {fmt}, ptr {chosen})')
+            else: error(t,'cannot print Void')
+        elif k=='expr': self.expr(a[0])
+        elif k=='if':
+            ty,v=self.expr(a[0]); self.expect(t,ty,'Bool')
+            yes,no,end=[self.fresh(n) for n in ('then','else','join')]
+            self.branch(v,yes,no); self.start(yes); self.block(a[1]); yes_end=self.ended
+            if not yes_end: self.br(end)
+            self.start(no); self.block(a[2]); no_end=self.ended
+            if not no_end: self.br(end)
+            if not (yes_end and no_end): self.start(end)
+        elif k=='while':
+            cond,body,end=[self.fresh(n) for n in ('cond','loop','exit')]
+            self.br(cond); self.start(cond); ty,v=self.expr(a[0]); self.expect(t,ty,'Bool')
+            self.branch(v,body,end); self.start(body); self.block(a[1])
+            if not self.ended: self.br(cond)
+            self.start(end)
+    def emit(self):
+        self.start('entry')
+        for idx,(t,ty) in enumerate(self.args): self.var(t,ty,False,f'%arg{idx}')
+        self.block(self.body,False)
+        if not self.ended:
+            if self.ret!='Void': error(self.name,'missing return on some path')
+            self.cleanup_return(); self.ins('ret void')
+        params=', '.join(f'{IRTYPE[ty]} %arg{i}' for i,(_,ty) in enumerate(self.args))
+        return f'define {IRTYPE[self.ret]} @tl_{self.name.value}({params}) {{\n'+'\n'.join(self.lines[:1]+self.alloc+self.lines[1:])+'\n}'
+
+def compile_source(source):
+    return Module(Parser(source).parse()).emit()

@@ -1,0 +1,9 @@
+fn add(a: Int,b: Int) -> Int {
+    return a+b;
+}
+fn main() -> Int {
+    var x: Int = 20;
+    var y: Int = 30;
+    print(add(x,y));
+    return 0;
+}
