@@ -1,6 +1,6 @@
 # 🧬 DNA Programming Language — Setup Guide
 
-**Version:** 0.5.2 (Native CLI)<br>
+**Version:** 0.5.3 (Native CLI)<br>
 **Platform:** Windows x64 (CMD / PowerShell), Linux x64  
 **Source file extension:** `.dna`
 
@@ -8,7 +8,7 @@ DNA is an experimental native programming language. The native CLI uses the DNA-
 
 ## Windows installer
 
-1. Download `DNA-Setup-0.5.2-windows-x64.exe` and `SHA256SUMS.txt` from the same [latest release](https://github.com/Tanvir-yzu/DNA_Programming_Language/releases/latest). These builds are unsigned. Check the matching filename and hash with `Get-FileHash .\DNA-Setup-0.5.2-windows-x64.exe -Algorithm SHA256`.
+1. Download `DNA-Setup-0.5.3-windows-x64.exe` and `SHA256SUMS.txt` from the same [latest release](https://github.com/Tanvir-yzu/DNA_Programming_Language/releases/latest). These builds are unsigned. Check the matching filename and hash with `Get-FileHash .\DNA-Setup-0.5.3-windows-x64.exe -Algorithm SHA256`.
 2. Run Setup as your Windows user. It checks 64-bit Python 3.10+, Clang 17+ targeting Windows x64 MSVC, the C++ tools and Windows SDK headers and libraries. A compile and link check must pass.
 3. For automatic setup, keep the dependency task selected only if you agree to the applicable vendor terms. WinGet must be available through Microsoft App Installer. The downloads may require several GB, UAC approval and a restart. If installation stops, follow the message and retry. For offline setup install the tools manually first and clear the download task.
 4. Select PATH registration for the full `dna.cmd` launcher. Optional tasks register a non-executing .dna editor association and install the bundled syntax extension into VS Code. If VS Code is missing, use **Install from VSIX** later with the installed `dna-language.vsix`.
@@ -47,7 +47,7 @@ The full CLI checks GitHub in the background at most once a day in an interactiv
 
 - LLVM/Clang 17 or newer, installed for the correct CPU architecture.
 - Visual Studio C++ Build Tools and Windows SDK (native linker and runtime libraries).
-- The extracted DNA v0.5.2 source project.
+- The extracted DNA v0.5.3 source project.
 
 The following Windows environment has been tested by the project owner: Clang **23.1.7**, target **x86_64-pc-windows-msvc**, Windows SDK **10.0.26100.0**, MSVC Build Tools **14.51.36231**.
 
@@ -69,7 +69,7 @@ native\build-native.cmd
 Expected output:
 
 ```text
-DNA 0.5.2 (native bootstrap CLI)
+DNA 0.5.3 (native bootstrap CLI)
 total 30
 ```
 
@@ -200,7 +200,7 @@ The rebuild script compares generated C output across successive compiler genera
 |---|---|
 | `'clang' is not recognized` | In CMD, run `set "PATH=C:\Program Files\LLVM\bin;%PATH%"`, then `where clang` and `clang --version`. |
 | `The filename, directory name, or volume label syntax is incorrect` after `$env:Path` | PowerShell syntax was used in CMD. Follow the CMD section instead. |
-| `DNA 0.5.2` without `(native bootstrap CLI)` | You are running the legacy Python launcher. Use `.\bin\dna.exe --version`. |
+| `DNA 0.5.3` without `(native bootstrap CLI)` | You are running the legacy Python launcher. Use `.\bin\dna.exe --version`. |
 | `Clang is required on this platform` | Clang is not available in PATH or the legacy compiler is running. Check Clang and the selected DNA command. |
 | `7 warnings generated` | The observed warnings concerned deprecated Windows CRT APIs; check that the build actually produced `bin\dna.exe`. |
 | Build cannot link Windows libraries | Check MSVC C++ Build Tools and Windows SDK installation. Try a configured Developer Command Prompt and verify Clang's target. |

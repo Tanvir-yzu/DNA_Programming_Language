@@ -27,7 +27,7 @@ class NativeCLI(unittest.TestCase):
     def sample(self,name="arithmetic"):
         return ROOT/"bootstrap/examples"/(name+".dna")
     def test_version(self):
-        r=self.cmd("--version");self.assertEqual(r.returncode,0);self.assertIn(b"DNA 0.5.2",r.stdout)
+        r=self.cmd("--version");self.assertEqual(r.returncode,0);self.assertIn(b"DNA 0.5.3",r.stdout)
     def test_doctor(self):
         src = self.root / "doctor test.dna"
         src.write_text("total = 30\nprint(totl)")
