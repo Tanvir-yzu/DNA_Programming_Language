@@ -213,23 +213,28 @@ static int copy_output(const char *from,const char *to,int executable) {
 #endif
     return rc;
 }
-/* Run the shared frontend from the build tree, independent of the caller's
- * working directory. Both build scripts pass an absolute driver.c path. */
+/* Resolve the shared frontend independently of the caller's working directory. */
 static int frontend(int argc,char **argv){
     if(argc>6)return fail("too many arguments; use dna --help");
     char entry[CAP];
-    const char *driver=__FILE__;
-    const char *base=strrchr(driver,'/');
 #ifdef _WIN32
-    const char *back=strrchr(driver,'\\');
-    if(back && (!base || back>base))base=back;
+    /* Keep bin\dna.exe and native\frontend.py together when unpacking the ZIP. */
+    char module[CAP];
+    DWORD length=GetModuleFileNameA(NULL,module,CAP);
+    if(!length || length>=CAP)return fail("cannot find DNA installation directory");
+    char *base=strrchr(module,'\\');
+    if(!base)return fail("invalid DNA executable path");
+    *base=0;
+    if(join(entry,sizeof entry,module,"..\\native\\frontend.py"))return fail("frontend path too long");
     const char *python="python";
 #else
+    const char *driver=__FILE__;
+    const char *base=strrchr(driver,'/');
     const char *python="python3";
-#endif
     if(!base)return fail("rebuild with the native build script to enable the frontend");
     int n=snprintf(entry,sizeof entry,"%.*sfrontend.py",(int)(base-driver+1),driver);
     if(n<0 || (size_t)n>=sizeof entry)return fail("frontend path too long");
+#endif
     const char *args[]={python,"-I","-B",entry,argv[1],NULL,NULL,NULL,NULL,NULL};
     for(int i=2;i<argc;i++)args[i+3]=argv[i];
     int rc=spawn(args);

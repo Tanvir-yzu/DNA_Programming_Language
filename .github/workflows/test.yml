@@ -1,5 +1,7 @@
 name: Native compiler tests
 on: [push, pull_request]
+permissions:
+  contents: read
 jobs:
   test:
     strategy:
@@ -15,3 +17,47 @@ jobs:
         run: clang --version
       - name: Run native suite
         run: python -m unittest discover -s tests -v
+      - name: Build and test the portable Windows archive
+        if: runner.os == 'Windows' && github.event_name == 'push' && github.ref == 'refs/heads/main'
+        run: |
+          .\native\build-native.cmd
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          python .github/scripts/package_windows.py
+      - uses: actions/upload-artifact@v7
+        if: runner.os == 'Windows' && github.event_name == 'push' && github.ref == 'refs/heads/main'
+        with:
+          name: windows-x64
+          path: dist/
+          if-no-files-found: error
+          retention-days: 7
+          overwrite: true
+
+  release:
+    name: Publish development release
+    needs: test
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main' && !github.event.deleted
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v8
+        with:
+          name: windows-x64
+          path: dist
+      - name: Verify checksum and publish the tested commit
+        working-directory: dist
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          set -euo pipefail
+          sha256sum --check SHA256SUMS.txt
+          tag="dev-${GITHUB_SHA:0:12}"
+          if gh release view "$tag" >/dev/null 2>&1; then
+            echo "Release $tag already exists."
+            exit 0
+          fi
+          gh release create "$tag" DNA-*-windows-x64.zip SHA256SUMS.txt \
+            --target "$GITHUB_SHA" --prerelease \
+            --title "DNA · Windows x64 · $tag" \
+            --notes "Development build from $GITHUB_SHA. Extract the entire unsigned ZIP and read START-HERE.txt. Requires Clang and a Windows linker. The full frontend, doctor and serve also require Python 3.10+."

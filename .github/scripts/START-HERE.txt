@@ -1,0 +1,22 @@
+DNA for Windows x64
+
+Extract the whole ZIP and keep bin, dna and native together.
+Open PowerShell in the extracted directory. No installer is required.
+
+For native compilation, install Clang 17+, MSVC Build Tools and the Windows SDK.
+Add LLVM's bin directory to PATH. Only run code you trust.
+
+Native CLI (restricted syntax)
+  .\bin\dna.exe --version
+  .\bin\dna.exe run examples\hello.dna
+
+Full language support also requires Python 3.10+ on PATH.
+  .\dna.cmd run examples\modern.dna
+  .\bin\dna.exe doctor main.dna --check-only
+  .\bin\dna.exe serve server.dna
+
+Stop the web server with Ctrl+C. Doctor without --check-only runs passing programs.
+For global use, add the extracted directory to your user PATH for the full
+Python launcher, or its bin directory for the restricted native CLI.
+
+https://tanvir-yzu.github.io/DNA_Programming_Language/

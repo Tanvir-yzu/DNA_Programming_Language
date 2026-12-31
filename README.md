@@ -14,6 +14,7 @@
 
 <p align="center">
   <a href="https://tanvir-yzu.github.io/DNA_Programming_Language/">DNA website</a> ·
+  <a href="https://github.com/Tanvir-yzu/DNA_Programming_Language/releases">Downloads</a> ·
   <a href="#quick-start">Quick start</a> ·
   <a href="#local-web-server">Web server</a> ·
   <a href="#ownership-in-action">Ownership</a> ·
@@ -23,6 +24,12 @@
 </p>
 
 DNA is an experimental programming language that compiles to native executables. You declare function signatures, and the compiler infers local types. Each heap buffer has one owner, so DNA can free it when its scope ends without a garbage collector.
+
+## Windows x64 development builds
+
+Download the ZIP and `SHA256SUMS.txt` from the same [GitHub pre-release](https://github.com/Tanvir-yzu/DNA_Programming_Language/releases). Compare the checksum with `Get-FileHash .\DNA-0.5.0-windows-x64.zip -Algorithm SHA256` in PowerShell. Extract the whole ZIP and read `START-HERE.txt`. The unsigned package includes the CLI and frontend. Install the toolchain separately.
+
+Each new commit pushed as the tip of `main` gets a `dev-<commit>` pre-release after the Windows, Linux and macOS tests and the Windows ZIP checks pass. Pull requests and pushes to other branches do not publish releases.
 
 ## Quick start
 

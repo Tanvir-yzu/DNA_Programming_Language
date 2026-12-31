@@ -9,7 +9,12 @@ class NativeCLI(unittest.TestCase):
     def setUpClass(cls):
         cls.tmp=tempfile.TemporaryDirectory(prefix="dna cli test ")
         cls.root=Path(cls.tmp.name)
-        cls.exe=cls.root/("dna"+SUFFIX)
+        (cls.root/"bin").mkdir()
+        cls.exe=cls.root/"bin"/("dna"+SUFFIX)
+        if os.name=="nt":
+            (cls.root/"native").mkdir()
+            shutil.copy2(ROOT/"native/frontend.py", cls.root/"native")
+            shutil.copytree(ROOT/"dna", cls.root/"dna", ignore=shutil.ignore_patterns("__pycache__"))
         obj=cls.root/"seed.o"
         subprocess.run([CC,"-std=c11","-O2","-Dmain=dna_translate_main","-c",str(ROOT/"bootstrap/seed.c"),"-o",str(obj)],check=True)
         subprocess.run([CC,"-std=c11","-O2",str(ROOT/"native/driver.c"),str(obj),"-o",str(cls.exe)],check=True)

@@ -10,10 +10,10 @@ clang --version
 $env:Path = "$PWD\bin;$env:Path"
 Get-Command dna
 dna --version
-dna run main.dna
+dna run examples/hello.dna
 ```
 
-Expected output: `total 30`. Confirm Get-Command selects `bin\dna.exe`, not the legacy `dna.cmd` Python launcher. If needed, use `.\bin\dna.exe run main.dna` directly. This PATH change lasts for this terminal only. Add the absolute bin directory to your Windows user PATH manually if you want it available in future terminals, without removing existing PATH entries.
+Expected output: `Hello, DNA!`. Confirm Get-Command selects `bin\dna.exe`, not the legacy `dna.cmd` Python launcher. If needed, use `.\bin\dna.exe run examples/hello.dna` directly. This PATH change lasts for this terminal only. Add the absolute bin directory to your Windows user PATH manually if you want it available in future terminals, without removing existing PATH entries.
 
 ## Linux / macOS
 
@@ -21,18 +21,18 @@ Expected output: `total 30`. Confirm Get-Command selects `bin\dna.exe`, not the 
 sh native/build-native.sh
 export PATH="$PWD/bin:$PATH"
 dna --version
-dna run main.dna
+dna run examples/hello.dna
 ```
 
-Linux x64 tested. The Windows and macOS instructions and Windows-specific process handling are provided but not executed on those systems. Windows ANSI APIs may not support paths outside the active system code page. A prebuilt Windows EXE is not supplied.
+Linux x64 tested. The Windows and macOS instructions and Windows-specific process handling are provided but not executed on those systems. Windows ANSI APIs may not support paths outside the active system code page. For Windows x64, extract the entire [pre-release ZIP](https://github.com/Tanvir-yzu/DNA_Programming_Language/releases) and keep the bin, native and dna directories together.
 
 ## Usage
 
-- `dna serve server.dna [--port 8000]` launches the [development server](../README.md#local-web-server) using Python and LLVM. Rebuild the native driver after moving the repository.
+- `dna serve server.dna [--port 8000]` launches the [development server](../README.md#local-web-server) using Python and LLVM. On Unix, rebuild the native driver after moving the repository.
 
-- `dna doctor main.dna` checks trusted code and runs it through the LLVM frontend if checks pass. Use `--check-only` or `--json` to prevent execution. Add `--strict` to stop on warnings. Doctor needs `python` on Windows or `python3` on Unix. Rebuild after moving the source tree so the driver can locate the checker. Use `check` separately to verify native subset compatibility.
+- `dna doctor main.dna` checks trusted code and runs it through the LLVM frontend if checks pass. Use `--check-only` or `--json` to prevent execution. Add `--strict` to stop on warnings. Doctor needs `python` on Windows or `python3` on Unix. On Unix, rebuild after moving the source tree so the driver can locate the checker. Use `check` separately to verify native subset compatibility.
 
-- `dna run main.dna`: translate to temporary C, compile and run native executable, return the program's exit status, clean temp files. Stdin/stdout are preserved for the actual program.
+- `dna run examples/hello.dna`: translate to temporary C, compile and run native executable, return the program's exit status, clean temp files. Stdin/stdout are preserved for the actual program.
 - `dna build main.dna -O3 -o main.exe`: build an executable. Existing output files are not overwritten; choose a different name or remove the old build yourself. Default output on Windows is source stem + .exe; on Unix, source stem.
 - `dna check main.dna`: bootstrap translation plus C syntax check, **not** full DNA type/ownership validation.
 - `dna emit-c main.dna -o main.c`: save the generated C source. Omit -o for stdout.

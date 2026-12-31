@@ -112,3 +112,25 @@ These features are planned for future work. The current development server does 
 - [ ] Add `dna build --apk` and verify installation on a device.
 - [ ] Add `dna build --aab` and validate a signed release bundle for Google Play.
 - [ ] Document SDK and NDK setup, app versioning and signing without storing credentials in source control.
+
+## Windows Installer and WinGet TODO
+
+### Windows installer
+
+- [ ] Build a versioned Windows x64 installer with Inno Setup. Include the native CLI, Python frontend, examples and files required by `doctor` and `serve`.
+- [x] Locate the Windows frontend relative to the extracted CLI so DNA works outside the original source tree.
+- [ ] Detect Python, LLVM, MSVC Build Tools and the Windows SDK. Check redistribution licenses before bundling dependencies and offer setup steps for missing tools.
+- [ ] Offer PATH registration, optional `.dna` file association and optional VS Code extension installation.
+- [ ] Support upgrades and uninstall while preserving user projects and unrelated PATH entries.
+- [ ] Test installation on a clean Windows machine. Verify `dna --version`, `run`, `build`, `doctor` and `serve` from another directory.
+
+### GitHub Releases and WinGet
+
+- [x] Automate Windows x64 ZIP pre-releases and SHA-256 checksums for tested pushes to `main`.
+
+- [ ] Run tests and build the compiler and installer in GitHub Actions on version tags.
+- [ ] Sign the installer, verify its signature and generate a SHA-256 checksum for the signed file.
+- [ ] Publish the installer and checksum to GitHub Releases and link the download from the DNA website.
+- [ ] Confirm an available package ID (`Tanvir.DNA` is proposed). Generate and validate a WinGet manifest using the versioned installer URL and checksum.
+- [ ] Submit the manifest to the WinGet community repository and track validation and review.
+- [ ] Verify `winget install`, `winget upgrade` and `winget uninstall` and automate manifest update submissions for future releases.
