@@ -80,6 +80,9 @@ def build(ir, output, optimization=2):
         clang=shutil.which('clang')
         if clang:
             cmd=[clang,f'-O{optimization}',str(src),'-o',str(output)]
+            # DNA emits target-neutral IR. Clang selecting the host is intentional.
+            if 'target triple =' not in ir:
+                cmd.insert(1, '-Wno-override-module')
         else:
             obj=temp/'program.o'; linux_object(ir,obj,optimization)
             cc=shutil.which('cc')

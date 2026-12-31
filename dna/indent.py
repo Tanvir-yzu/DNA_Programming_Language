@@ -20,8 +20,9 @@ def looks_indented(source):
 def lex_indented(source):
     """Emit the existing block and statement tokens, retaining source locations."""
     out=[]; logical=[]; depth=0; awaiting=False; last=(1,0)
-    if any('\t' in re.match(r'^\s*',line).group() for line in source.splitlines()):
-        raise CompileError('indentation must use spaces, not tabs')
+    for number,line in enumerate(source.splitlines(),1):
+        if '\t' in re.match(r'^\s*',line).group():
+            raise CompileError(f"{number}:{line.index(chr(9))+1}: indentation must use spaces, not tabs")
     def tok(kind,value,pos): return Token(kind,value,pos[0],pos[1]+1)
     def fail(pos,msg): raise CompileError(f'{pos[0]}:{pos[1]+1}: {msg}')
     try:

@@ -1,5 +1,5 @@
 /* DNA native CLI driver: a thin host adapter for the DNA-generated C bootstrap.
- * No shell interpolation, no Python. The bootstrap is a restricted translator,
+ * Only doctor uses Python. The bootstrap is a restricted translator,
  * not the full checked LLVM frontend. Compile only trusted source.
  */
 #if defined(__APPLE__)
@@ -54,6 +54,7 @@ static void help(void) {
          "Usage: dna run SOURCE.dna [-O0..-O3]\n"
          "       dna build SOURCE.dna [-O0..-O3] [-o FILE]\n"
          "       dna check SOURCE.dna\n"
+         "       dna doctor SOURCE.dna [--strict] [--check-only] [--json] (checks and runs by default)\n"
          "       dna emit-c SOURCE.dna [-o FILE]\n"
          "       dna --version\n"
          "C compiler: DNA_CC environment variable, or clang on Windows / cc on Unix.\n"
@@ -211,12 +212,36 @@ static int copy_output(const char *from,const char *to,int executable) {
 #endif
     return rc;
 }
+/* Run the shared checker from the build tree, independent of the caller's
+ * working directory. Both build scripts pass an absolute driver.c path. */
+static int doctor(int argc,char **argv){
+    if(argc>6)return fail("usage: dna doctor SOURCE.dna [--strict] [--check-only] [--json]");
+    char entry[CAP];
+    const char *driver=__FILE__;
+    const char *base=strrchr(driver,'/');
+#ifdef _WIN32
+    const char *back=strrchr(driver,'\\');
+    if(back && (!base || back>base))base=back;
+    const char *python="python";
+#else
+    const char *python="python3";
+#endif
+    if(!base)return fail("rebuild with the native build script to enable doctor");
+    int n=snprintf(entry,sizeof entry,"%.*sdoctor.py",(int)(base-driver+1),driver);
+    if(n<0 || (size_t)n>=sizeof entry)return fail("doctor path too long");
+    const char *args[]={python,"-I","-B",entry,"doctor",NULL,NULL,NULL,NULL,NULL};
+    for(int i=2;i<argc;i++)args[i+3]=argv[i];
+    int rc=spawn(args);
+    if(rc==127)fail("doctor requires Python 3.10+ on PATH");
+    return rc;
+}
 static int extension(const char *path) {
     size_t n=strlen(path);return n>4&&!strcmp(path+n-4,".dna");
 }
 int main(int argc,char **argv){
     if(argc==1 || (argc==2 && !strcmp(argv[1],"--help"))){help();return argc==1?1:0;}
     if(argc==2 && !strcmp(argv[1],"--version")){puts("DNA 0.5.0 (native bootstrap CLI)");return 0;}
+    if(!strcmp(argv[1],"doctor"))return doctor(argc,argv);
     if(argc<3)return fail("expected a command and .dna source");
     const char *cmd=argv[1],*source=argv[2],*output=NULL,*opt="-O2";
     int isrun=!strcmp(cmd,"run"), isbuild=!strcmp(cmd,"build"), ischeck=!strcmp(cmd,"check"), isemit=!strcmp(cmd,"emit-c");

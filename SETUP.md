@@ -14,7 +14,7 @@ DNA is an experimental native programming language. The native CLI uses the DNA-
 
 The following Windows environment has been tested by the project owner: Clang **23.1.7**, target **x86_64-pc-windows-msvc**, Windows SDK **10.0.26100.0**, MSVC Build Tools **14.51.36231**.
 
-The native bootstrap CLI does **not** require Python. Python 3.10+ is needed only for the fuller LLVM frontend and the automated test suite.
+Native builds, runs and C syntax checks work without Python. Install Python 3.10+ for `dna doctor`, the LLVM frontend and the automated test suite.
 
 ## 2. Windows CMD setup (verified)
 
@@ -104,6 +104,8 @@ Output: `50`.
 | `dna run main.dna` | Compile and run |
 | `dna build main.dna -O3 -o main.exe` | Build Windows executable |
 | `dna check main.dna` | Translate and perform a C syntax check |
+| `dna doctor main.dna` | Check trusted code, then run it with the LLVM frontend if checks pass |
+| `dna doctor main.dna --check-only` | Diagnose source locations, types and ownership without running the program |
 | `dna emit-c main.dna -o main.c` | Export generated C |
 | `dna --help` | Show available commands |
 

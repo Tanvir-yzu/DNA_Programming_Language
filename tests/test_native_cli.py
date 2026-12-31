@@ -23,6 +23,24 @@ class NativeCLI(unittest.TestCase):
         return ROOT/"bootstrap/examples"/(name+".dna")
     def test_version(self):
         r=self.cmd("--version");self.assertEqual(r.returncode,0);self.assertIn(b"DNA 0.5.0",r.stdout)
+    def test_doctor(self):
+        src = self.root / "doctor test.dna"
+        src.write_text("total = 30\nprint(totl)")
+        r = self.cmd("doctor", src)
+        self.assertEqual(r.returncode, 1, r.stderr)
+        self.assertIn(b"doctor test.dna:2:7: error", r.stdout)
+        self.assertIn(b"Did you mean 'total'?", r.stdout)
+        src.write_text('print("DO_NOT_RUN")')
+        r = self.cmd("doctor", src, "--strict", "--json")
+        self.assertEqual(r.returncode, 0, r.stderr)
+        self.assertIn(b'"errors": 0', r.stdout)
+        self.assertNotIn(b"DO_NOT_RUN", r.stdout)
+        src.write_text('a = 10\nb = 20\nc = a + b\nprint("total"{c})')
+        r = self.cmd("doctor", src)
+        self.assertEqual(r.returncode, 0, r.stderr)
+        self.assertIn(b"PROGRAM OUTPUT", r.stdout)
+        self.assertTrue(r.stdout.rstrip().endswith(b"total 30"))
+        self.assertNotIn(b"PROGRAM OUTPUT", self.cmd("doctor", src, "--check-only").stdout)
     def test_run(self):
         r=self.cmd("run",self.sample());self.assertEqual((r.returncode,r.stdout.strip()),(0,b"50"),r.stderr)
     def test_print_strings_and_integers(self):

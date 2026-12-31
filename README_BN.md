@@ -21,3 +21,13 @@ Linux x64 পরীক্ষা হয়েছে, Windows ও macOS-এ আলা
 PowerShell-এ project root থেকে `.\native\build-native.cmd` চালিয়ে `$env:Path = "$PWD\bin;$env:Path"` দাও। তারপর `dna run main.dna` চালালে `total 30` দেখাবে। Rust-এর মতো লিখতে [এই উদাহরণটি](examples/rust_style.dna) দেখো।
 
 `main.dna` ফাইলে শুধু `print("Tanvir")` লিখলেই চলবে। একাধিক `print` আলাদা লাইনে লেখো। পূর্ণ modern compiler-এর জন্য `python -m dna` ব্যবহার করো।
+
+## DNA Doctor
+
+`dna doctor main.dna` প্রথমে কোড পরীক্ষা করে। কোনো ত্রুটি না থাকলে প্রোগ্রাম চালিয়ে **PROGRAM OUTPUT** অংশে ফলাফল দেখায়। তাই শুধু বিশ্বস্ত কোডে এই কমান্ড ব্যবহার করো। ভুল থাকলে ফাইলের নাম, লাইন ও কলাম নম্বর দেখাবে। `^` চিহ্নটি ভুলের জায়গা দেখায়। চালানোর জন্য Python 3.10+ ও LLVM টুলচেইন লাগবে।
+
+- `dna doctor main.dna --check-only` প্রোগ্রাম না চালিয়ে শুধু রিপোর্ট দেখাবে।
+- `dna doctor main.dna --strict` চালালে সতর্কতা থাকলেও প্রোগ্রাম চলবে না।
+- `dna doctor main.dna --json` প্রোগ্রাম না চালিয়ে JSON রিপোর্ট দেবে।
+
+প্রথম ভুলটি ঠিক করে আবার পরীক্ষা করো। সব ধরনের রানটাইম বা লজিকের ভুল এভাবে ধরা যায় না।

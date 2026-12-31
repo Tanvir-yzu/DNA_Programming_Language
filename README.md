@@ -32,7 +32,7 @@ Choose a compiler and run the commands from the repository root.
 | [Native CLI](#native-cli) | Short scripts and brace syntax without Python | A C compiler |
 
 > [!WARNING]
-> Only run trusted source files. Both compilers execute native code directly when you use `run`.
+> Use `run` and `doctor` only on trusted files. Both commands execute native code. Use `doctor --check-only` to inspect a file without executing it.
 
 ### LLVM frontend
 
@@ -103,6 +103,23 @@ sh native/build-native.sh
 ```
 
 The native CLI supports short scripts and a restricted brace syntax. Its `check` command checks translation and C syntax only. Use the LLVM frontend for ownership and full type checks. See the [native CLI guide](native/README.md) for compiler settings and platform notes.
+
+## DNA Doctor
+
+Run `dna doctor main.dna` to check syntax, types and ownership. If the checks pass, DNA builds and runs the program, shows its output below the report and returns its exit code. Both launchers use the Python 3.10+ frontend and the LLVM toolchain for this command.
+
+Use `dna doctor main.dna --check-only` or `--json` for analysis without compilation to a native binary or execution. Warnings allow execution unless you pass `--strict`.
+
+For example, if you declared `total` but typed `totl`, the report points to the spelling mistake.
+
+```text
+main.dna:2:7: error: unknown variable totl
+  2 | print(totl)
+            ^
+  help: Did you mean 'total'?
+```
+
+The report also flags unread scalar locals and literal zero divisors. Use `--strict` to fail on warnings or `--json` for editor and CI integration. Errors return exit code 1. After a syntax error, fix it and rerun to uncover further issues. A clean report cannot rule out runtime errors or guarantee native bootstrap compatibility.
 
 ## Ownership in action
 
