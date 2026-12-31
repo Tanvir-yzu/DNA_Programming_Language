@@ -7,7 +7,7 @@
 </p>
 
 <p align="center">
-  <img src="https://img.shields.io/badge/version-0.5.0-53e5c2?style=flat-square" alt="Version 0.5.0">
+  <img src="https://img.shields.io/github/v/release/Tanvir-yzu/DNA_Programming_Language?style=flat-square&amp;color=53e5c2" alt="Latest release">
   <img src="https://img.shields.io/badge/status-experimental-b6a6ff?style=flat-square" alt="Experimental">
   <a href="https://github.com/Tanvir-yzu/DNA_Programming_Language/actions/workflows/test.yml"><img src="https://github.com/Tanvir-yzu/DNA_Programming_Language/actions/workflows/test.yml/badge.svg" alt="Native compiler tests"></a>
 </p>
@@ -25,15 +25,17 @@
 
 DNA is an experimental programming language that compiles to native executables. You declare function signatures, and the compiler infers local types. Each heap buffer has one owner, so DNA can free it when its scope ends without a garbage collector.
 
-## Windows x64 development builds
+## [Releases](https://github.com/Tanvir-yzu/DNA_Programming_Language/releases)
 
-Download the **Windows x64 Setup EXE** and `SHA256SUMS.txt` from the same [GitHub pre-release](https://github.com/Tanvir-yzu/DNA_Programming_Language/releases). The development installer is unsigned. Compare its SHA-256 value with the matching filename in the checksum file before opening it.
+[Latest Windows x64 release](https://github.com/Tanvir-yzu/DNA_Programming_Language/releases/latest) | [Release notes](https://github.com/Tanvir-yzu/DNA_Programming_Language/releases/latest/download/RELEASE_NOTES.md) | [Checksums](https://github.com/Tanvir-yzu/DNA_Programming_Language/releases/latest/download/SHA256SUMS.txt)
+
+Download the **Windows x64 Setup EXE** and `SHA256SUMS.txt` from the same [latest GitHub release](https://github.com/Tanvir-yzu/DNA_Programming_Language/releases/latest). The installer is unsigned. Compare its SHA-256 value with the matching filename in the checksum file before opening it.
 
 Setup checks for Python, LLVM, MSVC and the Windows SDK. Review the third-party terms before allowing automatic installation via WinGet. Open a new terminal and run `dna --version`. See [Windows installation](SETUP.md#windows-installer) for details.
 
 The portable ZIP remains available for manual setup. Extract the whole ZIP and read `START-HERE.txt`.
 
-Each new commit pushed as the tip of `main` gets a `dev-<commit>` pre-release after the Windows, Linux and macOS tests and the Windows ZIP and installer checks pass. Pull requests and pushes to other branches do not publish releases.
+Each push to `main` publishes a numbered patch release after the Windows, Linux and macOS tests and the Windows ZIP and installer checks pass. Pull requests and pushes to other branches do not publish releases.
 
 ## Quick start
 

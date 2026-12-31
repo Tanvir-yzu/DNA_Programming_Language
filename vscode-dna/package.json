@@ -1,7 +1,7 @@
 {
   "name": "dna-language",
   "displayName": "DNA Programming Language",
-  "version": "0.5.0",
+  "version": "0.5.1",
   "publisher": "tanvir-yzu",
   "description": "Experimental DNA language syntax highlighting for .dna files",
   "engines": {"vscode": "^1.80.0"},

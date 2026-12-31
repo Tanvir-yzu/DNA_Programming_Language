@@ -126,7 +126,7 @@ These features are planned for future work. The current development server does 
 
 ### GitHub Releases and WinGet
 
-- [x] Automate Windows x64 ZIP pre-releases and SHA-256 checksums for tested pushes to `main`.
+- [x] Publish numbered Windows x64 releases with Setup, ZIP, checksums and build provenance for tested pushes to `main`.
 
 - [ ] Run tests and build the compiler and installer in GitHub Actions on version tags.
 - [ ] Sign the installer, verify its signature and generate a SHA-256 checksum for the signed file.

@@ -1,5 +1,12 @@
 name: Native compiler tests
-on: [push, pull_request]
+on:
+  push:
+    branches: ['**']
+  pull_request:
+  workflow_dispatch:
+concurrency:
+  group: dna-${{ github.ref }}
+  cancel-in-progress: false
 permissions:
   contents: read
 jobs:
@@ -11,31 +18,42 @@ jobs:
     steps:
       - uses: actions/checkout@v6
         with:
+          fetch-depth: 0
           persist-credentials: false
       - uses: actions/setup-python@v6
         with:
           python-version: '3.12'
       - name: Show toolchain
         run: clang --version
+      - name: Prepare release version
+        if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+        run: python .github/scripts/release.py
       - name: Run native suite
         run: python -m unittest discover -s tests -v
       - name: Build and test the portable Windows archive
-        if: runner.os == 'Windows' && github.event_name == 'push' && github.ref == 'refs/heads/main'
+        if: runner.os == 'Windows' && github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
         run: |
           .\native\build-native.cmd
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           python .github/scripts/package_windows.py
       - name: Test prerequisite selection and build the Windows installer
-        if: runner.os == 'Windows' && github.event_name == 'push' && github.ref == 'refs/heads/main'
+        if: runner.os == 'Windows' && github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
         shell: powershell
         run: |
           .\installer\test-dependencies.ps1
           .\installer\build.ps1
       - name: Test install, upgrade, commands, local server and uninstall
-        if: runner.os == 'Windows' && github.event_name == 'push' && github.ref == 'refs/heads/main'
+        if: runner.os == 'Windows' && github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
         run: python installer/test-install.py
+      - name: Record Windows signature status
+        if: runner.os == 'Windows' && github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+        run: |
+          $exe = Get-Item dist/DNA-Setup-*.exe
+          $sig = Get-AuthenticodeSignature $exe.FullName
+          @{ file=$exe.Name; status=$sig.Status.ToString(); publisher=$sig.SignerCertificate.Subject } |
+            ConvertTo-Json | Set-Content dist/SIGNATURE_REPORT.json -Encoding utf8
       - uses: actions/upload-artifact@v7
-        if: runner.os == 'Windows' && github.event_name == 'push' && github.ref == 'refs/heads/main'
+        if: runner.os == 'Windows' && github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
         with:
           name: windows-x64
           path: dist/
@@ -44,31 +62,56 @@ jobs:
           overwrite: true
 
   release:
-    name: Publish development release
+    name: Publish numbered Windows release
     needs: test
-    if: github.event_name == 'push' && github.ref == 'refs/heads/main' && !github.event.deleted
+    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main' && !github.event.deleted
     runs-on: ubuntu-latest
     permissions:
       contents: write
+      id-token: write
+      attestations: write
     steps:
+      - uses: actions/checkout@v6
+        with:
+          fetch-depth: 0
       - uses: actions/download-artifact@v8
         with:
           name: windows-x64
           path: dist
-      - name: Verify checksum and publish the tested commit
-        working-directory: dist
+      - name: Verify checksums
+        run: cd dist && sha256sum --check SHA256SUMS.txt
+      - name: Attest installer and portable ZIP
+        id: provenance
+        uses: actions/attest-build-provenance@4d101475d8b20a2381f78447822ac1eab6504dd8 # v4.2.2
+        with:
+          subject-path: |
+            dist/*.exe
+            dist/*.zip
+          create-storage-record: false
+      - name: Publish latest release
         env:
           GH_TOKEN: ${{ github.token }}
           GH_REPO: ${{ github.repository }}
+          BUNDLE: ${{ steps.provenance.outputs.bundle-path }}
         run: |
           set -euo pipefail
-          sha256sum --check SHA256SUMS.txt
-          tag="dev-${GITHUB_SHA:0:12}"
+          version=$(python3 .github/scripts/release.py)
+          tag="v$version"
+          if [[ "$(git ls-remote origin refs/heads/main | cut -f1)" != "$GITHUB_SHA" ]]; then
+            echo "A newer push superseded this build."
+            exit 0
+          fi
           if gh release view "$tag" >/dev/null 2>&1; then
             echo "Release $tag already exists."
             exit 0
           fi
-          gh release create "$tag" DNA-Setup-*-windows-x64.exe DNA-*-windows-x64.zip SHA256SUMS.txt \
-            --target "$GITHUB_SHA" --prerelease \
-            --title "DNA · Windows x64 · $tag" \
-            --notes "Development build from $GITHUB_SHA. Run the unsigned Windows x64 Setup EXE for prerequisite checks and optional automatic installation via WinGet. Alternatively extract the complete portable ZIP and read START-HERE.txt. Verify either download against SHA256SUMS.txt."
+          cp "$BUNDLE" dist/provenance.sigstore.json
+          python3 .github/scripts/release.py "$version"
+          if ! git diff --quiet; then
+            git config user.name 'github-actions[bot]'
+            git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+            git commit -am "chore(release) automatic patch $tag"
+            git push origin HEAD:main
+          fi
+          gh release create "$tag" dist/* --target "$(git rev-parse HEAD)" --latest \
+            --title "DNA $version" --notes-file dist/RELEASE_NOTES.md
