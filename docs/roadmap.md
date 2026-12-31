@@ -44,3 +44,71 @@ These features are planned for future work. The current development server does 
 - [ ] Add `dna dbshell` and `dna createsuperuser`.
 - [ ] Add PostgreSQL support and run the ORM and migration tests against it.
 - [ ] Add MySQL support and run the same tests against it.
+
+## DNA Cross-Platform UI TODO
+
+### Shared core before the first backend
+
+- [ ] Add compiler support for modules, widget objects, named arguments and event callbacks.
+- [ ] Define a platform-independent `ui` API for apps, screens, windows and reusable components.
+- [ ] Define the backend interface for creating, updating and releasing native widgets. Keep platform-specific handles out of application code.
+- [ ] Specify ownership and cleanup rules for widgets, state subscriptions and callbacks when a screen closes.
+- [ ] Build a responsive layout engine with rows, columns, alignment, spacing and resizing.
+- [ ] Route mouse, keyboard and touch input through a shared event system.
+- [ ] Implement reactive `ui.State` updates and test them with a counter app.
+- [ ] Share theme settings, animation timing and reduced-motion preferences across backends.
+
+### Platform integration and developer tools
+
+- [ ] Implement the [Windows backend](#dna-native-ui-todo) first, then reuse the interface for [Android](#dna-android-todo), Linux and macOS.
+- [ ] Add a UIKit backend for iOS and a WebAssembly backend with DOM controls for the web.
+- [ ] Add `dna build` targets for `--windows`, `--android`, `--linux`, `--macos`, `--ios` and `--web`. Document SDK, packaging and signing requirements for each.
+- [ ] Run the same counter app on every target and verify layout, input, state updates and cleanup without changing the app source.
+- [ ] Add hot reload for UI development.
+- [ ] Build a visual designer for reusable DNA UI components.
+
+## DNA Native UI TODO
+
+### First milestone — Windows
+
+- [ ] Map the shared `ui.App`, `ui.Window` and `app.run()` API to Win32.
+- [ ] Connect the DNA compiler to a native C or C++ runtime using the Win32 API.
+- [ ] Implement window creation, resizing, the event loop and cleanup on close.
+- [ ] Add text labels, buttons, text inputs, click handlers and alert dialogs.
+- [ ] Add `dna new myapp --ui` to generate a starter project.
+- [ ] Test `dna run main.dna` and `dna build main.dna -o myapp.exe` with a sample app whose button opens an alert.
+- [ ] Verify that the compiled app runs without Python, Electron or a browser.
+
+### Controls and appearance
+
+- [ ] Add checkboxes, dropdowns, sliders and native file dialogs.
+- [ ] Support resizable layouts, images, icons and light and dark themes.
+- [ ] Add animations that respect the system's reduced motion preference.
+
+### Other desktop platforms
+
+- [ ] Implement the same UI API on Linux with GTK and test the starter app.
+- [ ] Implement the same UI API on macOS with AppKit and test the starter app.
+
+## DNA Android TODO
+
+### First milestone — run a native Android app
+
+- [ ] Add `dna new myapp --android` to generate a Gradle project with an Android activity and a DNA entry point.
+- [ ] Cross-compile DNA code into an ARM64 shared library using LLVM and the Android NDK.
+- [ ] Connect the library to Android through JNI and handle activity lifecycle events.
+- [ ] Implement screens, columns, text, buttons and toast messages using the shared DNA UI API and native Android controls.
+- [ ] Add `dna run --android` and test a button that displays a toast on an emulator and a physical device.
+
+### UI and device features
+
+- [ ] Support Material Design themes, touch gestures and animations.
+- [ ] Add camera, photo picker and location APIs with permission handling.
+- [ ] Integrate SQLite for local storage and an HTTP client for REST APIs.
+- [ ] Support push notifications and notification permissions.
+
+### Packaging and release
+
+- [ ] Add `dna build --apk` and verify installation on a device.
+- [ ] Add `dna build --aab` and validate a signed release bundle for Google Play.
+- [ ] Document SDK and NDK setup, app versioning and signing without storing credentials in source control.
