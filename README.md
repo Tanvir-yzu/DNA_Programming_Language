@@ -27,9 +27,13 @@ DNA is an experimental programming language that compiles to native executables.
 
 ## Windows x64 development builds
 
-Download the ZIP and `SHA256SUMS.txt` from the same [GitHub pre-release](https://github.com/Tanvir-yzu/DNA_Programming_Language/releases). Compare the checksum with `Get-FileHash .\DNA-0.5.0-windows-x64.zip -Algorithm SHA256` in PowerShell. Extract the whole ZIP and read `START-HERE.txt`. The unsigned package includes the CLI and frontend. Install the toolchain separately.
+Download the **Windows x64 Setup EXE** and `SHA256SUMS.txt` from the same [GitHub pre-release](https://github.com/Tanvir-yzu/DNA_Programming_Language/releases). The development installer is unsigned. Compare its SHA-256 value with the matching filename in the checksum file before opening it.
 
-Each new commit pushed as the tip of `main` gets a `dev-<commit>` pre-release after the Windows, Linux and macOS tests and the Windows ZIP checks pass. Pull requests and pushes to other branches do not publish releases.
+Setup checks for Python, LLVM, MSVC and the Windows SDK. Review the third-party terms before allowing automatic installation via WinGet. Open a new terminal and run `dna --version`. See [Windows installation](SETUP.md#windows-installer) for details.
+
+The portable ZIP remains available for manual setup. Extract the whole ZIP and read `START-HERE.txt`.
+
+Each new commit pushed as the tip of `main` gets a `dev-<commit>` pre-release after the Windows, Linux and macOS tests and the Windows ZIP and installer checks pass. Pull requests and pushes to other branches do not publish releases.
 
 ## Quick start
 

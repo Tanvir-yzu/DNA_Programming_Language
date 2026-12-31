@@ -117,10 +117,10 @@ These features are planned for future work. The current development server does 
 
 ### Windows installer
 
-- [ ] Build a versioned Windows x64 installer with Inno Setup. Include the native CLI, Python frontend, examples and files required by `doctor` and `serve`.
+- [x] Build a versioned Windows x64 installer with Inno Setup. Include the native CLI, Python frontend, examples and files required by `doctor` and `serve`.
 - [x] Locate the Windows frontend relative to the extracted CLI so DNA works outside the original source tree.
-- [ ] Detect Python, LLVM, MSVC Build Tools and the Windows SDK. Check redistribution licenses before bundling dependencies and offer setup steps for missing tools.
-- [ ] Offer PATH registration, optional `.dna` file association and optional VS Code extension installation.
+- [x] Detect Python, LLVM, MSVC Build Tools and the Windows SDK. Offer automatic installation through WinGet without bundling vendor dependencies.
+- [x] Offer PATH registration, optional `.dna` file association and optional VS Code extension installation.
 - [ ] Support upgrades and uninstall while preserving user projects and unrelated PATH entries.
 - [ ] Test installation on a clean Windows machine. Verify `dna --version`, `run`, `build`, `doctor` and `serve` from another directory.
 
@@ -134,3 +134,53 @@ These features are planned for future work. The current development server does 
 - [ ] Confirm an available package ID (`Tanvir.DNA` is proposed). Generate and validate a WinGet manifest using the versioned installer URL and checksum.
 - [ ] Submit the manifest to the WinGet community repository and track validation and review.
 - [ ] Verify `winget install`, `winget upgrade` and `winget uninstall` and automate manifest update submissions for future releases.
+
+
+
+## 🧬 DNA Programming Language — Updated TODO List (Polyglot v0.4)
+
+### Phase 1 — Core & Safety ✅
+- [x] Python-style syntax, LLVM native compilation
+- [x] Ownership, move ও borrow checking
+- [x] Integer overflow ও bounds checking
+- [x] Foreign error memory cleanup
+- [x] Float64 scalar support
+- [x] Typed Float64 stack ও heap arrays
+- [ ] Multidimensional arrays ও tensors
+- [ ] Native trap cleanup, try/catch ও recoverable errors
+### Phase 2 — Polyglot & Package Manager
+- [x] Python, Go, Rust-এর নির্দিষ্ট adapter
+- [x] Automatic project-specific Python venv
+- [x] dna init, dna add, dna env, dna run
+- [x] Package version pin ও SHA-256 verification
+- [ ] Official native CLI integration
+- [ ] Arbitrary pip, Go ও Cargo packages
+- [ ] dna remove, dna update, dna install, dna list
+- [ ] Universal dna.toml ও dna.lock
+- [ ] Dependency conflict resolution ও offline cache
+### Phase 3 — AI & ECG Integration
+- [x] Native Float64 mathematical operations
+- [x] Synthetic ECG processing ও NumPy numerical comparison
+- [x] Bulk array input processing
+- [x] RR interval ও BPM calculation from supplied peaks
+- [ ] Generic NumPy array ও PyTorch tensor interoperability
+- [ ] Shared-memory Python/Go communication
+- [ ] Safe zero-copy data transfer
+- [ ] Real ECG dataset benchmark
+- [ ] Cardiac Rhythm Analysis Platform integration
+- [ ] Model accuracy ও performance evaluation
+### Phase 4 — Testing & Optimization
+- [x] 47/47 integration tests
+- [x] 146/146 scoped memory-safety checks
+- [x] 56/56 synthetic ECG numerical comparisons
+- [x] Bulk input latency 26.7% reduction in tested workload
+- [ ] Cross-platform fuzz testing
+- [ ] Multithreading ও worker recovery
+- [ ] Fair benchmarks vs Python, Rust ও Go
+### Phase 5 — Production Release
+- [ ] Windows native integration ও DLL support
+- [ ] Linux/macOS full compatibility verification
+- [ ] VS Code autocomplete, LSP ও debugger
+- [ ] GitHub Actions CI/CD
+- [ ] Installer ও package manager release
+- [ ] Official repository integration ও documentation

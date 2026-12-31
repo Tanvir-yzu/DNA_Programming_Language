@@ -213,9 +213,34 @@ static int copy_output(const char *from,const char *to,int executable) {
 #endif
     return rc;
 }
+#ifdef _WIN32
+/* Only the installer writes this private toolchain file. Do not change the
+ * machine PATH or depend on a stale terminal after installing dependencies. */
+static int configure_tools(void){
+    char module[CAP], ini[CAP], python[CAP], clang[CAP];
+    DWORD len=GetModuleFileNameA(NULL,module,CAP);
+    if(!len || len>=CAP)return 1;
+    char *base=strrchr(module,'\\');
+    if(!base)return 1;
+    *base=0;
+    if(join(ini,sizeof ini,module,"toolchain.ini"))return 1;
+    if(GetFileAttributesA(ini)==INVALID_FILE_ATTRIBUTES)return 0;
+    if(!GetPrivateProfileStringA("DNA","Python","",python,CAP,ini) ||
+       !GetPrivateProfileStringA("DNA","LLVM","",clang,CAP,ini))return 1;
+    const char *old=getenv("PATH");
+    if(!old)old="";
+    size_t size=strlen(old)+strlen(python)+strlen(clang)+3;
+    char *path=malloc(size);
+    if(!path)return 1;
+    snprintf(path,size,"%s;%s;%s",python,clang,old);
+    int result=_putenv_s("PATH",path);
+    free(path);
+    return result;
+}
+#endif
 /* Resolve the shared frontend independently of the caller's working directory. */
 static int frontend(int argc,char **argv){
-    if(argc>6)return fail("too many arguments; use dna --help");
+    if(argc>12)return fail("too many arguments; use dna --help");
     char entry[CAP];
 #ifdef _WIN32
     /* Keep bin\dna.exe and native\frontend.py together when unpacking the ZIP. */
@@ -235,8 +260,9 @@ static int frontend(int argc,char **argv){
     int n=snprintf(entry,sizeof entry,"%.*sfrontend.py",(int)(base-driver+1),driver);
     if(n<0 || (size_t)n>=sizeof entry)return fail("frontend path too long");
 #endif
-    const char *args[]={python,"-I","-B",entry,argv[1],NULL,NULL,NULL,NULL,NULL};
-    for(int i=2;i<argc;i++)args[i+3]=argv[i];
+    const char *args[17]={python,"-I","-B",entry};
+    int start=!strcmp(argv[1],"--full") ? 2 : 1;
+    for(int i=start;i<argc;i++)args[4+i-start]=argv[i];
     int rc=spawn(args);
     if(rc==127)fail("the frontend requires Python 3.10+ on PATH");
     return rc;
@@ -245,9 +271,12 @@ static int extension(const char *path) {
     size_t n=strlen(path);return n>4&&!strcmp(path+n-4,".dna");
 }
 int main(int argc,char **argv){
+#ifdef _WIN32
+    if(configure_tools())return fail("cannot read toolchain.ini; rerun DNA Setup");
+#endif
     if(argc==1 || (argc==2 && !strcmp(argv[1],"--help"))){help();return argc==1?1:0;}
     if(argc==2 && !strcmp(argv[1],"--version")){puts("DNA 0.5.0 (native bootstrap CLI)");return 0;}
-    if(!strcmp(argv[1],"doctor") || !strcmp(argv[1],"serve"))return frontend(argc,argv);
+    if(!strcmp(argv[1],"doctor") || !strcmp(argv[1],"serve") || !strcmp(argv[1],"--full"))return frontend(argc,argv);
     if(argc<3)return fail("expected a command and .dna source");
     const char *cmd=argv[1],*source=argv[2],*output=NULL,*opt="-O2";
     int isrun=!strcmp(cmd,"run"), isbuild=!strcmp(cmd,"build"), ischeck=!strcmp(cmd,"check"), isemit=!strcmp(cmd,"emit-c");

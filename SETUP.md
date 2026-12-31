@@ -6,6 +6,27 @@
 
 DNA is an experimental native programming language. The native CLI uses the DNA-written bootstrap compiler through a C/Clang backend; the fuller LLVM-based compiler and Python-style syntax are available separately.
 
+## Windows installer
+
+1. Download `DNA-Setup-0.5.0-windows-x64.exe` and `SHA256SUMS.txt` from the same [development release](https://github.com/Tanvir-yzu/DNA_Programming_Language/releases). These builds are unsigned. Check the matching filename and hash with `Get-FileHash .\DNA-Setup-0.5.0-windows-x64.exe -Algorithm SHA256`.
+2. Run Setup as your Windows user. It checks 64-bit Python 3.10+, Clang 17+ targeting Windows x64 MSVC, the C++ tools and Windows SDK headers and libraries. A compile and link check must pass.
+3. For automatic setup, keep the dependency task selected only if you agree to the applicable vendor terms. WinGet must be available through Microsoft App Installer. The downloads may require several GB, UAC approval and a restart. If installation stops, follow the message and retry. For offline setup install the tools manually first and clear the download task.
+4. Select PATH registration for the full `dna.cmd` launcher. Optional tasks register a non-executing .dna editor association and install the bundled syntax extension into VS Code. If VS Code is missing, use **Install from VSIX** later with the installed `dna-language.vsix`.
+5. Open a new PowerShell window and try the following commands from your project folder.
+
+```powershell
+dna --version
+'print("Hello, DNA!")' | Set-Content hello.dna -Encoding ascii -NoClobber
+dna doctor hello.dna --check-only
+dna run hello.dna
+dna build hello.dna -o hello.exe
+dna serve hello.dna
+```
+
+Stop the server with Ctrl+C. Setup defaults to `%LOCALAPPDATA%\Programs\DNA`. The restricted native CLI is in `bin`. Rerun Setup to refresh tool locations after moving Python or LLVM. Uninstall via Windows Installed apps. User projects, sample files, separately installed tools and the VS Code extension remain.
+
+The installer downloads third-party tools through their package managers. It does not redistribute Python, LLVM, MSVC or the Windows SDK. Silent installs only check prerequisites unless explicitly authorized with `/AUTODEPS=1` and the dependencies task selected.
+
 ## 1. Windows requirements
 
 - LLVM/Clang 17 or newer, installed for the correct CPU architecture.

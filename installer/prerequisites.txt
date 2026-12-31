@@ -1,0 +1,16 @@
+DNA for Windows x64
+
+Setup checks Python 3.10+ (64-bit), LLVM/Clang 17+, the Visual Studio C++ tools and the Windows SDK. It also checks that Clang can link a Windows program.
+
+Automatic setup uses WinGet (Microsoft App Installer) and Visual Studio Installer to download missing tools. This can take several GB and may require administrator approval and a restart. DNA does not bundle these tools.
+
+Keep automatic installation selected only if you agree to the applicable WinGet source and vendor package terms, including Microsoft's Visual Studio Build Tools and Windows SDK terms. Otherwise clear it on the next page and install the tools yourself before continuing.
+
+Python: https://docs.python.org/3/license.html
+LLVM: https://llvm.org/LICENSE.txt
+Microsoft: https://visualstudio.microsoft.com/license-terms/
+Windows SDK: https://developer.microsoft.com/windows/downloads/windows-sdk/
+
+After setup open a NEW terminal and type dna --version. The optional .dna association opens files for editing, never for execution.
+
+Uninstall keeps your projects, sample files, separate development tools and any VS Code extension. Manage the extension in VS Code.

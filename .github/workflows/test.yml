@@ -9,8 +9,10 @@ jobs:
         os: [ubuntu-latest, windows-latest, macos-latest]
     runs-on: ${{ matrix.os }}
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v6
         with:
           python-version: '3.12'
       - name: Show toolchain
@@ -23,6 +25,15 @@ jobs:
           .\native\build-native.cmd
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           python .github/scripts/package_windows.py
+      - name: Test prerequisite selection and build the Windows installer
+        if: runner.os == 'Windows' && github.event_name == 'push' && github.ref == 'refs/heads/main'
+        shell: powershell
+        run: |
+          .\installer\test-dependencies.ps1
+          .\installer\build.ps1
+      - name: Test install, upgrade, commands, local server and uninstall
+        if: runner.os == 'Windows' && github.event_name == 'push' && github.ref == 'refs/heads/main'
+        run: python installer/test-install.py
       - uses: actions/upload-artifact@v7
         if: runner.os == 'Windows' && github.event_name == 'push' && github.ref == 'refs/heads/main'
         with:
@@ -57,7 +68,7 @@ jobs:
             echo "Release $tag already exists."
             exit 0
           fi
-          gh release create "$tag" DNA-*-windows-x64.zip SHA256SUMS.txt \
+          gh release create "$tag" DNA-Setup-*-windows-x64.exe DNA-*-windows-x64.zip SHA256SUMS.txt \
             --target "$GITHUB_SHA" --prerelease \
             --title "DNA · Windows x64 · $tag" \
-            --notes "Development build from $GITHUB_SHA. Extract the entire unsigned ZIP and read START-HERE.txt. Requires Clang and a Windows linker. The full frontend, doctor and serve also require Python 3.10+."
+            --notes "Development build from $GITHUB_SHA. Run the unsigned Windows x64 Setup EXE for prerequisite checks and optional automatic installation via WinGet. Alternatively extract the complete portable ZIP and read START-HERE.txt. Verify either download against SHA256SUMS.txt."
