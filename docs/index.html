@@ -1,0 +1,126 @@
+﻿<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#080b0b">
+<title>DNA — The DNA Programming Language</title>
+<meta name="description" content="Write statically typed programs with Python-style syntax, scoped ownership and native LLVM output. Explore DNA examples and get started on Windows, Linux or macOS.">
+<meta property="og:title" content="DNA Programming Language">
+<meta property="og:description" content="Python-style syntax. Static types. Native code via LLVM.">
+<meta property="og:image" content="https://tanvir-yzu.github.io/DNA_Programming_Language/assets/helix.webp">
+<link rel="icon" href="./assets/mark.svg">
+<link rel="preload" href="./assets/ibm-plex-mono-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="./site.css">
+<script src="./site.js" defer></script>
+</head>
+<body id="top">
+<svg class="icons" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+ <symbol id="external" viewBox="0 0 16 16"><path d="M3 13 13 3M4 3h9v9"/></symbol>
+ <symbol id="copy" viewBox="0 0 20 20"><rect x="7" y="7" width="10" height="11" rx="1"/><path d="M13 4V2H2v11h2"/></symbol>
+ <symbol id="github" viewBox="0 0 24 24"><path fill="currentColor" stroke="none" d="M12 .7a11.6 11.6 0 0 0-3.67 22.6c.58.11.79-.25.79-.56v-2.2c-3.24.71-3.92-1.38-3.92-1.38-.53-1.35-1.29-1.71-1.29-1.71-1.05-.73.08-.71.08-.71 1.17.08 1.78 1.2 1.78 1.2 1.04 1.78 2.72 1.27 3.39.97.1-.75.4-1.27.74-1.56-2.59-.3-5.31-1.29-5.31-5.75 0-1.27.45-2.31 1.2-3.13-.12-.29-.52-1.48.11-3.09 0 0 .98-.31 3.2 1.2a11 11 0 0 1 5.83 0c2.22-1.51 3.2-1.2 3.2-1.2.63 1.61.23 2.8.11 3.09.74.82 1.2 1.86 1.2 3.13 0 4.47-2.73 5.45-5.32 5.74.42.36.79 1.07.79 2.16v3.24c0 .31.21.67.8.56A11.6 11.6 0 0 0 12 .7Z"/></symbol>
+</svg>
+<header>
+ <a class="brand" href="#top"><img src="./assets/mark.svg" width="35" height="35" alt="">DNA</a>
+ <nav aria-label="Primary">
+  <a href="#examples">Examples</a>
+  <a href="#setup">Install</a>
+  <a href="#docs">Docs</a>
+  <a href="https://github.com/Tanvir-yzu/DNA_Programming_Language" aria-label="DNA on GitHub"><svg><use href="#github"/></svg><span>GitHub</span></a>
+ </nav>
+</header>
+<main>
+ <section class="hero" aria-label="Introduction">
+  <div class="art" aria-hidden="true"><img src="./assets/helix.webp" width="1600" height="1600" alt="" fetchpriority="high"></div>
+  <div class="intro">
+   <div class="release"><i></i> v0.5.0 <span>/</span> Experimental</div>
+   <h1 aria-label="DNA">
+    <svg viewBox="0 0 472 180" role="img" aria-label="DNA">
+     <path fill-rule="evenodd" d="M0 0H97Q147 0 147 52V128Q147 180 97 180H0ZM54 42V138H77Q93 138 93 120V60Q93 42 77 42Z"/>
+     <path d="M156 0H210L255 90V0H306V180H254L207 86V180H156Z"/>
+     <path fill-rule="evenodd" d="M350 0H430L472 180H414L409 150H369L364 180H309ZM389 34L376 112H402Z"/>
+    </svg>
+   </h1>
+   <p>A native programming language with <a href="#examples">Python-style syntax</a>, static types and <a href="#ownership">scoped ownership</a>.</p>
+   <p class="sub">Compiles to machine code via LLVM.<br>No garbage collector.</p>
+   <div class="actions">
+    <a class="primary" href="#setup">Get started <svg viewBox="0 0 20 20"><path d="M10 2v15m-7-7 7 7 7-7"/></svg></a>
+    <a href="https://github.com/Tanvir-yzu/DNA_Programming_Language"><svg><use href="#github"/></svg> View on GitHub</a>
+   </div>
+  </div>
+ </section>
+ <section class="band" id="examples">
+  <div class="rail">
+   <small>01 / Syntax</small>
+   <h2>Read the code.</h2>
+   <p id="description">Change the upper limit to see how a typed function adds the integers from 1 through n.</p>
+   <a class="link" href="https://github.com/Tanvir-yzu/DNA_Programming_Language/tree/main/examples">All examples <svg><use href="#external"/></svg></a>
+  </div>
+  <div class="stage">
+   <div class="toolbar">
+    <div class="tabs" id="samples" role="group" aria-label="Code example">
+     <button aria-pressed="true">Functions</button><button aria-pressed="false">Scripts</button><button aria-pressed="false">Rust-style</button><button aria-pressed="false">Web</button>
+    </div>
+    <button class="copy" data-for="source" aria-label="Copy DNA code"><svg><use href="#copy"/></svg><span>Copy</span></button>
+   </div>
+   <pre><code id="source">def sum_to(n: int) -&gt; int:
+    return n * (n + 1) / 2
+
+def main() -&gt; int:
+    print(sum_to(100))
+    return 0</code></pre>
+   <div class="result"><label for="n">n = <b id="value">100</b></label><input id="n" type="range" min="1" max="200" value="100"><span>Output</span><output id="answer" for="n">5050</output></div>
+  </div>
+ </section>
+ <section class="band" id="ownership">
+  <div class="rail">
+   <small>02 / Memory</small>
+   <h2>One owner.</h2>
+   <p>Move a heap buffer to a new name. The compiler rejects reads through the old name and frees the buffer on normal scope exit.</p>
+   <a class="link" href="https://github.com/Tanvir-yzu/DNA_Programming_Language/blob/main/docs/ownership-design.md">Ownership guide <svg><use href="#external"/></svg></a>
+  </div>
+  <div class="stage">
+   <div class="toolbar"><div class="tabs" id="memory" role="group" aria-label="Choose which variable to read"><button aria-pressed="true">Read owner</button><button aria-pressed="false">Read moved value</button></div>
+   <button class="copy" data-for="owner" aria-label="Copy ownership example"><svg><use href="#copy"/></svg><span>Copy</span></button></div>
+   <pre><code id="owner">def main() -&gt; int:
+    data = heap(4)
+    set(data, 0, 42)
+    owned = move(data)
+    print(get(owned, 0))
+    return 0</code></pre>
+   <div class="result" id="verdict" aria-live="polite">Output <b>42</b></div>
+  </div>
+ </section>
+ <section class="band" id="setup">
+  <div class="rail">
+   <small>03 / Install</small>
+   <h2>Get started.</h2>
+   <p>Install Git, Python 3.10+ and Clang/LLVM 17+ with a native linker. On Windows, configure MSVC Build Tools and the Windows SDK.</p>
+   <a class="link" href="https://github.com/Tanvir-yzu/DNA_Programming_Language/blob/main/SETUP.md">Setup guide <svg><use href="#external"/></svg></a>
+  </div>
+  <div class="stage">
+   <div class="toolbar">
+    <div class="tabs" id="platform" role="group" aria-label="Operating system"><button aria-pressed="true">Windows</button><button aria-pressed="false">Linux / macOS</button></div>
+    <button class="copy" data-for="commands" aria-label="Copy setup commands"><svg><use href="#copy"/></svg><span>Copy</span></button>
+   </div>
+   <pre><code id="commands">git clone https://github.com/Tanvir-yzu/DNA_Programming_Language.git
+cd DNA_Programming_Language
+python -m dna check main.dna
+python -m dna run main.dna</code></pre>
+   <p>Python runs the compiler. The executable it builds runs independently. Only run source files you trust.</p>
+  </div>
+ </section>
+ <section class="band" id="docs">
+  <div class="rail"><small>04 / Resources</small><h2>Go deeper.</h2></div>
+  <div class="resources">
+   <a href="https://github.com/Tanvir-yzu/DNA_Programming_Language/blob/main/docs/language.md">Language reference <svg><use href="#external"/></svg></a>
+   <a href="https://github.com/Tanvir-yzu/DNA_Programming_Language/blob/main/README.md#dna-doctor">DNA Doctor <svg><use href="#external"/></svg></a>
+   <a href="https://github.com/Tanvir-yzu/DNA_Programming_Language/blob/main/README.md#local-web-server">Local web server <svg><use href="#external"/></svg></a>
+   <a href="https://github.com/Tanvir-yzu/DNA_Programming_Language/blob/main/docs/roadmap.md">Roadmap <svg><use href="#external"/></svg></a>
+   <a lang="bn" href="https://github.com/Tanvir-yzu/DNA_Programming_Language/blob/main/README_BN.md">বাংলা নির্দেশিকা <svg><use href="#external"/></svg></a>
+  </div>
+ </section>
+</main>
+<footer><a class="brand" href="#top"><img src="./assets/mark.svg" width="28" height="28" alt="">DNA</a><a href="#top">Back to top ↑</a></footer>
+</body>
+</html>
