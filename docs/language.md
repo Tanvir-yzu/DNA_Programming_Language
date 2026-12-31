@@ -1,5 +1,32 @@
 # Language reference 0.3
 
+## Short scripts
+
+The native CLI and LLVM frontend accept integer assignments and print calls at file scope. The first assignment creates a mutable variable. Use one statement per line, optionally ending it with a semicolon. The compiler supplies the entry point and returns zero on success.
+
+```python
+print("Tanvir")
+print(20 + 22)
+```
+
+Use `print("total"{c})` to display a label and a variable on one line. DNA adds a space between them when the label has no trailing space. With `c = 30`, this prints `total 30`.
+
+Use `#` for comments. Keep scripts separate from function definitions.
+
+## Rust-style entry point
+
+In a brace program, `fn main()` may omit the return type and final `return 0;`. End statements with semicolons. Use `let` for immutable integers and `let mut` for variables that change.
+
+```rust
+fn main() {
+    let mut total = 10;
+    total = total + 20;
+    println!("{}", total);
+}
+```
+
+Use `println!("text")` for plain text. To print one value, put `{}` at the end of the string, as in `println!("total {}", total);`. Include any desired space in the string. Other Rust formatting options and macros are outside this subset.
+
 ## Modern layout
 
 A file beginning with `def` (after blank lines/comments) uses indentation mode. Functions and control-flow headers end in a colon; indentation establishes the block. Newline ends a statement; multiline parentheses are allowed. Use `#` comments, `int/bool/str/None` type aliases, `True/False`, and `and/or/not`. Ordinary single and double quotes work. Explicit function argument and return types remain mandatory, including `def main() -> int:`. Existing brace files beginning with `fn` remain supported.

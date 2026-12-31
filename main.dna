@@ -1,7 +1,4 @@
-// Ready-to-run native bootstrap example.
-fn main() -> Int {
-    var x = 20;
-    var y = 30;
-    print(x + y);
-    return 0;
-}
+a = 10
+b = 20
+c = a + b
+print("total"{c})

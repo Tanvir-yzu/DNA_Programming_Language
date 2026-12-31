@@ -13,7 +13,7 @@ dna --version
 dna run main.dna
 ```
 
-Expected output: 50. Confirm Get-Command selects `bin\dna.exe`, not the legacy `dna.cmd` Python launcher. If needed, use `.\bin\dna.exe run main.dna` directly. This PATH change lasts for this terminal only. Add the absolute bin directory to your Windows user PATH manually if you want it available in future terminals, without removing existing PATH entries.
+Expected output: `total 30`. Confirm Get-Command selects `bin\dna.exe`, not the legacy `dna.cmd` Python launcher. If needed, use `.\bin\dna.exe run main.dna` directly. This PATH change lasts for this terminal only. Add the absolute bin directory to your Windows user PATH manually if you want it available in future terminals, without removing existing PATH entries.
 
 ## Linux / macOS
 
@@ -37,6 +37,6 @@ Linux x64 tested. The Windows and macOS instructions and Windows-specific proces
 
 ## Language subset and safety
 
-Native CLI currently supports the restricted legacy brace subset described in bootstrap/README.md. It is not a full DNA compiler, does not yet support modern indentation or ownership, and does not provide the full LLVM frontend's safe semantics. Use trusted valid input with bounded integer operations. No sandboxing. The C toolchain is required. Use `python -m dna run examples/modern.dna` for the fuller Python-style LLVM frontend until the remaining self-host port is complete.
+The CLI lowers short integer scripts and [Rust-style entry points](../examples/rust_style.dna) to the restricted brace subset described in bootstrap/README.md. It is not a full DNA compiler, does not yet support modern indentation or ownership, and does not provide the full LLVM frontend's safe semantics. Use trusted valid input with bounded integer operations. No sandboxing. The C toolchain is required. Use `python -m dna run examples/modern.dna` for the fuller Python-style LLVM frontend until the remaining self-host port is complete.
 
 The driver is C because it only handles OS process launching, temporary files, and argument parsing. The translator core is generated from DNA-written `bootstrap/compiler.dna`. Verify its provenance using the existing bootstrap rebuild commands.

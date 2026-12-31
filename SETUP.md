@@ -33,7 +33,7 @@ Expected output:
 
 ```text
 DNA 0.5.0 (native bootstrap CLI)
-50
+total 30
 ```
 
 The build produces `bin\dna.exe`. The current Windows build may show seven CRT deprecation warnings. These were observed during the successful build, not compilation errors.

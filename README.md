@@ -29,7 +29,7 @@ Choose a compiler and run the commands from the repository root.
 | Compiler | Use it for | Requirements |
 | --- | --- | --- |
 | [LLVM frontend](#llvm-frontend) | Indented syntax, ownership checks and optimized native builds | Python 3.10+, Clang/LLVM 17+ and a native linker |
-| [Native CLI](#native-cli) | Running the smaller brace-syntax subset without Python | A C compiler |
+| [Native CLI](#native-cli) | Short scripts and brace syntax without Python | A C compiler |
 
 > [!WARNING]
 > Only run trusted source files. Both compilers execute native code directly when you use `run`.
@@ -66,7 +66,25 @@ On Linux x86-64, the LLVM shared library and a system C linker can be used when 
 
 ### Native CLI
 
-The native driver translates [main.dna](main.dna) to C and runs it. The example adds `20` and `30` and prints **`50`**.
+The [main.dna](main.dna) script prints **`total 30`**. Semicolons are optional at the end of each script line.
+
+```python
+a = 10
+b = 20
+c = a + b
+print("total"{c})
+```
+
+The [Rust-style example](examples/rust_style.dna) computes the same sum with immutable bindings. Both launchers supply the exit code for `fn main()`.
+
+```rust
+fn main() {
+    let a = 10;
+    let b = 20;
+    let c = a + b;
+    println!("{}", c);
+}
+```
 
 **Windows PowerShell**
 
@@ -84,7 +102,7 @@ sh native/build-native.sh
 ./bin/dna run main.dna
 ```
 
-The native CLI supports a restricted brace syntax. Its `check` command checks translation and C syntax only. Use the LLVM frontend for ownership and full type checks. See the [native CLI guide](native/README.md) for compiler settings and platform notes.
+The native CLI supports short scripts and a restricted brace syntax. Its `check` command checks translation and C syntax only. Use the LLVM frontend for ownership and full type checks. See the [native CLI guide](native/README.md) for compiler settings and platform notes.
 
 ## Ownership in action
 

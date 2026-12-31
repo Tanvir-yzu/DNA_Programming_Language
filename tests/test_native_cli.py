@@ -25,6 +25,46 @@ class NativeCLI(unittest.TestCase):
         r=self.cmd("--version");self.assertEqual(r.returncode,0);self.assertIn(b"DNA 0.5.0",r.stdout)
     def test_run(self):
         r=self.cmd("run",self.sample());self.assertEqual((r.returncode,r.stdout.strip()),(0,b"50"),r.stderr)
+    def test_print_strings_and_integers(self):
+        src = self.root / "print.dna"
+        src.write_text('fn main() -> Int { print("Tanvir"); print("100%"); print(42); return 0; }')
+        r = self.cmd("run", src)
+        self.assertEqual(r.returncode, 0, r.stderr)
+        self.assertEqual(r.stdout.splitlines(), [b"Tanvir", b"100%", b"42"])
+    def test_print_script(self):
+        src = self.root / "script.dna"
+        for code, lines in [('print("Tanvir")', [b"Tanvir"]),
+                            ('# demo\nprint("a) # b")\nprint((20 + 22)) # end', [b"a) # b", b"42"])]:
+            src.write_text(code)
+            r = self.cmd("run", src)
+            self.assertEqual(r.returncode, 0, r.stderr)
+            self.assertEqual(r.stdout.splitlines(), lines)
+    def test_labelled_output(self):
+        src = self.root / "label.dna"
+        for code in [
+            'a = 10\nb = 20\nc = a+b\nprint("total"{c})\nprint("100% "{c})',
+            'fn main() { let c = 30; println!("total {}", c); println!("100% {}", c); }',
+        ]:
+            with self.subTest(code=code):
+                src.write_text(code)
+                r = self.cmd("run", src)
+                self.assertEqual(r.returncode, 0, r.stderr)
+                self.assertEqual(r.stdout.splitlines(), [b"total 30", b"100% 30"])
+    def test_short_programs(self):
+        src = self.root / "sum.dna"
+        for code in [
+            "a = 10\nb = 20\nc = a+b\nprint(c)",
+            "a = 10;\nb = 20;\nc = a+b;\nprint(c);",
+            "a = 10\na = a + 20\nprint(a)",
+            'fn main() { let mut a = 10; a = a + 20; println!("{}", a); }',
+            (ROOT / "examples/rust_style.dna").read_text(),
+        ]:
+            with self.subTest(code=code):
+                src.write_text(code)
+                r = self.cmd("run", src)
+                self.assertEqual((r.returncode, r.stdout.strip()), (0, b"30"), r.stderr)
+        src.write_text("fn main() { let a = 10; a = 20; }")
+        self.assertNotEqual(self.cmd("check", src).returncode, 0)
     def test_recursive(self):
         r=self.cmd("run",self.sample("recursive"),"-O","3");self.assertEqual((r.returncode,r.stdout.strip()),(0,b"6765"),r.stderr)
     def test_run_stdin(self):

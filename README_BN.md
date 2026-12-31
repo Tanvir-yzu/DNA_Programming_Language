@@ -18,4 +18,6 @@ Linux x64 পরীক্ষা হয়েছে, Windows ও macOS-এ আলা
 `bootstrap/compiler.dna` DNA ভাষাতেই লেখা। Generated C seed দিয়ে native compiler build করলে Python ছাড়া একই compiler পুনরায় তৈরি করা যায়। Stage2, Stage3 ও Stage4 output একই। এটি সীমিত brace-syntax subset; পুরো LLVM compiler, static ownership checker ও Python-style syntax এখনো port হয়নি। বিস্তারিত bootstrap/README.md।
 
 ## Native CLI (Python ছাড়াই)
-PowerShell-এ project root থেকে `.\native\build-native.cmd` চালিয়ে `$env:Path = "$PWD\bin;$env:Path"` দাও। তারপর `dna run main.dna` 50 দেখাবে। Native bootstrap বর্তমানে brace-syntax subset; পূর্ণ modern compiler-এর জন্য `python -m dna` ব্যবহার করতে হবে।
+PowerShell-এ project root থেকে `.\native\build-native.cmd` চালিয়ে `$env:Path = "$PWD\bin;$env:Path"` দাও। তারপর `dna run main.dna` চালালে `total 30` দেখাবে। Rust-এর মতো লিখতে [এই উদাহরণটি](examples/rust_style.dna) দেখো।
+
+`main.dna` ফাইলে শুধু `print("Tanvir")` লিখলেই চলবে। একাধিক `print` আলাদা লাইনে লেখো। পূর্ণ modern compiler-এর জন্য `python -m dna` ব্যবহার করো।

@@ -8,13 +8,13 @@ from .compiler import Token, CompileError, KEYWORDS
 
 ALIASES = {'def':'fn','int':'Int','bool':'Bool','str':'String','None':'Void',
            'True':'true','False':'false','and':'&&','or':'||','not':'not'}
-PUNCT = set('-> == != <= >= ( ) , : + - * / % < > ='.split())
+PUNCT = set('-> == != <= >= ( ) { } , : + - * / % < > ='.split())
 
 def looks_indented(source):
     for line in source.splitlines():
         stripped=line.strip()
         if stripped and not stripped.startswith(('#','//')):
-            return bool(re.match(r'def\b',stripped))
+            return bool(re.match(r'(?:def|print|let)\b|[A-Za-z_]\w*\s*=(?!=)',stripped))
     return False
 
 def lex_indented(source):
@@ -47,7 +47,8 @@ def lex_indented(source):
                 else:
                     if logical[0].kind in ('fn','if','else','while'):
                         fail(pos,'expected colon after block header')
-                    logical.append(tok(';',';',pos))
+                    if logical[-1].kind != ';':
+                        logical.append(tok(';',';',pos))
                 out.extend(logical); logical=[]; continue
             if awaiting: fail(pos,'expected an indented block')
             if k==tokenize.NAME:
@@ -66,7 +67,7 @@ def lex_indented(source):
                     val.encode('utf-8')
                     v=json.dumps(val,ensure_ascii=False); kind='string'
                 except (ValueError,SyntaxError,UnicodeError): fail(pos,'invalid string literal')
-            elif k==tokenize.OP and v in PUNCT: kind=v
+            elif k==tokenize.OP and (v in PUNCT or (v==';' and depth==0)): kind=v
             else: fail(pos,f'unsupported token {v!r}')
             logical.append(tok(kind,v,pos))
     except tokenize.TokenError as e:

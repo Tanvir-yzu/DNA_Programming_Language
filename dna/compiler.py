@@ -50,6 +50,16 @@ class Parser:
             self.fail("expected type")
         return self.take(self.t.kind).value
     def parse(self):
+        if self.indented and self.t.kind not in ('fn', 'eof'):
+            name = Token('id', 'main', self.t.line, self.t.col)
+            body = []
+            while self.t.kind != 'eof':
+                if self.t.kind not in ('print','let','id'):
+                    self.fail('expected a script statement')
+                body.append(self.stmt())
+            zero = Token('int', '0', self.t.line, self.t.col)
+            body.append(('return', self.t, ('lit', zero)))
+            return [(name, [], 'Int', body)]
         funcs=[]
         while self.t.kind!='eof':
             self.take('fn'); name=self.take('id'); self.take('('); args=[]
@@ -57,8 +67,15 @@ class Parser:
                 while True:
                     a=self.take('id'); self.take(':'); args.append((a,self.typ()))
                     if not self.match(','): break
-            self.take(')'); self.take('->'); ty=self.typ(True)
-            funcs.append((name,args,ty,self.block()))
+            self.take(')')
+            if name.value=='main' and not args and self.t.kind=='{' and not self.indented:
+                body=self.block()
+                if not body or body[-1][0]!='return':
+                    body.append(('return',name,('lit',Token('int','0',name.line,name.col))))
+                funcs.append((name,args,'Int',body))
+            else:
+                self.take('->'); ty=self.typ(True)
+                funcs.append((name,args,ty,self.block()))
         return funcs
     def block(self):
         self.take('{'); st=[]
@@ -69,8 +86,11 @@ class Parser:
     def stmt(self):
         t=self.t
         if t.kind in ('let','var'):
-            self.take(t.kind); name=self.take('id'); ty=self.typ() if self.match(':') else None
-            self.take('='); e=self.expr(); self.take(';'); return (t.kind,name,ty,e)
+            self.take(t.kind)
+            mutable = t.kind=='let' and self.t.value=='mut' and self.ts[self.i+1].kind=='id'
+            if mutable: self.take('id')
+            name=self.take('id'); ty=self.typ() if self.match(':') else None
+            self.take('='); e=self.expr(); self.take(';'); return ('var' if mutable else t.kind,name,ty,e)
         if t.kind=='return':
             self.take('return'); e=None if self.t.kind==';' else self.expr()
             self.take(';'); return ('return',t,e)
@@ -78,8 +98,29 @@ class Parser:
             self.take(t.kind); cond=self.expr(); body=self.block()
             other=self.block() if t.kind=='if' and self.match('else') else []
             return (t.kind,t,cond,body,other)
+        if t.value=='println' and self.ts[self.i+1].kind=='!':
+            self.take('id'); self.take('!'); self.take('(')
+            fmt=self.take('string')
+            if self.match(','):
+                if not fmt.value.endswith('{}"'): self.fail('expected a trailing {} for one value')
+                prefix=Token('string',fmt.value[:-3]+'"',fmt.line,fmt.col)
+                e=self.expr()
+                result=('print',t,e, prefix)
+            else:
+                result=('print',t,('lit',fmt))
+            self.take(')'); self.take(';')
+            return result
         if t.kind in ('print','assert'):
-            self.take(t.kind); self.take('('); e=self.expr(); self.take(')'); self.take(';')
+            self.take(t.kind); self.take('('); e=self.expr()
+            if t.kind=='print' and e[0]=='lit' and e[1].kind=='string' and self.match('{'):
+                label=e[1]
+                text=label.value[:-1]
+                if len(text)>1 and not text.endswith(' '): text+=' '
+                prefix=Token('string',text+'"',label.line,label.col)
+                name=self.take('id')
+                self.take('}'); self.take(')'); self.take(';')
+                return ('print',t,('name',name),prefix)
+            self.take(')'); self.take(';')
             return (t.kind,t,e)
         if self.indented and t.kind=='id' and self.ts[self.i+1].kind==':':
             name=self.take('id'); self.take(':'); ty=self.typ(); self.take('='); e=self.expr(); self.take(';'); return ('var',name,ty,e)
@@ -360,6 +401,9 @@ class Function:
         elif k=='assert':
             ty,v=self.expr(a[0]); self.expect(t,ty,'Bool'); self.guard(self.val(f'xor i1 {v}, true'))
         elif k=='print':
+            if len(a)>1:
+                writer=Token('id','write_text',t.line,t.col)
+                self.expr(('call',writer,[('lit',a[1])]))
             ty,v=self.expr(a[0])
             if ty=='Int': fmt=self.mod.string('%lld\n'); self.ins(f'call i32 (ptr, ...) @printf(ptr {fmt}, i64 {v})')
             elif ty=='String': fmt=self.mod.string('%s\n'); self.ins(f'call i32 (ptr, ...) @printf(ptr {fmt}, ptr {v})')

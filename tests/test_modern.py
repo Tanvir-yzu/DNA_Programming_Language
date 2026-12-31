@@ -13,6 +13,31 @@ class Modern(unittest.TestCase):
             with self.subTest(name=name):
                 r=run((ROOT/'examples'/f'{name}.dna').read_text())
                 self.assertEqual((r.returncode,r.stdout),(0,value),r.stderr)
+    def test_print_script(self):
+        r = run('print("Tanvir")\nprint((20 + 22))')
+        self.assertEqual((r.returncode, r.stdout), (0, 'Tanvir\n42\n'), r.stderr)
+        with self.assertRaises(CompileError):
+            compile_source('print("Tanvir")\ndef main() -> int:\n    return 0')
+    def test_labelled_output(self):
+        for code in [
+            'a = 10\nb = 20\nc = a+b\nprint("total"{c})\nprint("100% "{c})',
+            'fn main() { let c = 30; println!("total {}", c); println!("100% {}", c); }',
+        ]:
+            with self.subTest(code=code):
+                r = run(code)
+                self.assertEqual((r.returncode, r.stdout), (0, "total 30\n100% 30\n"), r.stderr)
+    def test_short_programs(self):
+        for code in [
+            "a = 10\nb = 20\nc = a+b\nprint(c)",
+            "a = 10;\nb = 20;\nc = a+b;\nprint(c);",
+            'fn main() { let mut a = 10; a = a + 20; println!("{}", a); }',
+            (ROOT / "examples/rust_style.dna").read_text(),
+        ]:
+            with self.subTest(code=code):
+                r = run(code)
+                self.assertEqual((r.returncode, r.stdout), (0, "30\n"), r.stderr)
+        with self.assertRaisesRegex(CompileError, "immutable"):
+            compile_source("fn main() { let a = 10; a = 20; }")
     def test_print(self):
         self.assert_run('''
             x = 20

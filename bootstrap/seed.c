@@ -6,7 +6,8 @@
 static int64_t read_byte(void){return getchar();}
 static void write_byte(int64_t v){if(v<0||v>255||putchar((int)v)<0)abort();}
 static void write_text(const char*s){if(fputs(s,stdout)<0)abort();}
-static void print(int64_t v){printf("%lld\n",(long long)v);}
+static void dna_print_int(int64_t v){printf("%lld\n",(long long)v);}
+#define print(v) _Generic((v), char*: puts, const char*: puts, default: dna_print_int)(v)
 /* DNA bootstrap translation */
 
 
@@ -38,13 +39,21 @@ int64_t  dna_main()    {
     write_text("static int64_t read_byte(void){return getchar();}\n");
     write_text("static void write_byte(int64_t v){if(v<0||v>255||putchar((int)v)<0)abort();}\n");
     write_text("static void write_text(const char*s){if(fputs(s,stdout)<0)abort();}\n");
-    write_text("static void print(int64_t v){printf(\"%lld\\n\",(long long)v);}\n");
+    write_text("static void dna_print_int(int64_t v){printf(\"%lld\\n\",(long long)v);}\n");
+    write_text("#define print(v) _Generic((v), char*: puts, const char*: puts, default: dna_print_int)(v)\n");
     write_text("/* DNA bootstrap translation */\n");
     int64_t c = read_byte();
     int64_t header = 0;
     int64_t annotation = false;
     int64_t valid = true;
+    int64_t first_word = true;
+    int64_t script = false;
+    int64_t depth = 0;
     while (c >= 0 && valid) {
+        if (c == 35 && (first_word || script)) {
+            while (c >= 0 && c != 10) { c = read_byte(); }
+            if (c < 0) { c = 10; }
+        }
         if (word_start(c)) {
             int64_t code = 0;
             int64_t count = 0;
@@ -66,6 +75,14 @@ int64_t  dna_main()    {
                     write_byte(c);
                 }
                 c = read_byte();
+            }
+            if (first_word) {
+                first_word = false;
+                int64_t print_code = 30305580916;
+                if (code == print_code) {
+                    script = true;
+                    write_text("int64_t dna_main(void){\n");
+                }
             }
             if (!streamed) {
                 if (annotation) {
@@ -158,6 +175,13 @@ int64_t  dna_main()    {
                                             valid = false;
                                         } else {
                                             write_byte(c);
+                                            if (script) {
+                                                if (c == 40) { depth = depth + 1; }
+                                                if (c == 41) {
+                                                    depth = depth - 1;
+                                                    if (depth == 0) { write_text(";"); }
+                                                }
+                                            }
                                             c = read_byte();
                                         }
                                     }
@@ -169,7 +193,8 @@ int64_t  dna_main()    {
             }
         }
     }
-    if (!valid || header != 0 || annotation) { return 1; }
+    if (!valid || header != 0 || annotation || depth != 0) { return 1; }
+    if (script) { write_text("\nreturn 0;\n}\n"); }
     write_text("\nint main(void){return (int)dna_main();}\n");
     return 0;
 }

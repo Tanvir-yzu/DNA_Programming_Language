@@ -2,7 +2,12 @@
  * No shell interpolation, no Python. The bootstrap is a restricted translator,
  * not the full checked LLVM frontend. Compile only trusted source.
  */
-#ifndef _WIN32
+#if defined(__APPLE__)
+/* Expose mkdtemp in macOS system headers under strict C11. */
+#ifndef _DARWIN_C_SOURCE
+#define _DARWIN_C_SOURCE 1
+#endif
+#elif !defined(_WIN32)
 #define _POSIX_C_SOURCE 200809L
 #endif
 #include <errno.h>
@@ -43,6 +48,7 @@ extern int dna_translate_main(void);
 static int fail(const char *msg) {
     fprintf(stderr,"dna: %s\n",msg); return 1;
 }
+#include "syntax.h"
 static void help(void) {
     puts("DNA 0.5.0 — native bootstrap CLI (restricted brace syntax)\n"
          "Usage: dna run SOURCE.dna [-O0..-O3]\n"
@@ -238,12 +244,15 @@ int main(int argc,char **argv){
         cc="cc";
 #endif
     }
-    char temp[CAP], cpath[CAP], exe[CAP];
+    char temp[CAP], cpath[CAP], exe[CAP], normalized[CAP];
     if(tempdir(temp,sizeof(temp)))return fail("cannot create temporary directory");
-    if(join(cpath,sizeof(cpath),temp,"source.c")||join(exe,sizeof(exe),temp,"program" EXE)){
+    if(join(cpath,sizeof(cpath),temp,"source.c")||join(exe,sizeof(exe),temp,"program" EXE)||
+       join(normalized,sizeof(normalized),temp,"input.dna")){
         rmdir(temp);return fail("temporary path too long");
     }
-    int rc=translate(source,cpath);
+    int rc=prepare_source(source,normalized);
+    if(rc){fail("cannot prepare source");goto cleanup;}
+    rc=translate(normalized,cpath);
     if(rc){fail("bootstrap translation failed");goto cleanup;}
     if(isemit){rc=copy_output(cpath,output,0);goto cleanup;}
     if(ischeck){
@@ -257,6 +266,6 @@ int main(int argc,char **argv){
     if(isrun){const char *rargs[]={exe,NULL};rc=spawn(rargs);}
     else{rc=copy_output(exe,output,1);if(!rc)printf("Built %s\n",output);}
 cleanup:
-    unlink(cpath);unlink(exe);rmdir(temp);
+    unlink(normalized);unlink(cpath);unlink(exe);rmdir(temp);
     return rc;
 }
