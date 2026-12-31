@@ -37,6 +37,12 @@ The portable ZIP remains available for manual setup. Extract the whole ZIP and r
 
 Each push to `main` publishes a numbered patch release after the Windows, Linux and macOS tests and the Windows ZIP and installer checks pass. Pull requests and pushes to other branches do not publish releases.
 
+## Update DNA
+
+Run `dna update --check` to compare your version with the latest release. On Windows x64, run `dna update` and confirm with `y` to download and verify the CLI. Use `dna update --rollback` to restore the previous runtime offline.
+
+If your CLI predates the updater, install the latest release once. See [update and recovery](SETUP.md#update-and-recovery) for scope and notification settings.
+
 ## Quick start
 
 Choose a compiler and run the commands from the repository root.

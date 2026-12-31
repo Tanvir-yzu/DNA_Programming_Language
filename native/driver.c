@@ -56,6 +56,7 @@ static void help(void) {
          "       dna check SOURCE.dna\n"
          "       dna doctor SOURCE.dna [--strict] [--check-only] [--json] (checks and runs by default)\n"
          "       dna serve SOURCE.dna [--port 8000] (local web server)\n"
+         "       dna update [--check | --rollback]\n"
          "       dna emit-c SOURCE.dna [-o FILE]\n"
          "       dna --version\n"
          "C compiler: DNA_CC environment variable, or clang on Windows / cc on Unix.\n"
@@ -237,6 +238,37 @@ static int configure_tools(void){
     free(path);
     return result;
 }
+/* The original executable stays in place, including while it is running.
+ * Only a local runtime ID is accepted. Rollback always uses the base CLI. */
+static int active_runtime(int argc,char **argv){
+    int cmd=argc>1 && !strcmp(argv[1],"--full") ? 2 : 1;
+    if(argc>cmd+1 && !strcmp(argv[cmd],"update") && !strcmp(argv[cmd+1],"--rollback"))return -1;
+    char path[CAP],marker[CAP],id[35];
+    DWORD n=GetModuleFileNameA(NULL,path,CAP);
+    if(!n || n>=CAP)return fail("cannot locate DNA");
+    char *base=strrchr(path,'\\');
+    if(!base)return fail("cannot locate bin directory");
+    *base=0;
+    if(join(marker,CAP,path,"updates\\active"))return fail("update path too long");
+    FILE *f=fopen(marker,"rb");
+    if(!f)return errno==ENOENT ? -1 : fail("cannot read update state");
+    int valid=fgets(id,sizeof id,f) && strspn(id,"0123456789abcdef")==32 && id[32]=='\n';
+    fclose(f);
+    if(!valid)return fail("invalid update state; reinstall DNA");
+    id[32]=0;
+    char exe[CAP];
+    int len=snprintf(exe,CAP,"%s\\updates\\%s\\bin\\dna.exe",path,id);
+    if(len<0 || len>=CAP)return fail("update path too long");
+    const char **args=calloc((size_t)argc+1,sizeof(*args));
+    if(!args)return fail("out of memory");
+    args[0]=exe;
+    for(int i=1;i<argc;i++)args[i]=argv[i];
+    int result=spawn(args);
+    free(args);
+    if(result==127 && GetFileAttributesA(exe)==INVALID_FILE_ATTRIBUTES)
+        fprintf(stderr,"Try dna update --rollback\n");
+    exit(result); /* -1 is also a valid program exit status. */
+}
 #endif
 /* Resolve the shared frontend independently of the caller's working directory. */
 static int frontend(int argc,char **argv){
@@ -273,10 +305,12 @@ static int extension(const char *path) {
 int main(int argc,char **argv){
 #ifdef _WIN32
     if(configure_tools())return fail("cannot read toolchain.ini; rerun DNA Setup");
+    int active=active_runtime(argc,argv);
+    if(active!=-1)return active;
 #endif
     if(argc==1 || (argc==2 && !strcmp(argv[1],"--help"))){help();return argc==1?1:0;}
     if(argc==2 && !strcmp(argv[1],"--version")){puts("DNA 0.5.2 (native bootstrap CLI)");return 0;}
-    if(!strcmp(argv[1],"doctor") || !strcmp(argv[1],"serve") || !strcmp(argv[1],"--full"))return frontend(argc,argv);
+    if(!strcmp(argv[1],"doctor") || !strcmp(argv[1],"serve") || !strcmp(argv[1],"update") || !strcmp(argv[1],"--full"))return frontend(argc,argv);
     if(argc<3)return fail("expected a command and .dna source");
     const char *cmd=argv[1],*source=argv[2],*output=NULL,*opt="-O2";
     int isrun=!strcmp(cmd,"run"), isbuild=!strcmp(cmd,"build"), ischeck=!strcmp(cmd,"check"), isemit=!strcmp(cmd,"emit-c");

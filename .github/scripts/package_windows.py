@@ -1,5 +1,6 @@
 """Package the tested Windows CLI and exercise it outside the source tree."""
 import hashlib
+import sys
 from pathlib import Path
 import subprocess
 import tempfile
@@ -38,6 +39,25 @@ def main():
         verify("5050", "run", extracted / "examples/modern.dna")
         verify("0 errors", "doctor", extracted / "examples/modern.dna", "--check-only")
         verify("--port", "serve", "--help")
+        verify("--rollback", "update", "--help")
+
+        # Exercise activation and recovery from a broken runtime in the
+        # disposable extraction. No network or real installation is used.
+        sys.path.insert(0, str(ROOT))
+        from dna import updater
+        directory = extracted / "bin/updates"
+        original = extracted / "dna/__init__.py"
+        original.write_text("__version__ = '0.0.1'\n", encoding="ascii")
+        verify("DNA 0.0.1", "--full", "--version")
+        updater.install(directory, updater.state(directory), version, archive.read_bytes())
+        verify("DNA " + version, "--full", "--version")
+        verify("5050", "run", extracted / "examples/modern.dna")
+        active, _ = updater.state(directory)
+        (directory / active / "bin/dna.exe").unlink()
+        result = subprocess.check_output([exe, "--full", "update", "--rollback"],
+                                         cwd=tmp, input="yes\n", text=True, timeout=30)
+        assert "Restored DNA 0.0.1" in result, result
+        verify("DNA 0.0.1", "--full", "--version")
 
     digest = hashlib.sha256(archive.read_bytes()).hexdigest()
     (output / "SHA256SUMS.txt").write_text(f"{digest}  {archive.name}\n", encoding="ascii", newline="\n")

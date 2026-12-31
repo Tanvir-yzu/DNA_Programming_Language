@@ -43,6 +43,9 @@ Source: "..\main.dna"; DestDir: "{app}\examples"; Flags: onlyifdoesntexist unins
 Source: "..\server.dna"; DestDir: "{app}\examples"; Flags: onlyifdoesntexist uninsneveruninstall
 Source: "..\bin\dna-language.vsix"; DestDir: "{app}"; Flags: ignoreversion; Tasks: vscode
 
+[UninstallDelete]
+Type: files; Name: "{app}\bin\updates\active"
+
 [Icons]
 Name: "{userprograms}\DNA\DNA examples"; Filename: "{app}\examples"
 Name: "{userprograms}\DNA\Getting started"; Filename: "https://tanvir-yzu.github.io/DNA_Programming_Language/getting-started/"
@@ -152,6 +155,7 @@ var
   Current: String;
 begin
   if CurStep <> ssPostInstall then exit;
+  DeleteFile(ExpandConstant('{app}\bin\updates\active'));
   UpdatePath(WizardIsTaskSelected('path'));
   if WizardIsTaskSelected('associate') then begin
     Current := '';

@@ -20,6 +20,10 @@ def main():
     p=argparse.ArgumentParser(prog='dna',description='DNA experimental native compiler')
     p.add_argument('--version',action='version',version=f'DNA {__version__}')
     sub=p.add_subparsers(dest='command',required=True)
+    update=sub.add_parser('update',help='check, install or roll back a DNA release')
+    action=update.add_mutually_exclusive_group()
+    action.add_argument('--check',action='store_true',help='compare versions without installing')
+    action.add_argument('--rollback',action='store_true',help='restore the previous local runtime')
     server=sub.add_parser('serve',help='serve a trusted DNA program on localhost')
     server.add_argument('source',type=Path)
     server.add_argument('--port',type=int,default=8000,help='local HTTP port (default 8000)')
@@ -32,8 +36,16 @@ def main():
         q=sub.add_parser(name); q.add_argument('source',type=Path)
         if name in ('emit-ir','build'): q.add_argument('-o','--output',type=Path)
         if name in ('build','run'): q.add_argument('-O',choices=range(4),type=int,default=2)
+    if (sys.stderr.isatty() and sys.stdout.isatty() and 'update' not in sys.argv
+            and '--json' not in sys.argv and '--help' not in sys.argv
+            and not os.environ.get('CI') and os.environ.get('DNA_NO_UPDATE_NOTICES') != '1'):
+        from .updater import notify
+        notify(__version__)
     a=p.parse_args()
     try:
+        if a.command=='update':
+            from .updater import update
+            return update(__version__, a.check, a.rollback)
         if a.command=='serve':
             from .server import serve
             if not 0 <= a.port <= 65535:
@@ -59,4 +71,10 @@ def main():
         return run_program(ir,a.O)
     except (CompileError,BackendError,OSError,UnicodeError,RecursionError) as e:
         print(f'{a.source}: {e}',file=sys.stderr); return 1
-if __name__=='__main__': sys.exit(main())
+if __name__=='__main__':
+    # python -m dna in a portable tree should follow the same selection as
+    # dna.exe. The native frontend imports main() and never re-enters here.
+    binary = Path(__file__).resolve().parents[1] / 'bin/dna.exe'
+    if os.name == 'nt' and (binary.parent / 'updates/active').is_file() and binary.is_file():
+        sys.exit(subprocess.call([binary, '--full', *sys.argv[1:]]))
+    sys.exit(main())

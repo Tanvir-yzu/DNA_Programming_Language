@@ -27,6 +27,22 @@ Stop the server with Ctrl+C. Setup defaults to `%LOCALAPPDATA%\Programs\DNA`. Th
 
 The installer downloads third-party tools through their package managers. It does not redistribute Python, LLVM, MSVC or the Windows SDK. Silent installs only check prerequisites unless explicitly authorized with `/AUTODEPS=1` and the dependencies task selected.
 
+## Update and recovery
+
+If your CLI does not recognize the update command, run the latest Windows Setup once or extract a fresh ZIP into a separate folder.
+
+| Command | Behavior |
+| --- | --- |
+| `dna update --check` | Checks GitHub for a newer numbered release on any platform without installing it. |
+| `dna update` | On Windows x64, asks before downloading the portable package. Type `y` or `yes` to proceed. |
+| `dna update --rollback` | Asks before restoring the previous local runtime without a network connection. |
+
+The updater verifies the size and SHA-256 against GitHub release metadata and `SHA256SUMS.txt`. This is an integrity check. It does not verify a Windows publisher certificate. The launcher switches only after the new native and Python CLIs both report the expected version. If staging fails, the previous CLI stays active.
+
+The Windows CLI stores runtime copies under `bin\updates` beside the original launcher. It leaves projects, examples, dependencies, PATH, the VS Code extension and the Windows installer version unchanged. Use `dna --version` for the active version. Running Setup again resets the selection. Old runtime folders may remain after uninstall. Use the original launcher for rollback, even if the active executable is missing.
+
+The full CLI checks GitHub in the background at most once a day in an interactive terminal. A later invocation displays the cached notice on stderr. To disable background checks and notices, set `$env:DNA_NO_UPDATE_NOTICES = '1'` in PowerShell or `set DNA_NO_UPDATE_NOTICES=1` in CMD. Manual checks still work.
+
 ## 1. Windows requirements
 
 - LLVM/Clang 17 or newer, installed for the correct CPU architecture.
