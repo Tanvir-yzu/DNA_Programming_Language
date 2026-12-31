@@ -1,0 +1,50 @@
+# GET / text/html
+def main() -> int:
+    print('<!doctype html><html lang="en"><meta charset="utf-8">')
+    print('<meta name="viewport" content="width=device-width,initial-scale=1"><title>DNA Web</title>')
+    print('<style>')
+    print('*{box-sizing:border-box}body{margin:0;background:#f4f7fb;color:#112747;font:16px/1.55 system-ui,sans-serif}')
+    print('main{width:min(640px,91%);margin:7vh auto}header,form,nav{display:flex;align-items:center;gap:14px;flex-wrap:wrap}')
+    print('header{justify-content:space-between}b{letter-spacing:-.04em;font-size:22px}small{color:#087450;background:#daf6eb;padding:5px 12px;border-radius:16px}')
+    print('section{background:white;border:1px solid #dbe4ef;border-radius:22px;padding:clamp(20px,5vw,40px);margin:24px 0;box-shadow:0 12px 40px #20488109}')
+    print('h1{font-size:clamp(28px,6vw,42px);letter-spacing:-.055em;line-height:1.1;margin:0}p{color:#50657f;margin:12px 0 28px}')
+    print('input,button{font:inherit;padding:11px 18px;border-radius:10px}input{border:1px solid #bdcbde;min-width:0;width:9em;flex:1}')
+    print('button{background:#2357db;color:white;border:0;cursor:pointer;font-weight:600}button:hover{background:#173fa8}')
+    print('output{display:block;font-size:clamp(32px,7vw,52px);font-weight:700;letter-spacing:-.04em;overflow-wrap:anywhere}')
+    print('article{background:#102748;color:white;border-radius:14px;margin-top:24px;padding:20px 24px}code{color:#87ebd4}a{color:#2051bd}nav{font:14px monospace}')
+    print('</style><main><header><b>DNA Web</b><small>Local server</small></header>')
+    print('<section><h1>Sum the numbers</h1><p>Enter a whole number from 1 to 10,000. DNA adds every integer from 1 through your number.</p>')
+    print('<form><label for="n">Number</label><input id="n" type="number" min="1" max="10000" value="100" required><button>Calculate</button></form>')
+    print('<article><code id="request"></code><output aria-live="polite"></output></article></section>')
+    print('<nav><a href="/health">Server health</a><a href="/api/sum?input=100">View JSON</a></nav></main>')
+    print('<script>')
+    print('const form=document.querySelector("form"), out=document.querySelector("output");')
+    print('form.onsubmit=async event=>{event.preventDefault();const url="/api/sum?input="+document.querySelector("#n").valueAsNumber;')
+    print('document.querySelector("#request").textContent="GET "+url;out.textContent="...";')
+    print('try{const response=await fetch(url);if(!response.ok)throw Error();const data=await response.json();out.textContent=data.error||data.total.toLocaleString("en-US")}')
+    print('catch{out.textContent="Server unavailable"}};form.requestSubmit();</script></html>')
+    return 0
+
+# GET /health application/json
+def health() -> int:
+    print('{"status":"ok"}')
+    return 0
+
+# GET /api/sum application/json
+def sum_api() -> int:
+    # The server sends the decoded input query parameter to standard input.
+    n = 0
+    digit = read_byte()
+    while digit != -1:
+        if digit < 48 or digit > 57 or n > 1000:
+            print('{"error":"Enter a number from 1 to 10000"}')
+            return 0
+        n = n * 10 + digit - 48
+        digit = read_byte()
+    if n < 1 or n > 10000:
+        print('{"error":"Enter a number from 1 to 10000"}')
+        return 0
+    write_text('{"total":')
+    print(n * (n + 1) / 2)
+    print('}')
+    return 0

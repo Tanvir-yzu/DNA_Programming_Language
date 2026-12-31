@@ -1,4 +1,16 @@
-a = 10
-b = 20
-c = a + b
-print("total"{c})
+# Python-style layout, native statically typed compilation.
+def sum_to(n: int) -> int:
+    assert(n >= 0)
+    total = 0
+    i = 1
+    while i <= n:
+        total = total + i
+        i = i + 1
+    return total
+
+def main() -> int:
+    let answer = sum_to(100)
+    print("Hello, DNA!")
+    print(answer)
+    print(answer > 5000 and answer < 6000)
+    return 0

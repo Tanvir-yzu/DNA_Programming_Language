@@ -22,3 +22,25 @@ Rattle's verified compiler and formal development are substantially beyond this 
 - v0.4 bootstrap milestone: native DNA-written source-to-C compiler subset reaches a reproducible fixed point. Next port formal grammar, typed AST, ownership and LLVM code generation into DNA before advertising complete self-hosting.
 
 - v0.5: native CLI adapter, direct run/build/check/emit-c, no Python for bootstrap mode; full self-hosting remains the next compiler milestone.
+
+## DNA Web TODO
+
+These features are planned for future work. The current development server does not include a database layer.
+
+### SQLite, models and migrations
+
+- [ ] Configure SQLite in `settings.dna` with `db.sqlite3` as the default database.
+- [ ] Support `model` declarations in `models.dna` with `AutoField`, `String`, `Email`, `Int` and `DateTime` fields, length limits, unique constraints and automatic timestamps.
+- [ ] Generate versioned files in `migrations/` from model changes with `dna makemigrations`.
+- [ ] Apply pending migrations with `dna migrate` and track applied versions in the database.
+- [ ] List applied and pending migrations with `dna showmigrations` and undo reversible changes with `dna rollback`.
+- [ ] Add ORM methods for `create`, `all`, `filter`, `update` and `delete` using parameterized queries.
+- [ ] Test a database-backed web app, including schema upgrades, rollback and CRUD operations.
+
+### Project tools and additional databases
+
+- [ ] Add `dna startproject` and `dna startapp` with models, views, routes, settings, migrations, templates and static files.
+- [ ] Let `dna serve` discover the project entry point from its settings.
+- [ ] Add `dna dbshell` and `dna createsuperuser`.
+- [ ] Add PostgreSQL support and run the ORM and migration tests against it.
+- [ ] Add MySQL support and run the same tests against it.

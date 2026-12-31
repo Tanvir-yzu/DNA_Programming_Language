@@ -171,7 +171,9 @@ class Module:
             self.globals.append(f'{name} = private unnamed_addr constant [{len(b)} x i8] c"'+''.join(f'\\{x:02X}' for x in b)+'"')
             self.strings[b]=name
         return self.strings[b]
-    def emit(self):
+    def emit(self, entry='main'):
+        if self.sigs.get(entry) != ([], 'Int'):
+            raise CompileError(f"entry point {entry} must take no arguments and return Int")
         fs=[Function(self,*f).emit() for f in self.funcs]
         header=['; DNA v0.4 LLVM IR','declare i32 @printf(ptr, ...)','declare void @llvm.trap() cold noreturn nounwind', 'declare void @llvm.memset.p0.i64(ptr, i8, i64, i1)',
             'declare {i64, i1} @llvm.sadd.with.overflow.i64(i64, i64)',
@@ -179,7 +181,7 @@ class Module:
             'declare {i64, i1} @llvm.smul.with.overflow.i64(i64, i64)']
         if self.uses_heap: header += ['declare ptr @calloc(i64, i64)', 'declare void @free(ptr)']
         if self.uses_io: header += ['declare i32 @getchar()', 'declare i32 @putchar(i32)']
-        return '\n'.join(header+self.globals+fs+['define i32 @main() {','entry:','  %r = call i64 @tl_main()','  %exit = trunc i64 %r to i32','  ret i32 %exit','}'])+'\n'
+        return '\n'.join(header+self.globals+fs+['define i32 @main() {','entry:',f'  %r = call i64 @tl_{entry}()','  %exit = trunc i64 %r to i32','  ret i32 %exit','}'])+'\n'
 
 class Function:
     def __init__(self, mod,name,args,ret,body):

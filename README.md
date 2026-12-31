@@ -14,6 +14,7 @@
 
 <p align="center">
   <a href="#quick-start">Quick start</a> ·
+  <a href="#local-web-server">Web server</a> ·
   <a href="#ownership-in-action">Ownership</a> ·
   <a href="docs/language.md">Language reference</a> ·
   <a href="docs/roadmap.md">Roadmap</a> ·
@@ -103,6 +104,24 @@ sh native/build-native.sh
 ```
 
 The native CLI supports short scripts and a restricted brace syntax. Its `check` command checks translation and C syntax only. Use the LLVM frontend for ownership and full type checks. See the [native CLI guide](native/README.md) for compiler settings and platform notes.
+
+## Local web server
+
+Run `dna serve server.dna` and open [127.0.0.1:8000](http://127.0.0.1:8000/). The [example](server.dna) serves an HTML calculator, [health check](http://127.0.0.1:8000/health) and [JSON sum endpoint](http://127.0.0.1:8000/api/sum?input=100). Choose another port with `--port 8080`. Press Ctrl+C to stop and restart after editing.
+
+For a minimal page, save this as `hello.dna` and run `dna serve hello.dna`.
+
+```python
+# GET / text/html
+def main() -> int:
+    print("<h1>Hello from DNA!</h1>")
+    return 0
+```
+
+Place a route comment immediately above each handler. Use `# GET` in indentation mode or `// GET` in brace mode. Each handler takes no arguments and returns an integer exit status. An unannotated program serves its normal output as plain text at `/`. With annotations, only the listed paths are served.
+
+- Choose `text/html`, `text/plain` (default) or `application/json`. Write the response to standard output. Read the decoded `?input=` parameter with `read_byte()` until it returns `-1` (maximum 4096 input bytes).
+- Both launchers use Python 3.10+ for HTTP and the LLVM toolchain to build each handler at startup. Each request runs a fresh native process with a five-second timeout. Use trusted DNA code only. This loopback server is for local development.
 
 ## DNA Doctor
 

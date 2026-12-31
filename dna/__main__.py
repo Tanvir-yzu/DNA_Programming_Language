@@ -20,6 +20,9 @@ def main():
     p=argparse.ArgumentParser(prog='dna',description='DNA experimental native compiler')
     p.add_argument('--version',action='version',version=f'DNA {__version__}')
     sub=p.add_subparsers(dest='command',required=True)
+    server=sub.add_parser('serve',help='serve a trusted DNA program on localhost')
+    server.add_argument('source',type=Path)
+    server.add_argument('--port',type=int,default=8000,help='local HTTP port (default 8000)')
     doctor=sub.add_parser('doctor',help='check and run a trusted program if checks pass')
     doctor.add_argument('source',type=Path)
     doctor.add_argument('--strict',action='store_true',help='fail on warnings too')
@@ -31,6 +34,11 @@ def main():
         if name in ('build','run'): q.add_argument('-O',choices=range(4),type=int,default=2)
     a=p.parse_args()
     try:
+        if a.command=='serve':
+            from .server import serve
+            if not 0 <= a.port <= 65535:
+                server.error('port must be between 0 and 65535')
+            return serve(a.source,a.port)
         if a.command=='doctor':
             from .doctor import diagnose
             execute = None if a.check_only or a.json else run_program

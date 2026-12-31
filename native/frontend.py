@@ -1,4 +1,4 @@
-"""Entry point for the native CLI's isolated Python interpreter."""
+"""Entry point for the native CLI's shared Python commands."""
 from pathlib import Path
 import sys
 
