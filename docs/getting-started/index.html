@@ -1,0 +1,86 @@
+﻿<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#06141b">
+<title>Install DNA and Run Your First Program | DNA Guide</title>
+<meta name="description" content="Set up the DNA compiler on Windows, macOS or Linux. Run Hello World, check errors with DNA Doctor and compile a standalone executable with LLVM.">
+<link rel="canonical" href="https://tanvir-yzu.github.io/DNA_Programming_Language/getting-started/">
+<meta name="robots" content="max-image-preview:large">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="DNA Programming Language">
+<meta property="og:url" content="https://tanvir-yzu.github.io/DNA_Programming_Language/getting-started/">
+<meta property="og:title" content="Install DNA and run your first program">
+<meta property="og:description" content="From a one-line DNA script to a standalone native executable on Windows, Linux or macOS.">
+<meta property="og:image" content="https://tanvir-yzu.github.io/DNA_Programming_Language/assets/dna-preview.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="DNA Programming Language and a double helix">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://tanvir-yzu.github.io/DNA_Programming_Language/assets/dna-preview.png">
+<meta name="twitter:image:alt" content="DNA Programming Language and a double helix">
+<link rel="icon" href="../assets/mark.svg">
+<link rel="stylesheet" href="../site.css">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "TechArticle",
+  "headline": "Install DNA and run your first program",
+  "url": "https://tanvir-yzu.github.io/DNA_Programming_Language/getting-started/",
+  "image": "https://tanvir-yzu.github.io/DNA_Programming_Language/assets/dna-preview.png",
+  "about": {"@id":"https://tanvir-yzu.github.io/DNA_Programming_Language/#language"},
+  "isPartOf": {"@id":"https://tanvir-yzu.github.io/DNA_Programming_Language/#website"},
+  "inLanguage": "en"
+}
+</script>
+</head>
+<body class="guide" id="top">
+<header>
+ <a class="brand" href="../"><img src="../assets/mark.svg" width="35" height="35" alt="">DNA</a>
+ <nav aria-label="Primary"><a href="../#examples">Examples</a><a href="../#docs">Docs</a><a href="https://github.com/Tanvir-yzu/DNA_Programming_Language">GitHub</a></nav>
+</header>
+<main>
+ <article>
+  <small>DNA / Getting started</small>
+  <h1>Install DNA and run your first program</h1>
+  <p>Start with a one-line script and turn it into a native executable. This guide uses the LLVM compiler for the <a href="../">DNA programming language</a>. Python runs the compiler. Your finished program runs on its own.</p>
+  <h2>1. Set up the compiler</h2>
+  <p>Install Git, Python 3.10 or later and Clang/LLVM 17 or later with a native linker. On Windows, configure MSVC Build Tools and the Windows SDK. Check the tools in a new terminal.</p>
+  <pre><code>git --version
+python --version
+clang --version</code></pre>
+  <p>On Linux and macOS, use <code>python3</code> in place of <code>python</code> if needed. Clone the project and run the compiler from the repository root.</p>
+  <pre><code>git clone https://github.com/Tanvir-yzu/DNA_Programming_Language.git
+cd DNA_Programming_Language
+python -m dna --version</code></pre>
+  <h2>2. Write Hello World in DNA</h2>
+  <p>Create a file named <code>hello.dna</code> in the project root. Save this single line in it.</p>
+  <pre><code>print("Hello, world!")</code></pre>
+  <p>Run the file in your terminal.</p>
+  <pre><code>python -m dna run hello.dna</code></pre>
+  <p>You should see <samp>Hello, world!</samp>. For short scripts, DNA supplies the entry point and exit code automatically.</p>
+  <h2>3. Check a type error with DNA Doctor</h2>
+  <p>Replace the contents of <code>hello.dna</code> with this example. It deliberately tries to assign a string to an integer variable.</p>
+  <pre><code>count = 3
+count = "four"
+print(count)</code></pre>
+  <p>Ask DNA Doctor to check the source without running it.</p>
+  <pre><code>python -m dna doctor hello.dna --check-only</code></pre>
+  <p>Doctor points to line 2. DNA inferred an integer type from the first assignment. Change the second line to <code>count = 4</code> and repeat the check. Only run code you trust, since Doctor executes passing programs by default.</p>
+  <h2>4. Build a native executable</h2>
+  <p>Build the corrected program with optimization enabled. Running it should print <samp>4</samp>.</p>
+  <h3>Windows PowerShell</h3>
+  <pre><code>python -m dna build hello.dna -O 2 -o hello.exe
+.\hello.exe</code></pre>
+  <h3>Linux and macOS</h3>
+  <pre><code>python3 -m dna build hello.dna -O 2 -o hello
+./hello</code></pre>
+  <h2>What to try next</h2>
+  <p>Explore <a href="../#ownership">scoped ownership</a> to see why a moved buffer cannot be read through its old name. For a local web app, run <code>python -m dna serve server.dna</code> and open the address printed in your terminal. Press Ctrl+C to stop the server.</p>
+  <p>If a tool is missing, see the <a href="https://github.com/Tanvir-yzu/DNA_Programming_Language/blob/main/SETUP.md">platform setup guide</a>.</p>
+ </article>
+</main>
+<footer><a href="../">← DNA home</a><a href="#top">Back to top ↑</a></footer>
+</body>
+</html>
