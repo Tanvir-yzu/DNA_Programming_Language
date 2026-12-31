@@ -59,7 +59,7 @@ static void help(void) {
          "       dna emit-c SOURCE.dna [-o FILE]\n"
          "       dna --version\n"
          "C compiler: DNA_CC environment variable, or clang on Windows / cc on Unix.\n"
-         "This is the restricted native bootstrap, not the full LLVM semantic checker.");
+         "Programs starting with def use the Python/LLVM frontend for run, build and check.");
 }
 static int join(char *out,size_t cap,const char *dir,const char *name) {
     int n=snprintf(out,cap,"%s%c%s",dir,SEPARATOR,name);
@@ -311,6 +311,16 @@ int main(int argc,char **argv){
         rmdir(temp);return fail("temporary path too long");
     }
     int rc=prepare_source(source,normalized);
+    if(rc==USE_FRONTEND){
+        if(isemit){rc=fail("emit-c requires brace syntax; use python -m dna emit-ir for def programs");goto cleanup;}
+        if(isbuild){
+            struct stat info;
+            if(stat(output,&info)==0){rc=fail("output already exists");goto cleanup;}
+            char *args[]={argv[0],argv[1],argv[2],"-o",(char *)output,(char *)opt,NULL};
+            rc=frontend(6,args);
+        }else rc=frontend(argc,argv);
+        goto cleanup;
+    }
     if(rc){fail("cannot prepare source");goto cleanup;}
     rc=translate(normalized,cpath);
     if(rc){fail("bootstrap translation failed");goto cleanup;}

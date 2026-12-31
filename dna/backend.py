@@ -2,6 +2,7 @@
 import ctypes as C
 import ctypes.util
 import os
+import re
 from pathlib import Path
 import platform
 import shutil
@@ -10,6 +11,32 @@ import tempfile
 
 class BackendError(Exception):
     pass
+
+# Use the wide console API only for an actual Windows console. Pipes and
+# files keep the original UTF-8 bytes, even when CMD uses an OEM code page.
+_WINDOWS_TEXT = r'''
+#define WIN32_LEAN_AND_MEAN
+#include <windows.h>
+#include <stdio.h>
+#include <stdlib.h>
+int dna_text(const char *format, const char *text) {
+    int newline = format[2] == '\n';
+    HANDLE out = GetStdHandle(STD_OUTPUT_HANDLE);
+    DWORD mode, written;
+    if (!GetConsoleMode(out, &mode)) return newline ? puts(text) : fputs(text, stdout);
+    int size = MultiByteToWideChar(CP_UTF8, MB_ERR_INVALID_CHARS, text, -1, NULL, 0);
+    if (!size) return -1;
+    WCHAR *wide = malloc((size_t)size * sizeof(WCHAR));
+    if (!wide) return -1;
+    int ok = MultiByteToWideChar(CP_UTF8, MB_ERR_INVALID_CHARS, text, -1, wide, size)
+        && fflush(stdout) == 0
+        && (size == 1 || (WriteConsoleW(out, wide, size - 1, &written, NULL)
+                          && written == (DWORD)(size - 1)));
+    free(wide);
+    if (!ok) return -1;
+    return newline ? putchar('\n') : 0;
+}
+'''
 
 def _llvm_library():
     for name in ('LLVM-19','LLVM-18','LLVM-17','LLVM'):
@@ -76,10 +103,20 @@ def build(ir, output, optimization=2):
     output=Path(output).resolve()
     output.parent.mkdir(parents=True,exist_ok=True)
     with tempfile.TemporaryDirectory(prefix='dna-') as directory:
-        temp=Path(directory); src=temp/'program.ll'; src.write_text(ir,encoding='utf-8')
+        temp=Path(directory); src=temp/'program.ll'
         clang=shutil.which('clang')
         if clang:
             cmd=[clang,f'-O{optimization}',str(src),'-o',str(output)]
+            if os.name == 'nt':
+                # Only the string overload uses a pointer as its second argument.
+                ir, count = re.subn(r'call i32 \(ptr, \.\.\.\) @printf\((ptr @\.str\d+, ptr )',
+                                    r'call i32 @dna_text(\1', ir)
+                if count:
+                    ir += '\ndeclare i32 @dna_text(ptr, ptr)\n'
+                    runtime = temp/'console.c'
+                    runtime.write_text(_WINDOWS_TEXT, encoding='ascii')
+                    cmd.insert(2, str(runtime))
+            src.write_text(ir,encoding='utf-8')
             # DNA emits target-neutral IR. Clang selecting the host is intentional.
             if 'target triple =' not in ir:
                 cmd.insert(1, '-Wno-override-module')

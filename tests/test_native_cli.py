@@ -1,4 +1,4 @@
-import os, platform, shutil, subprocess, tempfile, unittest
+import os, platform, shutil, subprocess, sys, tempfile, unittest
 from pathlib import Path
 ROOT=Path(__file__).resolve().parents[1]
 CC=shutil.which("clang") or shutil.which("cc") or shutil.which("gcc")
@@ -48,6 +48,49 @@ class NativeCLI(unittest.TestCase):
         self.assertNotIn(b"PROGRAM OUTPUT", self.cmd("doctor", src, "--check-only").stdout)
     def test_run(self):
         r=self.cmd("run",self.sample());self.assertEqual((r.returncode,r.stdout.strip()),(0,b"50"),r.stderr)
+    def test_indented_main(self):
+        src = self.root / "count down.dna"
+        src.write_text('# countdown\n\ndef main() -> int:\n'
+                       '    count = 3\n    while count > 0:\n'
+                       '        print(count)\n        count = count - 1\n'
+                       '    print("🎉 Happy New Year!")\n    return 0\n', encoding="utf-8")
+        expected = [b"3", b"2", b"1", "🎉 Happy New Year!".encode()]
+        result = self.cmd("run", src)
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertEqual(result.stdout.splitlines(), expected)
+        self.assertEqual(self.cmd("check", src).returncode, 0)
+        dest = self.root / ("count down" + SUFFIX)
+        result = self.cmd("build", src, "-O1")
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertEqual(subprocess.check_output([dest]).splitlines(), expected)
+        self.assertNotEqual(self.cmd("build", src, "-o", src).returncode, 0)
+        self.assertIn(b"brace syntax", self.cmd("emit-c", src).stderr)
+    @unittest.skipUnless(os.name == "nt", "Windows console")
+    def test_windows_unicode_console(self):
+        src = self.root / "unicode.dna"
+        src.write_text('def main() -> int:\n    print(42)\n    print("ব 🧬 🎉")\n    return 0\n',
+                       encoding="utf-8")
+        # Capturing stdout alone tests a pipe, not the console output path.
+        self.assertEqual(self.cmd("run", src).stdout.splitlines(), [b"42", "ব 🧬 🎉".encode()])
+        startup = subprocess.STARTUPINFO()
+        startup.dwFlags = subprocess.STARTF_USESHOWWINDOW
+        startup.wShowWindow = 0
+        # Legacy screen-buffer reads can lose surrogate pairs. Check a BMP
+        # character here and check the full emoji bytes in the pipe above.
+        probe = r"""
+import ctypes as c, subprocess, sys
+k = c.windll.kernel32
+assert k.SetConsoleOutputCP(437)
+subprocess.run(sys.argv[1:], check=True, timeout=25)
+assert k.GetConsoleOutputCP() == 437
+screen = c.create_unicode_buffer(4096)
+count = c.c_ulong()
+assert k.ReadConsoleOutputCharacterW(k.GetStdHandle(-11), screen, 4096, 0, c.byref(count))
+assert screen.value.split()[:2] == ['42', '\u09ac'], ascii(screen.value[:160])
+"""
+        subprocess.run([sys.executable, "-c", probe, self.exe, "run", src],
+                       creationflags=subprocess.CREATE_NEW_CONSOLE, startupinfo=startup,
+                       cwd=self.root, timeout=35, check=True)
     def test_print_strings_and_integers(self):
         src = self.root / "print.dna"
         src.write_text('fn main() -> Int { print("Tanvir"); print("100%"); print(42); return 0; }')

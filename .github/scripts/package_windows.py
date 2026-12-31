@@ -35,6 +35,7 @@ def main():
 
         verify(f"DNA {version}", "--version")
         verify("Hello, DNA!", "run", extracted / "examples/hello.dna")
+        verify("5050", "run", extracted / "examples/modern.dna")
         verify("0 errors", "doctor", extracted / "examples/modern.dna", "--check-only")
         verify("--port", "serve", "--help")
 

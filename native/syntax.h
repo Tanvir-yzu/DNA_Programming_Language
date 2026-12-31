@@ -63,6 +63,8 @@ static void print_prefix(FILE *out,Span literal,size_t trim,int space){
     fputs("\"); ",out);
 }
 
+enum { USE_FRONTEND = 2 };
+
 static int lower_source(const char *p,FILE *out){
     int first=1,script=0,start=1,parens=0,braces=0,implicit_main=0,rc=0;
     Binding *names=NULL;
@@ -77,6 +79,10 @@ static int lower_source(const char *p,FILE *out){
             fputc('\n',out);
             continue;
         }
+        /* Dispatch before the bootstrap rewrites an indented function as
+         * a top-level script. Comments and strings are already tokenized. */
+        if(first && same(t,"def") && identifier(*token(p).start))
+            return USE_FRONTEND;
         if(first){
             first=0;
             script=!same(t,"fn");
