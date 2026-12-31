@@ -6,6 +6,7 @@ if (!$Compiler) {
         Where-Object { Test-Path -LiteralPath $_ } | Select-Object -First 1
 }
 if (!$Compiler -and $env:GITHUB_ACTIONS -eq 'true') {
+    $ProgressPreference = 'SilentlyContinue'
     $bootstrap = Join-Path $env:RUNNER_TEMP 'innosetup-6.7.1.exe'
     Invoke-WebRequest -UseBasicParsing 'https://github.com/jrsoftware/issrc/releases/download/is-6_7_1/innosetup-6.7.1.exe' -OutFile $bootstrap
     if ((Get-FileHash $bootstrap).Hash -ne '4d11e8050b6185e0d49bd9e8cc661a7a59f44959a621d31d11033124c4e8a7b0') {

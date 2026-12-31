@@ -29,7 +29,16 @@ def setup(exe, *options):
             print(log.read_text(encoding="utf-8", errors="replace")[-3500:])
         raise
     finally:
-        log.unlink(missing_ok=True)
+        # Inno's uninstaller can return while its temporary process still
+        # owns the log. Wait for Windows to release it before cleanup.
+        for attempt in range(61):
+            try:
+                log.unlink(missing_ok=True)
+                break
+            except PermissionError as exc:
+                if exc.winerror != 32 or attempt == 60:
+                    raise
+                time.sleep(0.5)
 
 
 def test_install():
@@ -86,10 +95,12 @@ def test_install():
                     subprocess.run(["taskkill", "/pid", str(process.pid), "/t", "/f"], check=True)
         setup(app / "unins000.exe")
         for _ in range(30):
-            if not (app / "bin/dna.exe").exists() and user_value("Environment", "Path") == before:
+            if (not (app / "bin/dna.exe").exists() and not (app / "unins000.exe").exists()
+                    and user_value("Environment", "Path") == before):
                 break
             time.sleep(1)
         assert not (app / "bin/dna.exe").exists()
+        assert not (app / "unins000.exe").exists()
         assert user_value("Environment", "Path") == before
         assert not user_value(r"Software\Classes\TanvirYzu.DNA.Source\shell\open\command", "")
         assert (app / "personal.dna").read_text() == "my program"
