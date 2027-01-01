@@ -1,4 +1,6 @@
-# Typed adapter preview and migration
+# Built-in adapter preview and migration
+
+This page records the v0.5.4 implementation and verification. For project-defined bindings see [Universal Package Engine](universal.md).
 
 This feature branch adds a closed set of adapters to the v0.5.3 frontend. See [setup](../SETUP.md#optional-typed-adapters), [signatures](language.md#typed-foreign-calls), [scalar demo](../examples/polyglot/main.dna) and [tensor demo](../examples/polyglot/tensor.dna).
 

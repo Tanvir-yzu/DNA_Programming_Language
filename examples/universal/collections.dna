@@ -1,0 +1,22 @@
+import go.slices as slices
+import go.bytes as binary
+import go.maps as maps
+import rust.stats as stats
+import python.numpy as np
+
+def main() -> int:
+    data = heap(2)
+    set(data,0,3)
+    set(data,1,7)
+    copied = slices.copy(data)
+    set(data,0,100)
+    direction = stats.forward()
+    offset = stats.offset(stats.sign(direction))
+    print(stats.apply(offset,stats.sum(copied)))
+    print(binary.upper("616263"))
+    print(maps.copy('{"count":3}'))
+    floats = heap(2,Float64)
+    set(floats,1,1.25)
+    result = np.copy_f64(floats)
+    print(get(result,1))
+    return 0

@@ -1,0 +1,16 @@
+import python.torch as pt
+import go.math as gm
+import go.human as human
+import rust.itoa as it
+
+def main() -> int:
+    a = heap(3)
+    set(a,0,10)
+    set(a,1,20)
+    set(a,2,30)
+    tensor_copy = pt.copy_i64(a)
+    total = gm.sum(tensor_copy)
+    print(human.comma(total*1000))
+    buffer_obj = it.buffer()
+    print(it.format(buffer_obj,total+12))
+    return 0

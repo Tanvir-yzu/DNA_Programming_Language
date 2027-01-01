@@ -105,7 +105,9 @@ def link_adapters(cmd, temp, output, optimization, project, modules):
     from .adapter_sources import RUST
     root = Path(project or ".").resolve()
     try:
-        check(root, [m.replace(".", ":") for m in modules])
+        from .bindings import read
+        catalog=read(root)
+        check(root,[catalog[m]["package"] if m in catalog else m.replace(".",":") for m in modules])
     except (OSError, ValueError, TypeError, KeyError, AttributeError) as exc:
         raise BackendError(f"adapter setup: {exc}") from exc
     _, python, go = paths(root)
@@ -115,6 +117,13 @@ def link_adapters(cmd, temp, output, optimization, project, modules):
     env = dict(os.environ, RUSTUP_AUTO_INSTALL="0", DNA_PY=str(python), DNA_GO=str(go),
                DNA_WORKER=str(root/".dna"/"worker.py"))
     bridge = temp / "bridge.rs"
+    if any(m in catalog for m in modules):
+        from .rpc_source import RPC
+        suffix=".exe" if os.name=="nt" else ""
+        env.update(DNA_RECEIPT=str(root/".dna/installed.json"),DNA_V2_PY=str(root/".dna/dynamic.py"),
+                   DNA_V2_GO=str(root/".dna"/("go-worker"+suffix)),
+                   DNA_V2_RS=str(root/".dna"/("rust-worker"+suffix)))
+        RUST+=RPC
     bridge.write_text(RUST, encoding="utf8")
     link = [rustc, "--edition=2021", str(bridge), "-C", f"opt-level={optimization}", "-o", str(output)]
     if os.name=="nt": link.extend(["-l", "legacy_stdio_definitions"])

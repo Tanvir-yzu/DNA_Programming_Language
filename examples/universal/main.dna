@@ -1,0 +1,35 @@
+import rust.regex as re
+import rust.json as js
+import rust.numbers as numbers
+import go.math as gm
+import go.uuid as uuid
+import go.decimal as dec
+import python.numpy as np
+import python.pandas as pd
+import python.slug as slug
+
+def main() -> int:
+    data = heap(3)
+    set(data,0,10)
+    set(data,1,20)
+    set(data,2,30)
+    copied = np.copy_i64(data)
+    series = pd.series(copied)
+    parsed = js.array("[10,20,30]")
+    assert(gm.sum(parsed) == pd.total(series))
+    assert(pd.size(series) == 3)
+    assert(np.avg(data) == 20.0)
+    total = pd.total(series)
+    left = dec.number(total)
+    right = dec.number(gm.isqrt(144))
+    combined = dec.add(left,right)
+    result = dec.integer(combined)
+    encoded = js.encode(result)
+    pattern = re.compile("^[0-9]+$")
+    assert(re.matches(pattern,encoded))
+    assert(numbers.gcd(js.decode(encoded),30) == 6)
+    print(encoded)
+    identifier = uuid.parse("550e8400-e29b-41d4-a716-446655440000")
+    print(uuid.text(identifier))
+    print(slug.make("DNA package engine", separator="_"))
+    return 0

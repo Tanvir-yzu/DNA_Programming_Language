@@ -22,9 +22,21 @@ def main():
     sub=p.add_subparsers(dest='command',required=True)
     pkg=sub.add_parser("pkg",help="manage project adapters")
     operations=pkg.add_subparsers(dest="operation",required=True)
-    for op in ("init","list","doctor","install","add","remove","update"):
+    for op in ("init","list","doctor","install","add","remove","update","inspect","bind"):
         parser=operations.add_parser(op)
         if op in ("add","remove","update"): parser.add_argument("package")
+        if op=="inspect":parser.add_argument("module")
+        if op=="bind":
+            parser.add_argument("--infer",metavar="python:DISTRIBUTION")
+            parser.add_argument("--module")
+            parser.add_argument("--function")
+            parser.add_argument("--alias")
+        if op in ("add","update"):
+            source=parser.add_mutually_exclusive_group()
+            source.add_argument("--version")
+            source.add_argument("--path")
+        if op in ("install","bind"):
+            parser.add_argument("--allow-build",action="store_true")
         if op=="install": parser.add_argument("--offline",action="store_true")
     update=sub.add_parser('update',help='check, install or roll back a DNA release')
     action=update.add_mutually_exclusive_group()
@@ -67,7 +79,7 @@ def main():
             from .doctor import diagnose
             execute = None if a.check_only or a.json else lambda ir: run_program(ir,project=a.source.resolve().parent)
             return diagnose(a.source,strict=a.strict,as_json=a.json,execute=execute)
-        ir=compile_source(a.source.read_text(encoding='utf-8'))
+        ir=compile_source(a.source.read_text(encoding='utf-8'),a.source.resolve().parent)
         if a.command=='check': print('Type check passed'); return 0
         if a.command=='emit-ir':
             if a.output:

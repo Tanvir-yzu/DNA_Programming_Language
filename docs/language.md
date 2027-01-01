@@ -73,7 +73,7 @@ See ownership-design.md for implemented `heap`, `move`, `borrow`, and `borrow_mu
 
 ## Typed foreign calls
 
-Use leading `import language.module as alias` declarations in the indented frontend. An alias names a module. Each dotted call resolves to a fixed signature during parsing and is type checked during LLVM lowering. DNA accepts no user-supplied ABI declarations or implicit numeric conversions. An import selects the full frontend in the rebuilt native launcher. The brace bootstrap grammar is unchanged.
+Use leading `import language.module as alias` declarations in the indented frontend. An alias names a module. Each dotted call resolves to a built-in or project-declared signature during parsing and is type checked during LLVM lowering. DNA accepts no user-supplied ABI declarations or implicit numeric conversions. An import selects the full frontend in the rebuilt native launcher. The brace bootstrap grammar is unchanged.
 
 | Import | Function | Result |
 | --- | --- | --- |
@@ -85,7 +85,7 @@ Use leading `import language.module as alias` declarations in the indented front
 | `rust.checked` | `invert(Bool)` | Bool |
 | `rust.checked` | `chars(String)` | Int, number of Unicode scalar values in UTF-8 |
 
-`Int64` is a spelling of Int in annotations. Indented source also accepts finite Float64 literals such as `1.25` and `2e3`, unary minus, arithmetic with +, -, *, /, comparisons and print. Both operands must have the same type. Nonfinite literals are compile errors. Operations producing infinity or NaN fail at runtime. Foreign Float64 calls are outside this registry.
+`Int64` is a spelling of Int in annotations. Indented source also accepts finite Float64 literals such as `1.25` and `2e3`, unary minus, arithmetic with +, -, *, /, comparisons and print. Both operands must have the same type. Nonfinite literals are compile errors. Operations producing infinity or NaN fail at runtime. The four built-in adapters have no Float64 calls. Project bindings support Float64 parameters and results.
 
 ```python
 import go.math as gm
@@ -101,3 +101,11 @@ def main() -> int:
 ```
 
 `heap(n)` and `heap(n, Int64)` allocate the same zero-initialized owned array. Float64 arrays use the same 1 through 1,000,000 length bound, index checks, moves and lexical borrows. Tensor construction must initialize a fresh inferred local. Tensors allow len, get and synchronous Go sum. They cannot be mutated, moved, returned or copied by assignment. A worker never receives the address of an array. See [runtime details](polyglot.md).
+
+## Project-declared calls
+
+The frontend reads `dna.bindings.json` beside the source for programs starting with imports. See the [schema and examples](universal.md). Use `import python.slug as s` followed by `s.make("Hello DNA", separator="_")` for the supplied slug binding. Keywords appear in the declared trailing order. A module exports named operations. Constructors and methods use the same call syntax, such as `series = pd.series(data)` and `pd.total(series)`. Nested foreign namespaces live in the manifest.
+
+A return type starting with @ denotes a nominal, worker-owned handle scoped to the declaring module. A call returning a handle or numeric array must initialize a new local. Handles cannot be rebound, copied, moved, passed to ordinary DNA functions or returned. Use named handles only as parameters of the matching binding. Numeric arrays are independent heap owners and retain the existing move and borrow rules. Integer and floating arrays have distinct element types.
+
+The new value types Bytes, Map, List and Json use immutable hexadecimal or JSON text storage. A matching literal in a bound call is validated at compile time. For example, `binary.upper("616263")` yields Bytes printed as `414243`. A String variable has no implicit conversion to Bytes or Map. The compiler does not provide general map indexing, class syntax or pattern matching. See [collections.dna](../examples/universal/collections.dna).

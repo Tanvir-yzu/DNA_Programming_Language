@@ -135,11 +135,11 @@ class CheckedFunction(Function):
                                      "Read the value or prefix the name with '_' if intentional."))
 
 
-def inspect_source(source):
+def inspect_source(source,project=None):
     lines = source.splitlines()
     issues = []
     try:
-        module = Module(Parser(source).parse())
+        module = Module(Parser(source,project).parse())
         for function in module.funcs:
             CheckedFunction(module, function, issues).check(lines)
     except CompileError as exc:
@@ -154,7 +154,7 @@ def diagnose(path, *, strict=False, as_json=False, execute=None):
     try:
         source = path.read_text(encoding="utf-8")
         lines = source.splitlines()
-        issues = inspect_source(source)
+        issues = inspect_source(source,path.resolve().parent)
     except (OSError, UnicodeError) as exc:
         issues = [Issue("error", 0, 0, str(exc), "Check the file path and UTF-8 encoding.")]
     errors = sum(i.severity == "error" for i in issues)
@@ -169,5 +169,5 @@ def diagnose(path, *, strict=False, as_json=False, execute=None):
         show_report(path, lines, issues, errors, warnings, strict, run=run)
         if run:
             # Use exactly the source that passed inspection, even if the file changes.
-            return execute(compile_source(source))
+            return execute(compile_source(source,path.resolve().parent))
     return int(failed)

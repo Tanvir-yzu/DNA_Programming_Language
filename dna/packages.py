@@ -12,6 +12,7 @@ import sysconfig
 import tempfile
 from .adapters import PINS, MODULES
 from .adapter_sources import GO, RUST
+from . import projects
 
 
 def digest(path):
@@ -41,16 +42,15 @@ def manifest(path):
     if set(data) != {"packages"} or not isinstance(data["packages"], dict):
         raise ValueError("expected [packages]")
     deps = data["packages"]
+    seen = set()
     for name, version in deps.items():
-        if name not in PINS or (
-            version != PINS[name]
-            and not (
-                name.startswith("python:")
-                and isinstance(version, str)
-                and re.fullmatch(r"[0-9]+(?:\.[0-9]+){2}", version)
-            )
-        ):
-            raise ValueError(f"unsupported adapter or pin {name}")
+        projects.validate(name, version)
+        normalized = (
+            re.sub(r"[-_.]+", "-", name.lower()) if name.startswith("python:") else name
+        )
+        if normalized in seen:
+            raise ValueError(f"duplicate package {name}")
+        seen.add(normalized)
     return deps
 
 
@@ -89,21 +89,22 @@ def check(root, required):
     base, python, go = paths(root)
     lock = root / "dna.lock"
     stamp = base / "installed.json"
-    if lock.exists() and stamp.exists():
+    if lock.exists() and stamp.exists() and not (base / "installing").exists():
         record = json.loads(stamp.read_text())
         info = json.loads(lock.read_text())
         if (
             all(info.get(k) == v for k, v in metadata(deps).items())
-            and record["lock"] == digest(lock)
+            and record["lock"] in (digest(lock), projects.normalized_digest(lock))
             and digest(base / "worker.py") == record["worker"]
             and ("go:math" not in deps or digest(go) == record["go"])
             and (not any(d.startswith("python:") for d in deps) or python.is_file())
         ):
+            projects.verify(root, deps, info, record)
             return
     raise ValueError("missing or stale adapters, use dna pkg install")
 
 
-def install(root, deps, offline):
+def install(root, deps, offline, allow=False, bind=False):
     base, python, go = paths(root)
     cache = base / "cache"
     cache.mkdir(parents=True, exist_ok=True)
@@ -114,7 +115,21 @@ def install(root, deps, offline):
         not isinstance(old, dict) or not isinstance(old.get("packages"), dict)
     ):
         raise ValueError("invalid dna.lock")
-    locked = old.get("packages") == deps
+    refresh = base / "refresh"
+    locked = old.get("packages") == deps and not refresh.exists()
+    if bind and not locked:
+        raise ValueError("install dependencies before binding")
+    if (
+        locked
+        and not bind
+        and old.get("catalog")
+        and (
+            not (root / "dna.bindings.json").exists()
+            or old["catalog"] != projects.normalized_digest(root / "dna.bindings.json")
+        )
+    ):
+        raise ValueError("binding manifest changed, run dna pkg bind")
+
     if locked and any(old.get(k) != v for k, v in info.items()):
         raise ValueError(
             "lock target or adapter changed, archive dna.lock before resolving again"
@@ -122,10 +137,23 @@ def install(root, deps, offline):
     if offline and not locked:
         raise ValueError("offline install requires matching dna.lock")
     requirements = [
-        f"{d[7:]}=={v}" for d, v in sorted(deps.items()) if d.startswith("python:")
+        (d[7:] if v == "*" else f"{d[7:]}=={v}")
+        for d, v in sorted(deps.items())
+        if d.startswith("python:")
     ]
+
+    def python_pins(packages):
+        return {k: v for k, v in packages.items() if k.startswith("python:")}
+
+    reuse_python = (
+        not refresh.exists()
+        and old.get("target") == info["target"]
+        and python_pins(deps) == python_pins(old.get("packages", {}))
+    )
     wheels = {}
-    if requirements:
+    if requirements and bind:
+        wheels = old["wheels"]
+    elif requirements:
         pip = [
             sys.executable,
             "-I",
@@ -140,7 +168,7 @@ def install(root, deps, offline):
             requirements = [
                 r + "+cpu" if r.startswith("torch==") else r for r in requirements
             ]
-        if locked:
+        if reuse_python:
             wheels = old["wheels"]
             if not isinstance(wheels, dict) or not wheels:
                 raise ValueError("empty wheel lock")
@@ -168,17 +196,38 @@ def install(root, deps, offline):
                     wheels[path.name] = digest(path)
                     os.replace(path, cache / path.name)
     info["wheels"] = wheels
-    if locked and info != old:
-        raise ValueError("invalid lock")
-    if not locked:
-        write(lock, json.dumps(info, indent=2, sort_keys=True) + "\n")
     stamp = base / "installed.json"
-    stamp.unlink(missing_ok=True)
+    if bind and (
+        not stamp.exists()
+        or json.loads(stamp.read_text())["lock"]
+        not in (digest(lock), projects.normalized_digest(lock))
+    ):
+        raise ValueError("bind requires an installed project")
     record = {
-        "lock": digest(lock),
-        "bindings": {name: MODULES[name.replace(":", ".")] for name in sorted(deps)},
+        "bindings": {
+            name: MODULES[name.replace(":", ".")]
+            for name in sorted(deps)
+            if name in PINS
+        }
     }
-    if requirements:
+    if any(k.startswith("rust:") and k not in PINS for k in deps) and not allow:
+        raise ValueError("review Cargo build scripts and pass --allow-build")
+    (base / "installing").touch()
+    projects.install_generated(root, deps, offline, locked, old, info, allow)
+    record["generated"] = info.pop("generated", {})
+    if locked and not bind and info != old:
+        raise ValueError("invalid lock")
+    skip_python = (
+        not locked
+        and reuse_python
+        and python.is_file()
+        and stamp.exists()
+        and json.loads(stamp.read_text())["lock"]
+        in (digest(lock), projects.normalized_digest(lock))
+    )
+    if not bind:
+        stamp.unlink(missing_ok=True)
+    if requirements and not bind and not skip_python:
         subprocess.run([sys.executable, "-I", "-m", "venv", base / "venv"], check=True)
         cmd = [python, "-I", "-m", "pip", "--disable-pip-version-check"]
         subprocess.run(
@@ -194,6 +243,8 @@ def install(root, deps, offline):
         )
         subprocess.run(cmd + ["check"], check=True)
         for req in requirements:
+            if "==" not in req:
+                continue
             pkg, version = req.split("==")
             subprocess.run(
                 [
@@ -206,6 +257,7 @@ def install(root, deps, offline):
                 ],
                 check=True,
             )
+    projects.verify_distributions(root, python)
     if "go:math" in deps:
         module = base / "math-module"
         module.mkdir(exist_ok=True)
@@ -233,7 +285,12 @@ def install(root, deps, offline):
         Path(__file__).with_name("python_worker.py").read_text(encoding="utf-8-sig"),
     )
     record["worker"] = digest(worker)
+    if not locked or bind:
+        write(lock, json.dumps(info, indent=2, sort_keys=True) + "\n")
+    record["lock"] = projects.normalized_digest(lock)
     write(stamp, json.dumps(record))
+    refresh.unlink(missing_ok=True)
+    (base / "installing").unlink(missing_ok=True)
 
 
 def command(args):
@@ -246,26 +303,55 @@ def command(args):
             f.write("[packages]\n")
         return 0
     deps = manifest(path)
-    if op == "list":
+    if op == "inspect":
+        projects.inspect_package(root, args.module)
+    elif op == "bind":
+        if any((args.infer, args.function, args.alias, args.module)):
+            projects.infer(root, deps, args)
+        install(root, deps, True, args.allow_build, True)
+    elif op == "list":
         for d, v in sorted(deps.items()):
             print(f"{d} {v}")
     elif op == "doctor":
-        tools = ["clang", "rustc"] + (["go"] if "go:math" in deps else [])
+        tools = (
+            ["clang", "rustc"]
+            + (["go"] if any(k.startswith("go:") for k in deps) else [])
+            + (
+                ["cargo"]
+                if any(k.startswith("rust:") and k not in PINS for k in deps)
+                else []
+            )
+        )
         for tool in tools:
             print(tool, shutil.which(tool) or "missing")
         check(root, deps)
         return int(any(not shutil.which(t) for t in tools))
     elif op == "install":
-        install(root, deps, args.offline)
+        install(root, deps, args.offline, args.allow_build)
     else:
-        if name not in PINS:
-            raise ValueError("supported adapters: " + ", ".join(PINS))
+        version = getattr(args, "version", None) or PINS.get(name, "*")
+        if getattr(args, "path", None):
+            version = "path:" + args.path.replace(chr(92), "/")
+        if (
+            op == "update"
+            and name in deps
+            and deps[name].startswith("path:")
+            and not args.path
+            and not args.version
+        ):
+            version = deps[name]
+        projects.validate(name, version)
         if op != "add" and name not in deps:
             raise ValueError("package not declared")
         if op == "remove":
             del deps[name]
         else:
-            deps[name] = PINS[name]
+            if op == "add" and name in deps and deps[name] != version:
+                raise ValueError("package conflict, use pkg update")
+            deps[name] = version
+            if op == "update" and name not in PINS:
+                (root / ".dna").mkdir(exist_ok=True)
+                (root / ".dna/refresh").touch()
         write(
             path,
             "[packages]\n"

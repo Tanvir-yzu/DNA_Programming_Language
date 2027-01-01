@@ -277,6 +277,41 @@ dna pkg install
 dna pkg doctor
 ```
 
-Only these four adapters are available. `dna pkg remove python:torch` edits the manifest. `dna pkg update python:numpy` selects the registry pin, which may already be current. Both require another explicit install to apply a changed manifest. `dna update` continues to manage the DNA runtime alone. The manifest writer owns the entire [packages] table and rewrites comments. Archive existing locks before intentionally switching targets or adapter revisions. Review the new dependency graph and hashes before sharing a lock.
+These four built-in adapters also work without a binding manifest. For additional packages see [universal projects](#universal-package-projects). `dna pkg remove python:torch` edits the manifest. `dna pkg update python:numpy` selects the registry pin, which may already be current. Both require another explicit install to apply a changed manifest. `dna update` continues to manage the DNA runtime alone. The manifest writer owns the entire [packages] table and rewrites comments. Archive existing locks before intentionally switching targets or adapter revisions. Review the new dependency graph and hashes before sharing a lock.
 
 Keep `dna.toml` and `dna.lock` in version control. The local `.dna/` holds generated workers, the Go module, a venv, a binding inventory and cached wheels. A clean offline install requires the lock, matching tools and `.dna/cache/`. To prune old packages, install into a fresh environment with the cache and lock. Rebuild executables after relocating a project because worker paths are absolute.
+
+## Universal package projects
+
+Use the full frontend from this checkout. The sample needs a 64-bit Python 3.11+ with compatible wheels, pip, venv, LLVM Clang, a native linker, Go 1.24+ with gofmt, and recent stable Rust with Cargo. Windows requires the MSVC build tools and SDK. The lock in `examples/universal` was produced on Windows x64 CPython 3.14. For a different target make a new copy of the demo without `.dna/` and `dna.lock`, and review the newly resolved lock. No toolchain or third-party wheels are included in the installer.
+
+Run the following PowerShell commands from the checkout. The install step can fetch substantial dependencies. Review [the manifest](examples/universal/dna.toml), [bindings](examples/universal/dna.bindings.json), [local crate](examples/universal/stats/src/lib.rs) and [security notes](docs/universal.md#trust-and-failure-model) first. Use `--allow-build` only if you trust Cargo dependencies and their build scripts.
+
+```powershell
+$env:PYTHONPATH = "$PWD"
+$env:Path = "C:\Program Files\LLVM\bin;$env:Path"
+Set-Location examples/universal
+python -m dna pkg install --allow-build
+python -m dna pkg doctor
+python -m dna check main.dna
+python -m dna doctor main.dna --check-only
+python -m dna run main.dna
+python -m dna run extended.dna
+python -m dna run collections.dna
+python -m dna build main.dna -O2 -o demo.exe
+.\demo.exe
+```
+
+On Linux or macOS with the same prerequisites, start at the checkout root and use a separate target directory.
+
+```sh
+export PYTHONPATH="$PWD"
+demo=$(mktemp -d)
+cp -R examples/universal/stats examples/universal/*.dna examples/universal/dna.toml examples/universal/dna.bindings.json "$demo/"
+cd "$demo"
+python3 -m dna pkg install --allow-build
+python3 -m dna pkg doctor
+python3 -m dna run main.dna
+```
+
+A previously installed project can run immediately. After editing only the bindings, use `python -m dna pkg bind --allow-build`. For locked offline replay, keep `dna.toml`, `dna.lock`, `dna.bindings.json`, any local crates and the project caches. Run `python -m dna pkg install --offline --allow-build`. See [the replay script](.github/scripts/offline_replay.py) for exact cache paths and [the verification report](docs/universal-verification.md) for tested versions and limitations.

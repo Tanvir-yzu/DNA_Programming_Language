@@ -16,6 +16,7 @@ jobs:
     timeout-minutes: 40
     env:
       DNA_INTEGRATION: '1'
+      DNA_UNIVERSAL: '1'
       DNA_NO_UPDATE_NOTICES: '1'
     steps:
       - uses: actions/checkout@v6
@@ -34,7 +35,7 @@ jobs:
           clang --version
           rustc --version
           python -m pip install ruff
-          files="dna/adapter_sources.py dna/adapters.py dna/packages.py dna/python_worker.py tests/test_polyglot.py benchmarks/polyglot.py"
+          files="dna/bindings.py dna/go_gen.py dna/rust_gen.py dna/projects.py dna/rpc_source.py dna/dynamic_worker.py tests/test_universal.py benchmarks/universal.py .github/scripts/offline_replay.py dna/adapter_sources.py dna/adapters.py dna/packages.py dna/python_worker.py tests/test_polyglot.py benchmarks/polyglot.py"
           ruff format --check $files
           ruff check $files
           python -c "from dna.adapter_sources import RUST,GO; from pathlib import Path; Path('bridge.rs').write_text(RUST); Path('worker.go').write_bytes(GO.encode())"
@@ -50,6 +51,20 @@ jobs:
           python -m dna pkg install --offline
           python -m dna pkg doctor
           python -m dna doctor main.dna --check-only
+      - name: Build reviewed universal dependencies
+        working-directory: examples/universal
+        shell: bash
+        run: |
+          export PYTHONPATH="$GITHUB_WORKSPACE"
+          mv dna.lock windows-314.lock
+          python -m dna pkg install --allow-build
+          python -m dna pkg bind --allow-build
+          python -m dna pkg doctor
+          python -m dna pkg inspect go.github.com/google/uuid
+          python -m dna pkg inspect python.slugify
+          python -m dna pkg inspect rust.regex
+      - name: Rebuild without network from clean caches
+        run: python .github/scripts/offline_replay.py
       - name: Run all tests including real workers
         run: python -m unittest discover -s tests -v
       - name: Check portable packaging

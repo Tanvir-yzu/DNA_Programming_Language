@@ -1,0 +1,346 @@
+{
+  "python.numpy": {
+    "package": "python:numpy",
+    "path": "numpy",
+    "calls": {
+      "avg": {
+        "target": "mean",
+        "args": [
+          "Ints"
+        ],
+        "returns": "Float64"
+      },
+      "copy_i64": {
+        "target": "asarray",
+        "args": [
+          "Ints"
+        ],
+        "returns": "Ints"
+      },
+      "copy_f64": {
+        "target": "asarray",
+        "args": [
+          "Floats"
+        ],
+        "returns": "Floats"
+      },
+      "total": {
+        "target": "sum",
+        "args": [
+          "Ints"
+        ],
+        "returns": "Int"
+      }
+    }
+  },
+  "python.pandas": {
+    "package": "python:pandas",
+    "path": "pandas",
+    "calls": {
+      "series": {
+        "target": "Series",
+        "args": [
+          "Ints"
+        ],
+        "returns": "@Series"
+      },
+      "total": {
+        "target": "sum",
+        "kind": "method",
+        "args": [
+          "@Series"
+        ],
+        "returns": "Int"
+      },
+      "size": {
+        "target": "size",
+        "kind": "attribute",
+        "args": [
+          "@Series"
+        ],
+        "returns": "Int"
+      }
+    }
+  },
+  "python.slug": {
+    "package": "python:python-slugify",
+    "path": "slugify",
+    "calls": {
+      "make": {
+        "target": "slugify",
+        "args": [
+          "String",
+          "String"
+        ],
+        "keywords": [
+          "separator"
+        ],
+        "returns": "String"
+      },
+      "slugify": {
+        "target": "slugify",
+        "args": [
+          "String"
+        ],
+        "returns": "String"
+      }
+    }
+  },
+  "go.decimal": {
+    "package": "go:github.com/shopspring/decimal",
+    "path": "github.com/shopspring/decimal",
+    "calls": {
+      "number": {
+        "target": "NewFromInt",
+        "args": [
+          "Int"
+        ],
+        "returns": "@Decimal"
+      },
+      "add": {
+        "kind": "method",
+        "target": "Add",
+        "args": [
+          "@Decimal",
+          "@Decimal"
+        ],
+        "returns": "@Decimal"
+      },
+      "integer": {
+        "kind": "method",
+        "target": "IntPart",
+        "args": [
+          "@Decimal"
+        ],
+        "returns": "Int"
+      }
+    }
+  },
+  "go.uuid": {
+    "package": "go:github.com/google/uuid",
+    "path": "github.com/google/uuid",
+    "calls": {
+      "parse": {
+        "target": "Parse",
+        "args": [
+          "String"
+        ],
+        "returns": "@UUID",
+        "error": true
+      },
+      "text": {
+        "kind": "method",
+        "target": "String",
+        "args": [
+          "@UUID"
+        ],
+        "returns": "String"
+      }
+    }
+  },
+  "rust.regex": {
+    "package": "rust:regex",
+    "calls": {
+      "compile": {
+        "target": "Regex.new",
+        "args": [
+          "String"
+        ],
+        "returns": "@Regex",
+        "error": true
+      },
+      "matches": {
+        "target": "is_match",
+        "kind": "method",
+        "args": [
+          "@Regex",
+          "String"
+        ],
+        "returns": "Bool"
+      }
+    }
+  },
+  "rust.json": {
+    "package": "rust:serde_json",
+    "calls": {
+      "encode": {
+        "target": "to_string",
+        "args": [
+          "Int"
+        ],
+        "borrow": [
+          0
+        ],
+        "returns": "String",
+        "error": true
+      },
+      "decode": {
+        "target": "from_str",
+        "generic": "i64",
+        "args": [
+          "String"
+        ],
+        "returns": "Int",
+        "error": true
+      },
+      "array": {
+        "target": "from_str",
+        "generic": "Vec<i64>",
+        "args": [
+          "String"
+        ],
+        "returns": "Ints",
+        "error": true
+      }
+    }
+  },
+  "rust.numbers": {
+    "package": "rust:num-integer",
+    "calls": {
+      "gcd": {
+        "target": "gcd",
+        "generic": "i64",
+        "args": [
+          "Int",
+          "Int"
+        ],
+        "returns": "Int"
+      }
+    }
+  },
+  "python.torch": {
+    "package": "python:torch",
+    "path": "torch",
+    "calls": {
+      "copy_i64": {
+        "target": "tensor",
+        "args": [
+          "Ints"
+        ],
+        "returns": "Ints"
+      }
+    }
+  },
+  "go.human": {
+    "package": "go:github.com/dustin/go-humanize",
+    "path": "github.com/dustin/go-humanize",
+    "calls": {
+      "comma": {
+        "target": "Comma",
+        "args": [
+          "Int"
+        ],
+        "returns": "String"
+      }
+    }
+  },
+  "rust.itoa": {
+    "package": "rust:itoa",
+    "calls": {
+      "buffer": {
+        "target": "Buffer.new",
+        "args": [],
+        "returns": "@Buffer"
+      },
+      "format": {
+        "kind": "method",
+        "mutable": true,
+        "target": "format",
+        "args": [
+          "@Buffer",
+          "Int"
+        ],
+        "returns": "String"
+      }
+    }
+  },
+  "rust.stats": {
+    "package": "rust:dna_stats",
+    "calls": {
+      "sum": {
+        "target": "sum",
+        "args": [
+          "Ints"
+        ],
+        "returns": "Int",
+        "optional": true
+      },
+      "forward": {
+        "target": "Direction.Forward",
+        "kind": "constant",
+        "args": [],
+        "returns": "@Direction"
+      },
+      "sign": {
+        "target": "sign",
+        "kind": "method",
+        "args": [
+          "@Direction"
+        ],
+        "returns": "Int"
+      },
+      "offset": {
+        "target": "Offset",
+        "kind": "struct",
+        "fields": [
+          "delta"
+        ],
+        "args": [
+          "Int"
+        ],
+        "returns": "@Offset"
+      },
+      "apply": {
+        "target": "apply",
+        "kind": "method",
+        "optional": true,
+        "args": [
+          "@Offset",
+          "Int"
+        ],
+        "returns": "Int"
+      }
+    }
+  },
+  "go.slices": {
+    "package": "go:std",
+    "path": "slices",
+    "calls": {
+      "copy": {
+        "target": "Clone",
+        "generic": "[]int64",
+        "args": [
+          "Ints"
+        ],
+        "returns": "Ints"
+      }
+    }
+  },
+  "go.bytes": {
+    "package": "go:std",
+    "path": "bytes",
+    "calls": {
+      "upper": {
+        "target": "ToUpper",
+        "args": [
+          "Bytes"
+        ],
+        "returns": "Bytes"
+      }
+    }
+  },
+  "go.maps": {
+    "package": "go:std",
+    "path": "maps",
+    "calls": {
+      "copy": {
+        "target": "Clone",
+        "generic": "map[string]any",
+        "args": [
+          "Map"
+        ],
+        "returns": "Map"
+      }
+    }
+  }
+}

@@ -57,7 +57,9 @@ Choose a compiler and run the commands from the repository root.
 
 ### LLVM frontend
 
-The [typed interop preview](examples/polyglot/main.dna) calls NumPy, Go and checked Rust from one DNA file. Its [CPU tensor example](examples/polyglot/tensor.dna) passes a copied PyTorch tensor to Go and prints `72`. DNA keeps lexical ownership. Python and Go run in separate persistent processes with their own garbage collectors. See [optional setup](SETUP.md#optional-typed-adapters), [supported calls](docs/language.md#typed-foreign-calls) and [verification and limits](docs/polyglot.md).
+The [Universal Package Engine preview](docs/universal.md) reads project-specific bindings for Python distributions, Go modules and Rust crates. The [three-language demo](examples/universal/main.dna) builds a Pandas series, computes 72 with Go decimal arithmetic and serializes and checks the result with Rust. [Another example](examples/universal/extended.dna) copies a PyTorch tensor to DNA and formats numbers with Go and Rust. DNA keeps lexical ownership. The workers retain their own runtimes. See [setup](SETUP.md#universal-package-projects), [compatibility and safety](docs/universal.md) and [verification](docs/universal-verification.md).
+
+The original [scalar](examples/polyglot/main.dna) and [tensor](examples/polyglot/tensor.dna) examples still use the [v1 adapters](docs/polyglot.md).
 
 Start with [ownership.dna](examples/ownership.dna). The program fills a four-element buffer with `[1, 2, 3, 4]`, replaces the first value with `10` and prints **`19`**.
 

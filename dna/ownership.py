@@ -15,5 +15,5 @@ class Borrow:
     owner: Owner
     exclusive: bool
 
-RESOURCE_TYPES={'Tensor','Buffer','Heap','Borrow'}
+RESOURCE_TYPES={'Handle','Tensor','Buffer','Heap','Borrow'}
 RESOURCE_INITIALIZERS={'buffer','heap','move','borrow','borrow_mut'}

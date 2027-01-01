@@ -1,8 +1,9 @@
 """DNA v0.1 experimental typed language frontend and LLVM IR emitter."""
 import re
 import math
+import json
 import struct
-from .adapters import MODULES
+from .bindings import registry, Bound, tag
 from dataclasses import dataclass
 from .ownership import Owner,Borrow,RESOURCE_TYPES,RESOURCE_INITIALIZERS
 
@@ -41,7 +42,8 @@ class Program(list):
 
 
 class Parser:
-    def __init__(self, source):
+    def __init__(self, source, project=None):
+        self.project=project
         from .indent import looks_indented, lex_indented
         self.indented=looks_indented(source)
         self.ts=lex_indented(source) if self.indented else lex(source); self.i=0
@@ -55,6 +57,7 @@ class Parser:
         if self.t.kind==k: return self.take(k)
         return None
     def typ(self, allow_void=False):
+        if self.t.value in ENCODED:return self.take('id').value
         if self.t.value in ('Float64','Int64'):
             return {'Int64':'Int','Float64':'Float64'}[self.take('id').value]
         if self.t.kind not in (('Int','Bool','String','Void') if allow_void else ('Int','Bool','String')):
@@ -62,13 +65,19 @@ class Parser:
         return self.take(self.t.kind).value
     def parse(self):
         self.imports = {}
+        modules={}
+        if self.t.value=="import":
+            try: modules=registry(self.project)
+            except (KeyError,ValueError,TypeError,AttributeError,OSError) as exc:
+                self.fail(f"invalid dna.bindings.json: {exc}")
+        self.modules=modules
         funcs = Program(self.imports)
         while self.indented and self.t.value == "import" and self.ts[self.i+1].kind=="id":
             self.take("id")
             language = self.take("id")
             self.take(".")
             module = language.value + "." + self.take("id").value
-            if module not in MODULES:
+            if module not in modules:
                 error(language, f"unknown adapter {module}")
             if self.t.value != "as": self.fail("expected as")
             self.take("id")
@@ -169,13 +178,20 @@ class Parser:
                 if t.value not in self.imports: error(t,"unknown module alias")
                 module = self.imports[t.value]
                 t = self.take("id")
-                signature = MODULES[module].get(t.value)
+                signature = self.modules[module].get(t.value)
                 if not signature: error(t, f"unknown adapter function {module}.{t.value}")
                 if self.t.kind != "(": self.fail("expected foreign call")
             if self.match('('):
                 args=[]
                 if self.t.kind!=')':
                     while True:
+                        if isinstance(signature,Bound) and signature.keywords:
+                            offset=len(args)-len(signature.inputs)+len(signature.keywords)
+                            if 0<=offset<len(signature.keywords):
+                                key=signature.keywords[offset]
+                                if self.t.value!=key: self.fail(f"expected keyword {key}=")
+                                self.take("id")
+                                self.take("=")
                         args.append(self.expr())
                         if not self.match(','): break
                 self.take(')'); left=('foreign',t,args,signature) if signature else ('call',t,args)
@@ -185,12 +201,14 @@ class Parser:
             op=self.take(self.t.kind); right=self.expr(self.PREC[op.kind]+1); left=('binary',op,left,right)
         return left
 
-IRTYPE={'Float64':'double','Int':'i64','Bool':'i1','String':'ptr','Void':'void'}
+ENCODED=('Bytes','Map','Json','List')
+IRTYPE={**dict.fromkeys(ENCODED,'ptr'),'Float64':'double','Int':'i64','Bool':'i1','String':'ptr','Void':'void'}
 def error(t,m): raise CompileError(f"{t.line}:{t.col}: {m}")
 
 class Module:
     def __init__(self, funcs):
         self.imports = getattr(funcs,"imports",{})
+        self.uses_rpc=False
         self.funcs=funcs; self.sigs={}; self.globals=[]; self.strings={}; self.uses_heap=False; self.uses_io=False
         for name,args,ret,_ in funcs:
             if name.value in self.imports: error(name,"function shadows module alias")
@@ -219,13 +237,20 @@ class Module:
             header += ["; adapters " + " ".join(sorted(set(self.imports.values()))),
                        "@dna_error = global i32 0", "@dna_live = global i64 0",
                        "declare i32 @dna_call(i8,i64,i64,i64,ptr,i64,ptr)"]
+        finish=[]
+        if self.uses_rpc:
+            header.extend(["declare i32 @dna_end(i32)", "declare i32 @dna_rpc(i64,i32,i64,ptr,i32,ptr)",
+                           "declare void @dna_drop(i64,i64)"])
+            finish=["  %status = load i32, ptr @dna_error",
+                    "  %done = call i32 @dna_end(i32 %status)",
+                    "  store i32 %done, ptr @dna_error"]
         if self.uses_heap: header += ['declare ptr @calloc(i64, i64)', 'declare void @free(ptr)']
         if self.uses_io: header += ['declare i32 @getchar()', 'declare i32 @putchar(i32)']
-        return '\n'.join(header+self.globals+fs+['define i32 @main() {','entry:',f'  %r = call i64 @tl_{entry}()','  %exit = trunc i64 %r to i32','  ret i32 %exit','}'])+'\n'
+        return '\n'.join(header+self.globals+fs+['define i32 @main() {','entry:',f'  %r = call i64 @tl_{entry}()',*finish,'  %exit = trunc i64 %r to i32','  ret i32 %exit','}'])+'\n'
 
 def is_resource(e):
     return ((e[0]=="call" and e[1].value in RESOURCE_INITIALIZERS)
-            or (e[0]=="foreign" and e[3].output=="Tensor"))
+            or (e[0]=="foreign" and (e[3].output in ("Tensor","Ints","Floats") or e[3].output.startswith("@"))))
 
 class Function:
     def __init__(self, mod,name,args,ret,body):
@@ -288,6 +313,18 @@ class Function:
     def resource_decl(self,t,mut,e):
         if t.value in self.mod.imports: error(t,"local shadows module alias")
         if t.value in self.scopes[-1]: error(t,'duplicate local variable')
+        if e[0]=="foreign" and isinstance(e[3],Bound):
+            sig=e[3]
+            _,value=self.dynamic(e,True)
+            if sig.output in ("Ints","Floats"):
+                ptr,n=value
+                self.mod.uses_heap=True
+                element="Int" if sig.output=="Ints" else "Float64"
+                self.scopes[-1][t.value]=("Heap",mut,Owner(ptr,n,element=element))
+            else:
+                self.scopes[-1][t.value]=("Handle",False,(sig.output,sig.language,value))
+            self.count_live(1)
+            return
         if e[0]=="foreign":
             self.mod.uses_heap=True
             ptr=self.val("call ptr @calloc(i64 3, i64 8)")
@@ -335,6 +372,10 @@ class Function:
     def cleanup_scope(self,scope):
         # Emitting cleanup is path-specific; do not mutate compiler state at return.
         for ty,_,resource in reversed(list(scope.values())):
+            if ty=="Handle":
+                _,lang,value=resource
+                self.ins(f"call void @dna_drop(i64 {lang}, i64 {value})")
+                self.count_live(-1)
             if ty in ('Heap','Tensor') and resource.alive:
                 self.count_live(-1)
                 self.ins(f'call void @free(ptr {resource.ptr})')
@@ -376,7 +417,71 @@ class Function:
         pair=self.val(f'call {{i64, i1}} @llvm.s{op}.with.overflow.i64(i64 {a}, i64 {b})')
         v=self.val(f'extractvalue {{i64, i1}} {pair}, 0')
         o=self.val(f'extractvalue {{i64, i1}} {pair}, 1'); self.guard(o); return v
+    def dynamic(self,e,binding=False):
+        self.mod.uses_rpc=True
+        _,t,args,sig=e
+        if len(args)!=len(sig.inputs): error(t,"incorrect number of arguments")
+        if sig.output in ("Ints","Floats") and not binding:
+            error(t,"array result must initialize a local binding")
+        if sig.output.startswith("@") and not binding:
+            error(t,"opaque object must initialize a local binding")
+        buf="%"+self.fresh("args")
+        out="%"+self.fresh("out")
+        self.alloc.extend([f"  {buf} = alloca [{max(1,len(args)*3)} x i64]",f"  {out} = alloca [2 x i64]"])
+        for i,(arg,want) in enumerate(zip(args,sig.inputs)):
+            length="0"
+            if want.startswith("@"):
+                if arg[0]!="name": error(t,"expected local object")
+                kind,_,loc=self.lookup(arg[1])
+                if kind!="Handle" or loc[0]!=want: error(t,f"expected {want}")
+                value=loc[2]
+            elif want in ("Ints","Floats"):
+                if arg[0]!="name": error(t,"expected array name")
+                kind,_,owner=self.lookup(arg[1])
+                if kind=="Borrow":owner=owner.owner
+                elif kind not in ("Heap","Tensor"):error(t,"expected array")
+                elif owner.exclusive:error(t,"array has exclusive borrow")
+                if not owner.alive:error(t,"use after move")
+                self.expect(t,owner.element,"Int" if want=="Ints" else "Float64")
+                value=self.val(f"ptrtoint ptr {owner.ptr} to i64")
+                length=owner.length
+            else:
+                ty,value=self.expr(arg)
+                if want in ENCODED and ty=="String" and arg[0]=="lit":
+                    literal=json.loads(arg[1].value)
+                    try:
+                        if want=="Bytes":
+                            if not re.fullmatch(r"(?:[a-fA-F0-9]{2})*",literal):raise ValueError()
+                        else:
+                            parsed=json.loads(literal)
+                            json.dumps(parsed,allow_nan=False)
+                            if want=="Map" and not isinstance(parsed,dict):raise ValueError()
+                            if want=="List" and not isinstance(parsed,list):raise ValueError()
+                    except ValueError:error(arg[1],f"invalid {want} literal")
+                    ty=want
+                self.expect(t,ty,want)
+                if ty=="String" or ty in ENCODED:value=self.val(f"ptrtoint ptr {value} to i64")
+                if ty=="Bool":value=self.val(f"zext i1 {value} to i64")
+                if ty=="Float64":value=self.val(f"bitcast double {value} to i64")
+            for j,word in enumerate((tag(want),value,length)):
+                ptr=self.val(f"getelementptr i64, ptr {buf}, i64 {3*i+j}")
+                self.ins(f"store i64 {word}, ptr {ptr}")
+        result=tag(sig.output)
+        status=self.val(f"call i32 @dna_rpc(i64 {sig.language}, i32 {sig.opcode}, i64 {len(args)}, ptr {buf}, i32 {result}, ptr {out})")
+        self.guard(self.val(f"icmp ne i32 {status}, 0"),status)
+        if result==0:return "Void",None
+        v=self.val(f"load i64, ptr {out}")
+        if result in (6,7):
+            ptr=self.val(f"inttoptr i64 {v} to ptr")
+            addr=self.val(f"getelementptr i64, ptr {out}, i64 1")
+            return sig.output,(ptr,self.val(f"load i64, ptr {addr}"))
+        if result==4 or result>=8:return sig.output,self.val(f"inttoptr i64 {v} to ptr")
+        if result==2:v=self.val(f"bitcast i64 {v} to double")
+        if result==3:v=self.val(f"trunc i64 {v} to i1")
+        return sig.output,v
+
     def foreign(self,e,out=None):
+        if isinstance(e[3],Bound):return self.dynamic(e)
         _,t,args,sig=e
         if len(args)!=len(sig.inputs): error(t,"incorrect number of arguments")
         if sig.output=="Tensor" and out is None: error(t,"tensor must initialize a local binding")
@@ -546,7 +651,7 @@ class Function:
             ty,v=self.expr(a[0])
             if ty=='Int': fmt=self.mod.string('%lld\n'); self.ins(f'call i32 (ptr, ...) @printf(ptr {fmt}, i64 {v})')
             elif ty=='Float64': fmt=self.mod.string('%.17g\n'); self.ins(f'call i32 (ptr, ...) @printf(ptr {fmt}, double {v})')
-            elif ty=='String': fmt=self.mod.string('%s\n'); self.ins(f'call i32 (ptr, ...) @printf(ptr {fmt}, ptr {v})')
+            elif ty=='String' or ty in ENCODED: fmt=self.mod.string('%s\n'); self.ins(f'call i32 (ptr, ...) @printf(ptr {fmt}, ptr {v})')
             elif ty=='Bool':
                 fmt=self.mod.string('%s\n'); yes=self.mod.string('true'); no=self.mod.string('false')
                 chosen=self.val(f'select i1 {v}, ptr {yes}, ptr {no}')
@@ -577,5 +682,5 @@ class Function:
         params=', '.join(f'{IRTYPE[ty]} %arg{i}' for i,(_,ty) in enumerate(self.args))
         return f'define {IRTYPE[self.ret]} @tl_{self.name.value}({params}) {{\n'+'\n'.join(self.lines[:1]+self.alloc+self.lines[1:])+'\n}'
 
-def compile_source(source):
-    return Module(Parser(source).parse()).emit()
+def compile_source(source,project=None):
+    return Module(Parser(source,project).parse()).emit()
