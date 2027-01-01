@@ -1,0 +1,4 @@
+[lint.per-file-ignores]
+# The v1 worker translates arbitrary package exceptions into status 6.
+# Its exact source is hashed into existing project locks.
+"dna/python_worker.py" = ["BLE001"]

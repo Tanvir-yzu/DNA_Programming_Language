@@ -6,6 +6,7 @@ import os
 import re
 import shutil
 import subprocess
+
 from .bindings import tag
 from .projects import executable
 
@@ -202,7 +203,7 @@ def generate(root, deps, selected, offline, locked):
     import tomllib
 
     offline = offline or os.environ.get("CARGO_NET_OFFLINE") == "true"
-    from .packages import write, digest
+    from .packages import digest, write
 
     base = root / ".dna"
     work = base / "rust"
@@ -304,4 +305,4 @@ def generate(root, deps, selected, offline, locked):
         executable(base, "rust"),
     )
     executable(base, "rust").chmod(0o755)
-    return dict(lock=lock.read_text(), features=features, local=local)
+    return {"lock": lock.read_text(), "features": features, "local": local}

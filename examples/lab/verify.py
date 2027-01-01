@@ -1,9 +1,9 @@
 """Run from the lab after installation, using the same Python as pkg install."""
 
 import os
-from pathlib import Path
 import subprocess
 import sys
+from pathlib import Path
 
 root = Path(__file__).resolve().parent
 env = dict(
@@ -38,6 +38,7 @@ for name, expected in cases.items():
             capture_output=True,
             text=True,
             timeout=180,
+            check=False,
         )
         print(name, mode, r.returncode, r.stdout.strip(), r.stderr.strip(), flush=True)
         assert "live=0 workers=0" in r.stderr

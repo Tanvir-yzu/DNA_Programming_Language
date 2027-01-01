@@ -1,6 +1,5 @@
 """Run with the lab's Python and psutil. Emit one JSON record per case."""
 
-from pathlib import Path
 import hashlib
 import json
 import os
@@ -10,7 +9,10 @@ import statistics
 import subprocess
 import tempfile
 import time
+from pathlib import Path
+
 import psutil
+
 from dna.backend import build
 from dna.compiler import compile_source
 
@@ -94,15 +96,15 @@ def main() -> int:
 def main():
     print(
         json.dumps(
-            dict(
-                os=platform.platform(),
-                cpu=platform.processor(),
-                python=platform.python_version(),
-                psutil=psutil.__version__,
-                tools=json.loads((PROJECT / ".dna/installed.json").read_text())[
+            {
+                "os": platform.platform(),
+                "cpu": platform.processor(),
+                "python": platform.python_version(),
+                "psutil": psutil.__version__,
+                "tools": json.loads((PROJECT / ".dna/installed.json").read_text())[
                     "toolchains"
                 ],
-            )
+            }
         )
     )
     with tempfile.TemporaryDirectory() as tmp:
@@ -165,15 +167,15 @@ def main():
                 times = [r["wall_ns"] for r in runs]
                 print(
                     json.dumps(
-                        dict(
-                            name=name,
-                            mode=mode,
-                            operations=n,
-                            compile_ns=compile_ns,
-                            median_ns=statistics.median(times),
-                            stdev_ns=statistics.stdev(times),
-                            runs=runs,
-                        )
+                        {
+                            "name": name,
+                            "mode": mode,
+                            "operations": n,
+                            "compile_ns": compile_ns,
+                            "median_ns": statistics.median(times),
+                            "stdev_ns": statistics.stdev(times),
+                            "runs": runs,
+                        }
                     ),
                     flush=True,
                 )

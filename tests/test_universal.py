@@ -1,18 +1,18 @@
 import json
 import os
-from pathlib import Path
 import shutil
 import subprocess
 import sys
 import tempfile
 import unittest
+from pathlib import Path
 
 from dna.backend import build
-from dna.compiler import compile_source, CompileError
+from dna.bindings import read, table
+from dna.compiler import CompileError, compile_source
 from dna.doctor import inspect_source
 from dna.packages import check, install, manifest
 from dna.projects import validate_catalog
-from dna.bindings import read, table
 
 ROOT = Path(__file__).resolve().parents[1]
 DEMO = ROOT / "examples/universal"
@@ -124,6 +124,7 @@ class RealPackages(unittest.TestCase):
                 text=True,
                 timeout=60,
                 env=dict(os.environ, DNA_AUDIT="1"),
+                check=False,
             )
             self.assertEqual(r.returncode, expected, r.stderr)
             self.assertIn("live=0 workers=0", r.stderr)
@@ -249,6 +250,7 @@ def main() -> int:
                     text=True,
                     timeout=7,
                     env=dict(os.environ, DNA_TIMEOUT_MS="1500", DNA_AUDIT="1"),
+                    check=False,
                 )
                 self.assertEqual((r.returncode, r.stdout), (code, ""), r.stderr)
                 self.assertIn("live=0 workers=0", r.stderr)

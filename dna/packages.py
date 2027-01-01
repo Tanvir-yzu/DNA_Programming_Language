@@ -3,16 +3,17 @@
 import hashlib
 import json
 import os
-from pathlib import Path
 import re
 import shutil
 import subprocess
 import sys
 import sysconfig
 import tempfile
-from .adapters import PINS, MODULES
-from .adapter_sources import GO, RUST
+from pathlib import Path
+
 from . import projects
+from .adapter_sources import GO, RUST
+from .adapters import MODULES, PINS
 
 
 def digest(path):
@@ -32,9 +33,10 @@ def write(path, text):
 
 
 def manifest(path):
-    if sys.version_info < (3, 11):
-        raise ValueError("dna pkg requires Python 3.11+")
-    import tomllib
+    try:
+        import tomllib
+    except ModuleNotFoundError as exc:
+        raise ValueError("dna pkg requires Python 3.11+") from exc
 
     if not path.exists():
         raise ValueError("missing dna.toml, use dna pkg init")
@@ -64,11 +66,11 @@ def paths(root):
 
 
 def metadata(deps):
-    return dict(
-        version=1,
-        packages=deps,
-        target=sysconfig.get_platform() + "-" + sys.implementation.cache_tag,
-        adapters=hashlib.sha256(
+    return {
+        "version": 1,
+        "packages": deps,
+        "target": sysconfig.get_platform() + "-" + sys.implementation.cache_tag,
+        "adapters": hashlib.sha256(
             (
                 GO
                 + RUST
@@ -78,14 +80,14 @@ def metadata(deps):
                 .read_text(encoding="utf-8-sig")
             ).encode()
         ).hexdigest(),
-    )
+    }
 
 
 def check(root, required):
     deps = manifest(root / "dna.toml")
     missing = set(required) - deps.keys()
     if missing:
-        raise ValueError("use dna pkg add " + sorted(missing)[0])
+        raise ValueError("use dna pkg add " + min(missing))
     base, python, go = paths(root)
     lock = root / "dna.lock"
     stamp = base / "installed.json"
@@ -223,7 +225,7 @@ def install(root, deps, offline, allow=False, bind=False):
     ):
         if shutil.which(tool):
             probe = subprocess.run(
-                [tool, flag], capture_output=True, text=True, timeout=15
+                [tool, flag], capture_output=True, text=True, timeout=15, check=False
             )
             if not probe.returncode:
                 record["toolchains"][tool] = probe.stdout.strip()

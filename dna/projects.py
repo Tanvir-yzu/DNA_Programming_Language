@@ -3,11 +3,12 @@
 import hashlib
 import json
 import os
-from pathlib import Path
 import re
 import subprocess
-from .bindings import read, entries, table, DOTTED, IDENT
+from pathlib import Path
+
 from .adapters import PINS
+from .bindings import DOTTED, IDENT, entries, read, table
 
 
 def validate(name, v):
@@ -200,7 +201,7 @@ def infer(root, deps, args):
         raise ValueError("no supported type hints, provide an explicit binding")
     data = read(root)
     key = "python." + args.alias
-    m = data.setdefault(key, dict(package=args.infer, path=args.module, calls={}))
+    m = data.setdefault(key, {"package": args.infer, "path": args.module, "calls": {}})
     if (
         m["package"] != args.infer
         or m["path"] != args.module

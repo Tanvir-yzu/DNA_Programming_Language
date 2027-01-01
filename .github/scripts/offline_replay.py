@@ -1,11 +1,11 @@
 """Offline replay using only lockfiles, source and registry caches."""
 
-from pathlib import Path
-import tempfile
-import shutil
 import os
+import shutil
 import subprocess
 import sys
+import tempfile
+from pathlib import Path
 
 repo = Path(__file__).resolve().parents[2]
 demo = repo / "examples/universal"

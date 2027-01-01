@@ -1,17 +1,17 @@
 import json
 import os
-from pathlib import Path
 import shutil
 import subprocess
 import sys
 import tempfile
 import unittest
+from pathlib import Path
 
-from dna.backend import build, BackendError
-from dna.compiler import compile_source, CompileError
+from dna.adapters import PINS
+from dna.backend import BackendError, build
+from dna.compiler import CompileError, compile_source
 from dna.doctor import inspect_source
 from dna.packages import install, metadata
-from dna.adapters import PINS
 
 DEMO = Path(__file__).resolve().parents[1] / "examples/polyglot"
 IMPORTS = """import python.numpy as np
@@ -34,6 +34,7 @@ class Frontend(unittest.TestCase):
                     capture_output=True,
                     text=True,
                     timeout=30,
+                    check=False,
                 )
                 self.assertEqual(result.returncode, code, result.stderr)
                 return result.stdout
@@ -118,6 +119,7 @@ class Integration(unittest.TestCase):
                 text=True,
                 timeout=60,
                 env=dict(os.environ, DNA_AUDIT="1"),
+                check=False,
             )
             self.assertEqual(result.returncode, status, result.stderr)
             self.assertIn("live=0 workers=0", result.stderr)
@@ -215,7 +217,7 @@ def main() -> int:
             worker = base / "worker.py"
             shutil.copyfile(DEMO / ".dna/worker.py", worker)
             (base / "installed.json").write_text(
-                json.dumps(dict(lock=digest(lock), worker=digest(worker)))
+                json.dumps({"lock": digest(lock), "worker": digest(worker)})
             )
             app = build(
                 compile_source(
@@ -238,6 +240,7 @@ def main() -> int:
                     text=True,
                     timeout=6,
                     env=dict(os.environ, DNA_AUDIT="1", DNA_TIMEOUT_MS="1500"),
+                    check=False,
                 )
                 self.assertEqual((r.returncode, r.stdout), (code, ""), r.stderr)
                 self.assertIn("live=0 workers=0", r.stderr)

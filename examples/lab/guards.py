@@ -1,9 +1,10 @@
 """Verify checked native operations unwind active owners and workers."""
 
-from pathlib import Path
-import tempfile
 import os
 import subprocess
+import tempfile
+from pathlib import Path
+
 from dna.backend import build
 from dna.compiler import compile_source
 
@@ -36,6 +37,7 @@ def main() -> int:
             capture_output=True,
             text=True,
             timeout=60,
+            check=False,
         )
         print(operation, done.returncode, done.stderr.strip(), flush=True)
         assert done.returncode == 71 and "live=0 workers=0" in done.stderr

@@ -3,16 +3,17 @@
 import hashlib
 import json
 import os
-from pathlib import Path
 import platform
 import re
 import subprocess
 import tempfile
 import time
+from pathlib import Path
 
 import psutil
-from dna.compiler import compile_source
+
 from dna.backend import build
+from dna.compiler import compile_source
 
 PROJECT = Path(__file__).resolve().parents[1] / "examples/universal"
 N = 2000
@@ -53,12 +54,12 @@ def measure(program):
     expected = N * (N - 1) // 2 + 50 * N
     if child.returncode or out.strip() != str(expected).encode():
         raise RuntimeError(diagnostics)
-    report = dict(
-        wall_ns=wall,
-        iterations_per_second=N * 1e9 / wall,
-        peak_sample_bytes=peak or None,
-        checksum=hashlib.sha256(out.strip()).hexdigest(),
-    )
+    report = {
+        "wall_ns": wall,
+        "iterations_per_second": N * 1e9 / wall,
+        "peak_sample_bytes": peak or None,
+        "checksum": hashlib.sha256(out.strip()).hexdigest(),
+    }
     report.update(
         {
             name + "_ns": int(value)
@@ -73,12 +74,12 @@ def measure(program):
 def main():
     print(
         json.dumps(
-            dict(
-                system=platform.platform(),
-                cpu=platform.processor(),
-                iters=N,
-                python=platform.python_version(),
-            )
+            {
+                "system": platform.platform(),
+                "cpu": platform.processor(),
+                "iters": N,
+                "python": platform.python_version(),
+            }
         )
     )
     with tempfile.TemporaryDirectory() as tmp:
@@ -106,11 +107,11 @@ def main():
             compile_ns = time.perf_counter_ns() - t
             print(
                 json.dumps(
-                    dict(
-                        case=name,
-                        compile_ns=compile_ns,
-                        runs=[measure(program) for _ in range(3)],
-                    )
+                    {
+                        "case": name,
+                        "compile_ns": compile_ns,
+                        "runs": [measure(program) for _ in range(3)],
+                    }
                 ),
                 flush=True,
             )

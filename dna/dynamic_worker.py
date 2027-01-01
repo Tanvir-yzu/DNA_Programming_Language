@@ -4,9 +4,9 @@ import importlib
 import inspect
 import json
 import math
-import os
-import operator
 import numbers
+import operator
+import os
 import struct
 import sys
 from pathlib import Path
@@ -359,7 +359,7 @@ def serve():
             answer = dispatch(data, calls)
             if len(answer) + 5 > MAX:
                 raise OverflowError("response too large")
-        except Exception as exc:
+        except Exception as exc:  # noqa: BLE001 - translate third-party exceptions into IPC errors
             code = 1 if isinstance(exc, OverflowError) else 6
             answer = (
                 bytes([code, 0])

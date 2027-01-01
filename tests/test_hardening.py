@@ -1,16 +1,17 @@
-import unittest
-import random
-import tempfile
-import subprocess
-from pathlib import Path
-from dna.compiler import compile_source, CompileError
-from dna.backend import build
-import json
-import struct
 import contextlib
 import io
+import json
+import random
+import struct
+import subprocess
+import tempfile
+import unittest
+from pathlib import Path
+
 from dna import dynamic_worker as worker
+from dna.backend import build
 from dna.bindings import table
+from dna.compiler import CompileError, compile_source
 
 
 def sample(x: int, *, enabled: bool) -> int:

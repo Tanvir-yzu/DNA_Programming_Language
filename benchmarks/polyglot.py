@@ -2,11 +2,11 @@
 
 import json
 import os
-from pathlib import Path
 import subprocess
 import sys
 import tempfile
 import time
+from pathlib import Path
 
 import psutil
 
@@ -65,14 +65,14 @@ def main() -> int:
                 raise RuntimeError(report)
         print(
             json.dumps(
-                dict(
-                    mode=mode,
-                    O=level,
-                    compile_s=ready - start,
-                    wall_s=time.perf_counter() - ready,
-                    sampled_rss=peak,
-                    report=report.strip(),
-                )
+                {
+                    "mode": mode,
+                    "O": level,
+                    "compile_s": ready - start,
+                    "wall_s": time.perf_counter() - ready,
+                    "sampled_rss": peak,
+                    "report": report.strip(),
+                }
             )
         )
 

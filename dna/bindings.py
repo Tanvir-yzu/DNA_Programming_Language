@@ -1,9 +1,10 @@
 """Declarative binding catalog shared by the compiler and code generators."""
 
-from dataclasses import dataclass
 import json
 import re
+from dataclasses import dataclass
 from pathlib import Path
+
 from .adapters import MODULES
 
 LANGS = ("python", "go", "rust")
@@ -57,7 +58,7 @@ def read(root):
 
     data = json.loads(path.read_text(encoding="utf-8-sig"), object_pairs_hook=unique)
     if not isinstance(data, dict):
-        raise ValueError("expected module table")
+        raise TypeError("expected module table")
     return data
 
 
@@ -97,7 +98,7 @@ def entries(data):
             if "Void" in args or len(args) > 32:
                 raise ValueError("invalid binding parameters")
             if not isinstance(c.get("keywords", []), list):
-                raise ValueError("expected keyword list")
+                raise TypeError("expected keyword list")
             keys = tuple(c.get("keywords", []))
             if (
                 len(keys) > len(args)
