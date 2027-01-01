@@ -1,0 +1,17 @@
+import python.arrays as np
+import python.series as pd
+import go.lo as lo
+import rust.lab as lab
+
+def main() -> int:
+    data = heap(3)
+    set(data,0,10)
+    set(data,1,20)
+    set(data,2,30)
+    copy = np.copy(data)
+    series = pd.new(copy)
+    prepared = pd.values(series)
+    total = lo.sum(prepared)
+    assert(total == 60)
+    print(lab.report(total))
+    return 0

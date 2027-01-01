@@ -4,7 +4,9 @@ import importlib
 import inspect
 import json
 import math
+import os
 import operator
+import numbers
 import struct
 import sys
 from pathlib import Path
@@ -52,6 +54,8 @@ def convert(tag, s):
         ):
             raise ValueError("invalid collection")
         if tag == 7:
+            if any(type(x) not in (int, float) or not math.isfinite(x) for x in value):
+                raise ValueError("invalid float")
             return [float(x) for x in value]
         if tag == 6:
             return [checked(x) for x in value]
@@ -59,13 +63,18 @@ def convert(tag, s):
     raise ValueError("invalid value")
 
 
-def encode(tag, value):
+def encode(tag, value, binary=False):
     global serial
     if tag == 0 and value is None:
         return ""
     if tag == 1:
         return str(checked(value))
-    if tag == 2 and isinstance(value, float) and math.isfinite(value):
+    if (
+        tag == 2
+        and isinstance(value, numbers.Real)
+        and not isinstance(value, numbers.Integral)
+        and math.isfinite(value)
+    ):
         return repr(float(value))
     if tag == 3 and type(value) is bool:
         return str(value).lower()
@@ -105,6 +114,10 @@ def encode(tag, value):
             value = [checked(x) for x in value]
         elif any(type(x) is not float or not math.isfinite(x) for x in value):
             raise TypeError("expected finite floats")
+        if binary:
+            return struct.pack(
+                "<" + str(len(value)) + ("q" if tag == 6 else "d"), *value
+            )
         return json.dumps(value, allow_nan=False, separators=(",", ":"))
     if tag == 8 and isinstance(value, bytes):
         return value.hex()
@@ -119,7 +132,114 @@ def encode(tag, value):
     raise TypeError("binding result type mismatch")
 
 
+def layout(spec, tag):
+    shape = spec["shape"]
+    if (
+        not isinstance(shape, list)
+        or not 1 <= len(shape) <= 8
+        or any(type(d) is not int or d < 1 for d in shape)
+        or math.prod(shape) > 1_000_000
+    ):
+        raise ValueError("invalid tensor shape")
+    dtype = spec["dtype"]
+    if dtype not in {6: ("int64", "uint8"), 7: ("float32", "float64")}.get(tag, ()):
+        raise ValueError("incompatible tensor dtype")
+    if spec.get("backend", "numpy") not in ("numpy", "torch", "tensorflow"):
+        raise ValueError("unknown tensor backend")
+    return tuple(shape), dtype
+
+
+def tensor(value, spec, tag, output=False):
+    import numpy as np
+
+    shape, dtype = layout(spec, tag)
+    if output:
+        if hasattr(value, "detach"):
+            if value.device.type != "cpu":
+                raise ValueError("expected CPU result")
+            value = value.detach().numpy()
+        elif hasattr(value, "numpy"):
+            if "CPU:" not in str(value.device):
+                raise ValueError("expected CPU result")
+            value = value.numpy()
+        if (
+            not isinstance(value, np.ndarray)
+            or value.shape != shape
+            or value.dtype != np.dtype(dtype)
+        ):
+            raise TypeError("tensor result shape or dtype mismatch")
+        if not value.flags.c_contiguous or not value.flags.aligned:
+            value = np.ascontiguousarray(value).copy()
+    else:
+        if len(value) != math.prod(shape):
+            raise ValueError("tensor length mismatch")
+        if dtype == "uint8" and (min(value) < 0 or max(value) > 255):
+            raise OverflowError("pixel range")
+        with np.errstate(over="raise"):
+            value = np.asarray(value, dtype=dtype).reshape(shape)
+    if (
+        value.nbytes != math.prod(shape) * np.dtype(dtype).itemsize
+        or not np.isfinite(value).all()
+    ):
+        raise ValueError("invalid tensor data")
+    if output:
+        return value.ravel().tolist()
+    if spec.get("backend") == "torch":
+        import torch
+
+        return torch.tensor(value, device="cpu")
+    if spec.get("backend") == "tensorflow":
+        import tensorflow as tf
+
+        with tf.device("/CPU:0"):
+            return tf.convert_to_tensor(value)
+    return value
+
+
+def unpack(tag, data):
+    if tag in (1, 2, 3, 5):
+        v = struct.unpack("<d" if tag == 2 else "<q", data)[0]
+        if tag == 2 and not math.isfinite(v):
+            raise ValueError("nonfinite scalar")
+        if tag == 3:
+            if v not in (0, 1):
+                raise ValueError("invalid Bool")
+            return bool(v)
+        return v
+    if tag in (6, 7):
+        if len(data) % 8 or not 8 <= len(data) <= 8_000_000:
+            raise ValueError("invalid binary length")
+        values = list(
+            struct.unpack("<" + str(len(data) // 8) + ("q" if tag == 6 else "d"), data)
+        )
+        if tag == 7 and not all(map(math.isfinite, values)):
+            raise ValueError("nonfinite buffer")
+        return values
+    return convert(tag, data.decode())
+
+
+def mapped(data, tag):
+    import numpy as np
+
+    name = data.decode("ascii")
+    if not name.isdecimal() or len(name) > 40:
+        raise ValueError("invalid buffer ID")
+    path = Path(os.environ["DNA_MAP_ROOT"]) / name
+    size = path.stat().st_size
+    if size % 8 or not 8 <= size <= 8_000_000:
+        raise ValueError("invalid mapping size")
+    view = np.memmap(
+        path, dtype="<i8" if tag == 6 else "<f8", mode="r", shape=(size // 8,)
+    )
+    if not view.flags.aligned or view.flags.writeable or not np.isfinite(view).all():
+        raise ValueError("invalid mapped data")
+    return view
+
+
 def dispatch(data, calls):
+    if not 7 <= len(data) <= MAX or data[0] not in (2, 3):
+        raise ValueError("invalid frame")
+    binary = data[0] == 3
     op = struct.unpack_from("<H", data, 5)[0]
     c = calls[str(op)] if op else {"tags": [5]}
     pos = 7
@@ -127,10 +247,21 @@ def dispatch(data, calls):
     for expected in c["tags"]:
         tag, n = struct.unpack_from("<BI", data, pos)
         pos += 5
-        if tag != expected or pos + n > len(data):
+        if pos + n > len(data):
+            raise ValueError("bad length")
+        field = data[pos : pos + n]
+        if binary and expected in (6, 7) and tag == expected + 128 and c.get("mapped"):
+            value = mapped(field, expected)
+        elif tag != expected:
             raise ValueError("bad argument")
-        s = data[pos : pos + n].decode()
-        args.append(convert(tag, s) if op else int(s))
+        elif binary:
+            value = unpack(tag, field)
+            if op and tag == 5:
+                value = objects[value]
+        else:
+            value = convert(tag, field.decode()) if op else int(field)
+        spec = c.get("layouts", {}).get(str(len(args)))
+        args.append(tensor(value, spec, expected) if spec else value)
         pos += n
     if pos != len(data):
         raise ValueError("trailing bytes")
@@ -148,12 +279,26 @@ def dispatch(data, calls):
     target = resolve(base, c["target"])
     keys = c.get("keywords", [])
     split = len(args) - len(keys)
-    result = (
-        target
-        if kind in ("attribute", "constant")
-        else target(*args[:split], **dict(zip(keys, args[split:])))
-    )
-    return bytes([0, c["result"]]) + encode(c["result"], result).encode()
+    if c.get("batch"):
+        result = [target(x) for x in args[0]]
+    else:
+        result = (
+            target
+            if kind in ("attribute", "constant")
+            else target(*args[:split], **dict(zip(keys, args[split:])))
+        )
+    tag = c["result"]
+    if "result_layout" in c:
+        result = tensor(result, c["result_layout"], tag, True)
+    payload = encode(tag, result, binary)
+    if binary and tag in (1, 2, 3, 5):
+        payload = struct.pack(
+            "<d" if tag == 2 else "<q",
+            float(payload) if tag == 2 else int(result) if tag == 3 else int(payload),
+        )
+    elif isinstance(payload, str):
+        payload = payload.encode()
+    return bytes([0, tag]) + payload
 
 
 def discover(module):
@@ -179,13 +324,17 @@ def discover(module):
         try:
             required = [p for p in sig.parameters.values() if p.default is p.empty]
             if all(
-                p.kind in (p.POSITIONAL_ONLY, p.POSITIONAL_OR_KEYWORD) for p in required
+                p.kind in (p.POSITIONAL_ONLY, p.POSITIONAL_OR_KEYWORD, p.KEYWORD_ONLY)
+                for p in required
             ):
                 entry["binding"] = {
                     "target": name,
                     "args": [hints[p.annotation] for p in required],
                     "returns": hints[sig.return_annotation],
                 }
+                keys = [p.name for p in required if p.kind == p.KEYWORD_ONLY]
+                if keys:
+                    entry["binding"]["keywords"] = keys
         except (KeyError, TypeError):
             pass
         result[name] = entry
@@ -204,7 +353,7 @@ def serve():
         if not 7 <= n <= MAX:
             return
         data = reader.read(n)
-        if len(data) != n or data[0] != 2:
+        if len(data) != n or data[0] not in (2, 3):
             return
         try:
             answer = dispatch(data, calls)

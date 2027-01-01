@@ -1,0 +1,7 @@
+def main() -> int:
+    n = uint(18446744073709551615)
+    assert(n > uint(1))
+    assert(int64(n % uint(10)) == 5)
+    print(n)
+    print(f64(f32(1.5) * f32(3.0)))
+    return 0

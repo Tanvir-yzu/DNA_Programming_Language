@@ -23,7 +23,14 @@ def main():
     pkg=sub.add_parser("pkg",help="manage project adapters")
     operations=pkg.add_subparsers(dest="operation",required=True)
     for op in ("init","list","doctor","install","add","remove","update","inspect","bind"):
-        parser=operations.add_parser(op)
+        descriptions={
+            "init":"create a project manifest","list":"show declared packages",
+            "doctor":"check tool paths, lock and installed adapters",
+            "install":"resolve packages or replay the project lock",
+            "add":"declare a package and optional version","remove":"remove a declaration",
+            "update":"change a project dependency only","inspect":"discover installed package APIs",
+            "bind":"regenerate reviewed bindings from local caches"}
+        parser=operations.add_parser(op,help=descriptions[op],description=descriptions[op])
         if op in ("add","remove","update"): parser.add_argument("package")
         if op=="inspect":parser.add_argument("module")
         if op=="bind":
@@ -36,8 +43,8 @@ def main():
             source.add_argument("--version")
             source.add_argument("--path")
         if op in ("install","bind"):
-            parser.add_argument("--allow-build",action="store_true")
-        if op=="install": parser.add_argument("--offline",action="store_true")
+            parser.add_argument("--allow-build",action="store_true",help="allow reviewed Cargo packages to execute build scripts")
+        if op=="install": parser.add_argument("--offline",action="store_true",help="require a matching lock and populated project caches")
     update=sub.add_parser('update',help='check, install or roll back a DNA release')
     action=update.add_mutually_exclusive_group()
     action.add_argument('--check',action='store_true',help='compare versions without installing')
@@ -54,7 +61,7 @@ def main():
         q=sub.add_parser(name); q.add_argument('source',type=Path)
         if name in ('emit-ir','build'): q.add_argument('-o','--output',type=Path)
         if name in ('build','run'): q.add_argument('-O',choices=range(4),type=int,default=2)
-    if (sys.stderr.isatty() and sys.stdout.isatty() and 'update' not in sys.argv
+    if (sys.stderr.isatty() and sys.stdout.isatty() and 'update' not in sys.argv and 'pkg' not in sys.argv
             and '--json' not in sys.argv and '--help' not in sys.argv
             and not os.environ.get('CI') and os.environ.get('DNA_NO_UPDATE_NOTICES') != '1'):
         from .updater import notify

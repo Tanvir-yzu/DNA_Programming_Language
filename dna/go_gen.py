@@ -136,6 +136,19 @@ def wrapper(sig, m, c, prefix):
         if c["generic"] not in BASIC:
             raise ValueError("unsupported Go generic")
         call += "[" + c["generic"] + "]"
+    if c.get("variadic"):
+        if not args or tag(sig.inputs[-1]) not in (6, 7, 8, 11):
+            raise ValueError("variadic requires a final slice")
+        args[-1] += "..."
+    if "context_ms" in c:
+        ms = c["context_ms"]
+        if type(ms) is not int or not 1 <= ms <= 60000:
+            raise ValueError("invalid context deadline")
+        lines += [
+            f"ctx,cancel:=dnactx.WithTimeout(dnactx.Background(),{ms}*dnatime.Millisecond)",
+            "defer cancel()",
+        ]
+        args.insert(0, "ctx")
     if kind == "struct":
         fields = c["fields"]
         if len(fields) != len(args) or any(
@@ -225,6 +238,8 @@ def generate(root, deps, selected, offline, locked):
         prefix = paths.setdefault(path, "pkg" + str(len(paths)))
         cases.append(wrapper(sig, m, c, prefix))
     imports = "\n".join(f'{v} "{k}"' for k, v in paths.items())
+    if any("context_ms" in c for *_, c in selected):
+        imports += '\ndnactx "context"\ndnatime "time"'
     write(
         work / "main.go",
         WORKER.replace("IMPORTS", imports).replace("CASES", "\n".join(cases)),

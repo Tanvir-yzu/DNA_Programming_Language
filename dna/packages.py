@@ -214,6 +214,19 @@ def install(root, deps, offline, allow=False, bind=False):
         raise ValueError("review Cargo build scripts and pass --allow-build")
     (base / "installing").touch()
     projects.install_generated(root, deps, offline, locked, old, info, allow)
+    record["protocol"] = 3
+    record["toolchains"] = {"python": sys.version.split()[0]}
+    for tool, flag in (
+        ("go", "version"),
+        ("rustc", "--version"),
+        ("cargo", "--version"),
+    ):
+        if shutil.which(tool):
+            probe = subprocess.run(
+                [tool, flag], capture_output=True, text=True, timeout=15
+            )
+            if not probe.returncode:
+                record["toolchains"][tool] = probe.stdout.strip()
     record["generated"] = info.pop("generated", {})
     if locked and not bind and info != old:
         raise ValueError("invalid lock")
@@ -325,6 +338,10 @@ def command(args):
         for tool in tools:
             print(tool, shutil.which(tool) or "missing")
         check(root, deps)
+        receipt = json.loads((root / ".dna/installed.json").read_text())
+        print("Python worker protocol", receipt.get("protocol", 2))
+        for name, version in receipt.get("toolchains", {}).items():
+            print("installed with", name, version)
         return int(any(not shutil.which(t) for t in tools))
     elif op == "install":
         install(root, deps, args.offline, args.allow_build)
@@ -341,6 +358,12 @@ def command(args):
         ):
             version = deps[name]
         projects.validate(name, version)
+        if name.startswith("python:") and op == "add":
+            key = re.sub(r"[-_.]+", "-", name.lower())
+            if any(
+                n != name and re.sub(r"[-_.]+", "-", n.lower()) == key for n in deps
+            ):
+                raise ValueError("duplicate package spelling")
         if op != "add" and name not in deps:
             raise ValueError("package not declared")
         if op == "remove":

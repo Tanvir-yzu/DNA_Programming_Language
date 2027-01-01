@@ -1,0 +1,492 @@
+{
+  "go.lo": {
+    "package": "go:github.com/samber/lo",
+    "path": "github.com/samber/lo",
+    "calls": {
+      "sum": {
+        "target": "Sum",
+        "args": [
+          "Ints"
+        ],
+        "returns": "Int",
+        "generic": "int64"
+      }
+    }
+  },
+  "go.format": {
+    "package": "go:std",
+    "path": "fmt",
+    "calls": {
+      "join": {
+        "target": "Sprint",
+        "args": [
+          "List"
+        ],
+        "returns": "String",
+        "variadic": true
+      }
+    }
+  },
+  "go.ctx": {
+    "package": "go:std",
+    "path": "context",
+    "calls": {
+      "check": {
+        "target": "Cause",
+        "args": [],
+        "returns": "Void",
+        "context_ms": 100,
+        "error": true
+      }
+    }
+  },
+  "rust.lab": {
+    "package": "rust:lab_stats",
+    "calls": {
+      "report": {
+        "target": "report",
+        "args": [
+          "Int"
+        ],
+        "generic": "i64",
+        "returns": "Json",
+        "async_ms": 500
+      },
+      "timeout": {
+        "target": "wait",
+        "args": [],
+        "returns": "Int",
+        "async_ms": 10
+      },
+      "panic": {
+        "target": "fail",
+        "args": [],
+        "returns": "Int"
+      },
+      "score": {
+        "target": "Score",
+        "kind": "struct",
+        "fields": [
+          "hits"
+        ],
+        "args": [
+          "Int"
+        ],
+        "returns": "@Score"
+      },
+      "sign": {
+        "target": "sign",
+        "kind": "method",
+        "args": [
+          "@Score"
+        ],
+        "returns": "@Sign"
+      },
+      "positive": {
+        "target": "positive",
+        "args": [
+          "@Sign"
+        ],
+        "returns": "Bool",
+        "error": true,
+        "optional": true
+      },
+      "metrics": {
+        "target": "metrics",
+        "args": [
+          "Int",
+          "Float64"
+        ],
+        "returns": "Json"
+      }
+    }
+  },
+  "python.arrays": {
+    "package": "python:numpy",
+    "path": "numpy",
+    "calls": {
+      "copy": {
+        "target": "array",
+        "args": [
+          "Ints"
+        ],
+        "returns": "Ints"
+      },
+      "total": {
+        "target": "sum",
+        "args": [
+          "Ints"
+        ],
+        "returns": "Int",
+        "mapped": true
+      },
+      "batch": {
+        "target": "negative",
+        "args": [
+          "Ints"
+        ],
+        "returns": "Ints",
+        "batch": true
+      },
+      "neg": {
+        "target": "negative",
+        "args": [
+          "Int"
+        ],
+        "returns": "Int"
+      },
+      "flip": {
+        "target": "fliplr",
+        "args": [
+          "Ints"
+        ],
+        "returns": "Ints",
+        "layouts": {
+          "0": {
+            "shape": [
+              2,
+              3
+            ],
+            "dtype": "uint8",
+            "backend": "numpy"
+          }
+        },
+        "result_layout": {
+          "shape": [
+            2,
+            3
+          ],
+          "dtype": "uint8",
+          "backend": "numpy"
+        }
+      },
+      "relu": {
+        "target": "maximum",
+        "args": [
+          "Floats",
+          "Float64"
+        ],
+        "returns": "Floats"
+      }
+    }
+  },
+  "python.series": {
+    "package": "python:pandas",
+    "path": "pandas",
+    "calls": {
+      "new": {
+        "target": "Series",
+        "args": [
+          "Ints"
+        ],
+        "returns": "@Series"
+      },
+      "values": {
+        "target": "to_numpy",
+        "args": [
+          "@Series"
+        ],
+        "returns": "Ints",
+        "kind": "method"
+      }
+    }
+  },
+  "python.tree": {
+    "package": "python:scikit-learn",
+    "path": "sklearn.tree",
+    "calls": {
+      "new": {
+        "target": "DecisionTreeClassifier",
+        "args": [
+          "Int"
+        ],
+        "returns": "@Model",
+        "keywords": [
+          "random_state"
+        ]
+      },
+      "fit": {
+        "target": "fit",
+        "args": [
+          "@Model",
+          "Floats",
+          "Ints"
+        ],
+        "returns": "@Model",
+        "kind": "method",
+        "layouts": {
+          "1": {
+            "shape": [
+              4,
+              1
+            ],
+            "dtype": "float64",
+            "backend": "numpy"
+          }
+        }
+      },
+      "predict": {
+        "target": "predict",
+        "args": [
+          "@Model",
+          "Floats"
+        ],
+        "returns": "Ints",
+        "kind": "method",
+        "layouts": {
+          "1": {
+            "shape": [
+              4,
+              1
+            ],
+            "dtype": "float64",
+            "backend": "numpy"
+          }
+        }
+      },
+      "score": {
+        "target": "score",
+        "args": [
+          "@Model",
+          "Floats",
+          "Ints"
+        ],
+        "returns": "Float64",
+        "kind": "method",
+        "layouts": {
+          "1": {
+            "shape": [
+              4,
+              1
+            ],
+            "dtype": "float64",
+            "backend": "numpy"
+          }
+        }
+      }
+    }
+  },
+  "python.torchnn": {
+    "package": "python:torch",
+    "path": "torch",
+    "calls": {
+      "forward": {
+        "target": "relu",
+        "args": [
+          "Floats"
+        ],
+        "returns": "Floats",
+        "layouts": {
+          "0": {
+            "shape": [
+              2,
+              2
+            ],
+            "dtype": "float32",
+            "backend": "torch"
+          }
+        },
+        "result_layout": {
+          "shape": [
+            2,
+            2
+          ],
+          "dtype": "float32",
+          "backend": "numpy"
+        }
+      },
+      "linear": {
+        "target": "nn.functional.linear",
+        "args": [
+          "Floats",
+          "Floats"
+        ],
+        "returns": "Floats",
+        "layouts": {
+          "0": {
+            "shape": [
+              2,
+              2
+            ],
+            "dtype": "float32",
+            "backend": "torch"
+          },
+          "1": {
+            "shape": [
+              2,
+              2
+            ],
+            "dtype": "float32",
+            "backend": "torch"
+          }
+        },
+        "result_layout": {
+          "shape": [
+            2,
+            2
+          ],
+          "dtype": "float32",
+          "backend": "numpy"
+        }
+      }
+    }
+  },
+  "python.tensorflownn": {
+    "package": "python:tensorflow",
+    "path": "tensorflow",
+    "calls": {
+      "forward": {
+        "target": "nn.relu",
+        "args": [
+          "Floats"
+        ],
+        "returns": "Floats",
+        "layouts": {
+          "0": {
+            "shape": [
+              2,
+              2
+            ],
+            "dtype": "float32",
+            "backend": "tensorflow"
+          }
+        },
+        "result_layout": {
+          "shape": [
+            2,
+            2
+          ],
+          "dtype": "float32",
+          "backend": "numpy"
+        }
+      },
+      "matmul": {
+        "target": "linalg.matmul",
+        "args": [
+          "Floats",
+          "Floats"
+        ],
+        "returns": "Floats",
+        "layouts": {
+          "0": {
+            "shape": [
+              2,
+              2
+            ],
+            "dtype": "float32",
+            "backend": "tensorflow"
+          },
+          "1": {
+            "shape": [
+              2,
+              2
+            ],
+            "dtype": "float32",
+            "backend": "tensorflow"
+          }
+        },
+        "result_layout": {
+          "shape": [
+            2,
+            2
+          ],
+          "dtype": "float32",
+          "backend": "numpy"
+        }
+      }
+    }
+  },
+  "python.image": {
+    "package": "python:opencv-python-headless",
+    "path": "cv2",
+    "calls": {
+      "flip": {
+        "target": "flip",
+        "args": [
+          "Ints",
+          "Int"
+        ],
+        "returns": "Ints",
+        "layouts": {
+          "0": {
+            "shape": [
+              2,
+              3
+            ],
+            "dtype": "uint8",
+            "backend": "numpy"
+          }
+        },
+        "result_layout": {
+          "shape": [
+            2,
+            3
+          ],
+          "dtype": "uint8",
+          "backend": "numpy"
+        }
+      }
+    }
+  },
+  "python.pil": {
+    "package": "python:pillow",
+    "path": "PIL.Image",
+    "calls": {
+      "create": {
+        "target": "fromarray",
+        "args": [
+          "Ints"
+        ],
+        "returns": "@Image",
+        "layouts": {
+          "0": {
+            "shape": [
+              2,
+              3
+            ],
+            "dtype": "uint8",
+            "backend": "numpy"
+          }
+        }
+      },
+      "width": {
+        "target": "width",
+        "args": [
+          "@Image"
+        ],
+        "returns": "Int",
+        "kind": "attribute"
+      }
+    }
+  },
+  "python.science": {
+    "package": "python:scipy",
+    "path": "scipy.special",
+    "calls": {
+      "factorial": {
+        "target": "factorial",
+        "args": [
+          "Int",
+          "Bool"
+        ],
+        "returns": "Int",
+        "keywords": [
+          "exact"
+        ]
+      }
+    }
+  },
+  "go.metrics": {
+    "package": "go:std",
+    "path": "math",
+    "calls": {
+      "abs": {
+        "target": "Abs",
+        "args": [
+          "Float64"
+        ],
+        "returns": "Float64"
+      }
+    }
+  }
+}

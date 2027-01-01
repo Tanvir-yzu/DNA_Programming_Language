@@ -10,6 +10,8 @@ concurrency:
 permissions:
   contents: read
 jobs:
+  universal:
+    uses: ./.github/workflows/polyglot.yml
   test:
     strategy:
       matrix:
@@ -31,19 +33,19 @@ jobs:
       - name: Run native suite
         run: python -m unittest discover -s tests -v
       - name: Build and test the portable Windows archive
-        if: runner.os == 'Windows' && github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+        if: runner.os == 'Windows' && github.event_name != 'pull_request' && (github.ref == 'refs/heads/main' || github.event_name == 'workflow_dispatch')
         run: |
           .\native\build-native.cmd
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           python .github/scripts/package_windows.py
       - name: Test prerequisite selection and build the Windows installer
-        if: runner.os == 'Windows' && github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+        if: runner.os == 'Windows' && github.event_name != 'pull_request' && (github.ref == 'refs/heads/main' || github.event_name == 'workflow_dispatch')
         shell: powershell
         run: |
           .\installer\test-dependencies.ps1
           .\installer\build.ps1
       - name: Test install, upgrade, commands, local server and uninstall
-        if: runner.os == 'Windows' && github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+        if: runner.os == 'Windows' && github.event_name != 'pull_request' && (github.ref == 'refs/heads/main' || github.event_name == 'workflow_dispatch')
         run: python installer/test-install.py
       - name: Record Windows signature status
         if: runner.os == 'Windows' && github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
@@ -63,8 +65,8 @@ jobs:
 
   release:
     name: Publish numbered Windows release
-    needs: test
-    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main' && !github.event.deleted
+    needs: [test, universal]
+    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main' && !github.event.deleted && !contains(github.event.head_commit.message, '[skip release]')
     runs-on: ubuntu-latest
     permissions:
       contents: write

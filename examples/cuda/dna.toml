@@ -1,0 +1,13 @@
+[packages]
+"python:cuda-pathfinder" = "1.10.2"
+"python:cuda-toolkit" = "12.9.2.0"
+"python:cupy-cuda12x" = "14.0.1"
+"python:numpy" = "2.2.6"
+"python:nvidia-cublas-cu12" = "12.9.2.10"
+"python:nvidia-cuda-nvrtc-cu12" = "12.9.86"
+"python:nvidia-cuda-runtime-cu12" = "12.9.79"
+"python:nvidia-cufft-cu12" = "11.4.1.4"
+"python:nvidia-curand-cu12" = "10.3.10.19"
+"python:nvidia-cusolver-cu12" = "11.7.5.82"
+"python:nvidia-cusparse-cu12" = "12.5.10.65"
+"python:nvidia-nvjitlink-cu12" = "12.9.86"

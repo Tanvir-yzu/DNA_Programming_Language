@@ -1,0 +1,21 @@
+python : test_declarative_extension (test_universal.Catalog.test_declarative_extension) ... ok
+At line:2 char:215
++ ... $env:Path"; python -m unittest discover -s tests -p test_universal.py ...
++                 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: (test_declarativ...tension) ... ok:String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+
+test_distinct_encodings (test_universal.Catalog.test_distinct_encodings) ... ok
+test_examples (test_universal.Catalog.test_examples) ... ok
+test_install_failures_and_line_endings (test_universal.Catalog.test_install_failures_and_line_endings) ... ok
+test_type_checks (test_universal.Catalog.test_type_checks) ... ok
+test_cleanup_across_frames (test_universal.RealPackages.test_cleanup_across_frames) ... ok
+test_inferred_binding (test_universal.RealPackages.test_inferred_binding) ... ok
+test_programs (test_universal.RealPackages.test_programs) ... ok
+test_repeated_objects (test_universal.RealPackages.test_repeated_objects) ... ok
+test_v2_faults (test_universal.RealPackages.test_v2_faults) ... ok
+
+----------------------------------------------------------------------
+Ran 10 tests in 30.061s
+
+OK

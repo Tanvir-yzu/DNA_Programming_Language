@@ -1,13 +1,55 @@
 {
   "name": "dna-language",
   "displayName": "DNA Programming Language",
-  "version": "0.5.5",
+  "version": "0.6.0",
   "publisher": "tanvir-yzu",
-  "description": "Experimental DNA language syntax highlighting for .dna files",
-  "engines": {"vscode": "^1.80.0"},
-  "categories": ["Programming Languages"],
+  "description": "DNA grammar, project bindings, signatures, diagnostics and native debug launch",
+  "engines": {
+    "vscode": "^1.80.0"
+  },
+  "categories": [
+    "Programming Languages"
+  ],
   "contributes": {
-    "languages": [{"id":"dna-lang","aliases":["DNA","DNA Language"],"extensions":[".dna"],"configuration":"./language-configuration.json"}],
-    "grammars": [{"language":"dna-lang","scopeName":"source.dna","path":"./syntaxes/dna.tmLanguage.json"}]
-  }
+    "languages": [
+      {
+        "id": "dna-lang",
+        "aliases": [
+          "DNA",
+          "DNA Language"
+        ],
+        "extensions": [
+          ".dna"
+        ],
+        "configuration": "./language-configuration.json"
+      }
+    ],
+    "grammars": [
+      {
+        "language": "dna-lang",
+        "scopeName": "source.dna",
+        "path": "./syntaxes/dna.tmLanguage.json"
+      }
+    ],
+    "commands": [
+      {
+        "command": "dna.debugNative",
+        "title": "DNA: Debug Built Native Program"
+      }
+    ],
+    "configuration": {
+      "title": "DNA",
+      "properties": {
+        "dna.executable": {
+          "type": "string",
+          "default": "dna",
+          "description": "Trusted DNA compiler executable used for saved file diagnostics and debug builds."
+        }
+      }
+    }
+  },
+  "main": "./extension.js",
+  "activationEvents": [
+    "onLanguage:dna-lang"
+  ]
 }

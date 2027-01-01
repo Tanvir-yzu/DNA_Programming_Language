@@ -56,6 +56,7 @@ fn launch2(lang: usize) -> Result<Worker, i32> {
     let mut cmd = match lang {
         0 => {
             let mut cmd = Command::new(env!("DNA_PY"));
+            cmd.env("DNA_MAP_ROOT",std::env::temp_dir());
             cmd.args(["-I", "-u", env!("DNA_V2_PY")]);
             cmd
         }
@@ -94,8 +95,55 @@ fn launch2(lang: usize) -> Result<Worker, i32> {
         thread: Some(handle),
     })
 }
-unsafe fn pack(p: &mut Vec<u8>, arg: &[u64; 3]) -> Result<(), i32> {
+struct Files(Vec<std::path::PathBuf>);
+impl Drop for Files {
+    fn drop(&mut self) {
+        for path in self.0.drain(..) {
+            if std::fs::remove_file(&path).is_err(){
+                if let Ok(mut paths)=RETIRED.lock(){ paths.push(path); }
+            }
+        }
+    }
+}
+static RETIRED: Mutex<Vec<std::path::PathBuf>>=Mutex::new(Vec::new());
+fn mapped_file(bytes:&[u8], files:&mut Files)->std::io::Result<String>{
+    let name=format!("{}{}{}",std::process::id(),std::time::SystemTime::now()
+        .duration_since(std::time::UNIX_EPOCH).unwrap_or_default().as_nanos(),files.0.len());
+    let path=std::env::temp_dir().join(&name);
+    let mut opts=std::fs::OpenOptions::new();
+    opts.create_new(true).write(true);
+    #[cfg(unix)] {
+        use std::os::unix::fs::OpenOptionsExt;
+        opts.mode(0o600);
+    }
+    let mut file=opts.open(&path)?;
+    files.0.push(path);
+    file.write_all(bytes)?;
+    Ok(name)
+}
+unsafe fn pack(p: &mut Vec<u8>, arg: &[u64; 3], map:bool, files:&mut Files) -> Result<(), i32> {
     let [tag, value, len] = *arg;
+    if p[0]==3 && matches!(tag,1..=3|5..=7) {
+        let scalar=value.to_le_bytes();
+        let bytes=if tag>=6 {
+            if !(1..=1_000_000).contains(&len){return Err(2)}
+            std::slice::from_raw_parts(value as *const u8,len as usize*8)
+        } else {&scalar[..]};
+        if p.len()+5+bytes.len()>MAX{return Err(2)}
+        if map && tag>=6 && bytes.len()>=65536 {
+            if let Ok(name)=mapped_file(bytes,files){
+                p.push(tag as u8+128);
+                p.extend((name.len() as u32).to_le_bytes());
+                p.extend(name.as_bytes());
+                if std::env::var_os("DNA_PROFILE").is_some(){eprintln!("mapped_bytes={}",bytes.len());}
+                return Ok(())
+            }
+        }
+        p.push(tag as u8);
+        p.extend((bytes.len() as u32).to_le_bytes());
+        p.extend(bytes);
+        return Ok(())
+    }
     let field = match tag {
         1 | 5 => (value as i64).to_string(),
         2 => f64::from_bits(value).to_string(),
@@ -207,12 +255,17 @@ unsafe fn rpc(
     if id > u32::MAX as u64 {
         return Err(PROTOCOL);
     }
-    let mut p = vec![2];
+    let binary=lang==0 && cfg!(target_endian="little") && env!("DNA_PROTOCOL")=="3"
+        && std::env::var("DNA_IPC").as_deref()!=Ok("2");
+    let map=binary && std::env::var("DNA_MAP").as_deref()==Ok("1")
+        && env!("DNA_MAPPED_OPS").split(',').any(|s|s.parse::<u32>()==Ok(op));
+    let mut files=Files(Vec::new());
+    let mut p = vec![if binary {3} else {2}];
     p.extend((id as u32).to_le_bytes());
     p.extend((op as u16).to_le_bytes());
     if n > 0 {
         for arg in std::slice::from_raw_parts(argv, n) {
-            pack(&mut p, arg)?
+            pack(&mut p, arg,map,&mut files)?
         }
     }
     mark(0, start);
@@ -229,6 +282,27 @@ unsafe fn rpc(
     mark(if cold { 2 } else { 3 }, ipc);
     if b[6] as u32 != tag {
         return Err(PROTOCOL);
+    }
+    if binary && matches!(tag,1..=3|5..=7) {
+        let data=&b[7..];
+        if data.is_empty() || data.len()%8!=0 || data.len()>8_000_000 || (tag<6 && data.len()!=8) {
+            return Err(PROTOCOL)
+        }
+        if matches!(tag,2|7) && data.chunks_exact(8).any(|s|!f64::from_le_bytes(s.try_into().unwrap()).is_finite()){
+            return Err(1)
+        }
+        if tag>=6 {
+            let ptr=calloc(data.len()/8,8);
+            if ptr.is_null(){return Err(7)}
+            std::ptr::copy_nonoverlapping(data.as_ptr(),ptr.cast::<u8>(),data.len());
+            out.write(ptr as u64);
+            out.add(1).write((data.len()/8) as u64);
+        } else {
+            let v=u64::from_le_bytes(data.try_into().unwrap());
+            if tag==3 && v>1 || tag==5 && (v as i64)<=0{return Err(PROTOCOL)}
+            out.write(v);
+        }
+        return Ok(())
     }
     let s = std::str::from_utf8(&b[7..]).map_err(|_| PROTOCOL)?;
     let word = match tag {
@@ -265,6 +339,7 @@ pub unsafe extern "C" fn dna_rpc(
         Err(_) => 6,
     };
     if code != 0 {
+        eprintln!("DNA worker {} operation {} failed (status {})",lang,op,code);
         CANCELLED.store(true, Relaxed)
     }
     code
@@ -291,6 +366,9 @@ pub extern "C" fn dna_end(status: i32) -> i32 {
 fn shutdown2() {
     for slot in V2.lock().unwrap_or_else(|e| e.into_inner()).iter_mut() {
         slot.take();
+    }
+    for path in RETIRED.lock().unwrap_or_else(|e|e.into_inner()).drain(..){
+        let _=std::fs::remove_file(path);
     }
     TEXT.lock().unwrap_or_else(|e| e.into_inner()).take();
 }

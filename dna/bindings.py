@@ -34,6 +34,8 @@ class Bound:
     language: int
     module: str
     keywords: tuple
+    shapes: tuple = ()
+    result_shape: tuple = ()
 
 
 def tag(ty):
@@ -94,6 +96,8 @@ def entries(data):
             ret = typed(c["returns"], module)
             if "Void" in args or len(args) > 32:
                 raise ValueError("invalid binding parameters")
+            if not isinstance(c.get("keywords", []), list):
+                raise ValueError("expected keyword list")
             keys = tuple(c.get("keywords", []))
             if (
                 len(keys) > len(args)
@@ -109,9 +113,50 @@ def entries(data):
                 not args or not args[0].startswith("@")
             ):
                 raise ValueError("method requires receiver handle")
+            if keys and kind in ("method", "attribute") and len(keys) == len(args):
+                raise ValueError("receiver must be positional")
             if kind == "attribute" and len(args) != 1 or kind == "constant" and args:
                 raise ValueError("invalid attribute arguments")
-            yield Bound(op, args, ret, LANGS.index(lang), module, keys), name, m, c
+            if lang == "python":
+                from .dynamic_worker import layout
+
+                for i, spec in c.get("layouts", {}).items():
+                    if i not in map(str, range(len(args))):
+                        raise ValueError("invalid layout index")
+                    layout(spec, tag(args[int(i)]))
+                if "result_layout" in c:
+                    layout(c["result_layout"], tag(ret))
+                if c.get("batch") and (
+                    args not in (("Ints",), ("Floats",))
+                    or ret not in ("Ints", "Floats")
+                    or keys
+                    or kind != "function"
+                ):
+                    raise ValueError(
+                        "batch requires one vector argument and vector result"
+                    )
+                if c.get("mapped") and (
+                    kind != "function" or ret.startswith("@") or c.get("batch")
+                ):
+                    raise ValueError(
+                        "mapped inputs require a synchronous value function"
+                    )
+            shapes = ()
+            result_shape = ()
+            if lang == "python":
+                shapes = tuple(
+                    tuple(c.get("layouts", {}).get(str(i), {}).get("shape", ()))
+                    for i in range(len(args))
+                )
+                result_shape = tuple(c.get("result_layout", {}).get("shape", ()))
+            yield (
+                Bound(
+                    op, args, ret, LANGS.index(lang), module, keys, shapes, result_shape
+                ),
+                name,
+                m,
+                c,
+            )
 
 
 def registry(root):

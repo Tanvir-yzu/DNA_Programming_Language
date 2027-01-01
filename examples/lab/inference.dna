@@ -1,0 +1,25 @@
+import python.torchnn as pt
+import python.tensorflownn as tf
+import python.arrays as np
+
+def main() -> int:
+    x = heap(4,Float64)
+    set(x,0,-3.0)
+    set(x,1,2.5)
+    set(x,3,4.0)
+    data = np.relu(x,-5.0)
+    matrix = reshape(data,2,2)
+    weights = heap(4,Float64)
+    set(weights,0,1.0)
+    set(weights,3,2.0)
+    layer = pt.linear(matrix,weights)
+    a = pt.forward(layer)
+    hidden = tf.matmul(a,weights)
+    b = tf.forward(hidden)
+    assert(rank(b) == 2)
+    assert(at(b,1,1) == 16.0)
+    assert(get(b,0) == 0.0)
+    assert(get(b,1) == 10.0)
+    assert(get(b,2) == 0.0)
+    print(get(b,3))
+    return 0

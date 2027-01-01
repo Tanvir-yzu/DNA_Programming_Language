@@ -1,0 +1,19 @@
+import python.image as cv
+import python.pil as pil
+import python.arrays as np
+
+def main() -> int:
+    pixels = heap(6)
+    i = 0
+    while i < len(pixels):
+        set(pixels,i,i * 50)
+        i = i + 1
+    matrix = reshape(pixels,2,3)
+    flipped = cv.flip(matrix,1)
+    assert(at(flipped,1,0) == 250)
+    assert(get(flipped,0) == 100)
+    restored = np.flip(flipped)
+    assert(get(restored,5) == 250)
+    image = pil.create(restored)
+    print(pil.width(image))
+    return 0

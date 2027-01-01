@@ -1,0 +1,17 @@
+import python.science as sci
+import go.lo as lo
+import go.ctx as ctx
+import go.format as fmt
+import rust.lab as lab
+
+def main() -> int:
+    a = heap(2)
+    set(a,0,sci.factorial(4,exact=True))
+    set(a,1,18)
+    ctx.check()
+    print(fmt.join("[1,2]"))
+    s = lab.score(lo.sum(a))
+    sign = lab.sign(s)
+    assert(lab.positive(sign))
+    print(lab.report(lo.sum(a)))
+    return 0

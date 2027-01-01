@@ -1,0 +1,17 @@
+import python.gpu as gpu
+
+def main() -> int:
+    assert(gpu.count() > 0)
+    a = heap(3)
+    set(a,0,10)
+    set(a,1,20)
+    set(a,2,30)
+    device = gpu.upload(a)
+    result = gpu.double_values(device,device)
+    host = gpu.download(result)
+    assert(len(host) == 3)
+    assert(get(host,0) == 20)
+    assert(get(host,1) == 40)
+    assert(get(host,2) == 60)
+    print(get(host,2))
+    return 0

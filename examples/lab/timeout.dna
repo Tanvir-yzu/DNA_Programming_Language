@@ -1,0 +1,5 @@
+import rust.lab as lab
+
+def main() -> int:
+    print(lab.timeout())
+    return 0

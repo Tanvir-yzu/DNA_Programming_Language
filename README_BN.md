@@ -1,4 +1,4 @@
-# DNA 🧬 Programming Language v0.5.5 — বাংলা নির্দেশিকা
+# DNA 🧬 Programming Language v0.6.0 — বাংলা নির্দেশিকা
 
 ফাইল হবে `.dna`। Python-এর মতো indentation এবং LLVM native compiler; code type-safe করার জন্য static typing, checked arithmetic, heap ownership ও lexical borrowing ব্যবহার করা হয়।
 

@@ -120,6 +120,11 @@ def link_adapters(cmd, temp, output, optimization, project, modules):
     if any(m in catalog for m in modules):
         from .rpc_source import RPC
         suffix=".exe" if os.name=="nt" else ""
+        import json
+        receipt=json.loads((root/".dna/installed.json").read_text())
+        calls=json.loads((root/".dna/calls.json").read_text())
+        env["DNA_PROTOCOL"]=str(receipt.get("protocol",2))
+        env["DNA_MAPPED_OPS"]=",".join(k for k,v in calls.items() if v.get("mapped"))
         env.update(DNA_RECEIPT=str(root/".dna/installed.json"),DNA_V2_PY=str(root/".dna/dynamic.py"),
                    DNA_V2_GO=str(root/".dna"/("go-worker"+suffix)),
                    DNA_V2_RS=str(root/".dna"/("rust-worker"+suffix)))

@@ -1,0 +1,62 @@
+all modules verified
+python :    Compiling memchr v2.8.4
+At line:2 char:132
++ ... VERSAL="1"; python .github/scripts/offline_replay.py *> "$env:TEMP\dn ...
++                 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: (   Compiling memchr v2.8.4:String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+
+   Compiling autocfg v1.5.2
+   Compiling zmij v1.0.23
+   Compiling serde_core v1.0.230
+   Compiling regex-syntax v0.8.12
+   Compiling serde_json v1.0.157
+   Compiling itoa v1.0.19
+   Compiling dna_stats v0.1.0 (%USERPROFILE%\AppData\Local\Temp\dna-replay-n3mjg87b\demo\stats)
+   Compiling num-traits v0.2.19
+   Compiling aho-corasick v1.1.5
+   Compiling num-integer v0.1.47
+   Compiling regex-automata v0.4.19
+   Compiling regex v1.13.2
+   Compiling dna_worker v0.1.0 (%USERPROFILE%\AppData\Local\Temp\dna-replay-n3mjg87b\demo\.dna\rust)
+    Finished `release` profile [optimized] target(s) in 7.17s
+Processing .\.dna\cache\filelock-4.7.0-py3-none-any.whl
+Processing .\.dna\cache\fsspec-2026.9.0-py3-none-any.whl
+Processing .\.dna\cache\jinja2-3.1.6-py3-none-any.whl
+Processing .\.dna\cache\markupsafe-3.0.4-cp314-cp314-win_amd64.whl
+Processing .\.dna\cache\mpmath-1.3.0-py3-none-any.whl
+Processing .\.dna\cache\networkx-3.7-py3-none-any.whl
+Processing .\.dna\cache\numpy-2.4.6-cp314-cp314-win_amd64.whl
+Processing .\.dna\cache\pandas-3.0.1-cp314-cp314-win_amd64.whl
+Processing .\.dna\cache\python_dateutil-4.0.0-py3-none-any.whl
+Processing .\.dna\cache\python_slugify-8.0.4-py2.py3-none-any.whl
+Processing .\.dna\cache\setuptools-84.2.1-py3-none-any.whl
+Processing .\.dna\cache\sympy-1.14.0-py3-none-any.whl
+Processing .\.dna\cache\text_unidecode-1.3-py2.py3-none-any.whl
+Processing .\.dna\cache\torch-2.10.0-cp314-cp314-win_amd64.whl
+Processing .\.dna\cache\typing_extensions-4.16.0-py3-none-any.whl
+Processing .\.dna\cache\tzdata-2026.6-py2.py3-none-any.whl
+Installing collected packages: text-unidecode, mpmath, tzdata, typing-extensions, torch, sympy, setuptools, python-slugify, python-dateutil, pandas, numpy, networkx, markupsafe, jinja2, fsspec, filelock
+
+Successfully installed filelock-4.7.0 fsspec-2026.9.0 jinja2-3.1.6 markupsafe-3.0.4 mpmath-1.3.0 networkx-3.7 numpy-2.4.6 pandas-3.0.1 python-dateutil-4.0.0 python-slugify-8.0.4 setuptools-84.2.1 sympy-1.14.0 text-unidecode-1.3 torch-2.10.0 typing-extensions-4.16.0 tzdata-2026.6
+No broken requirements found.
+all modules verified
+clang C:\Program Files\LLVM\bin\clang.EXE
+rustc %USERPROFILE%\.cargo\bin\rustc.EXE
+go C:\Program Files\Go\bin\go.EXE
+cargo %USERPROFILE%\.cargo\bin\cargo.EXE
+Python worker protocol 3
+installed with python 3.14.6
+installed with go go version go1.26.5 windows/amd64
+installed with rustc rustc 1.100.1 (20ddd0171 2026-11-25)
+installed with cargo cargo 1.100.1 (3acc79c0c 2026-11-05)
+72
+550e8400-e29b-41d4-a716-446655440000
+dna_package_engine
+60,000
+72
+11
+414243
+{"count":3}
+1.25
+verified fresh cache-only replay

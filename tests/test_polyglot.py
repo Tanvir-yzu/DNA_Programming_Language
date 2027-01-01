@@ -41,6 +41,8 @@ class Frontend(unittest.TestCase):
             cli("init")
             cli("add", "rust:checked")
             cli("add", "python:numpy")
+            cli("add", "python:NumPy", code=1)
+            cli("add", "python:numpy", "--version", "1.0", code=1)
             cli("add", "go:math")
             cli("add", "python:torch")
             cli("add", "go:unknown", code=1)

@@ -1,0 +1,349 @@
+python : test_io_static_checks (test_bootstrap.BootstrapTests.test_io_static_checks) ... ok
+At line:2 char:132
++ ... VERSAL="1"; python -m unittest discover -s tests -v *> "$env:TEMP\har ...
++                 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: (test_io_static_..._checks) ... ok:String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+
+test_self_rebuild_and_equivalent_programs (test_bootstrap.BootstrapTests.test_self_rebuild_and_equivalent_programs)
+... ok
+test_args (test_compiler.Frontend.test_args) ... ok
+test_duplicate_function (test_compiler.Frontend.test_duplicate_function) ... ok
+test_duplicate_parameter (test_compiler.Frontend.test_duplicate_parameter) ... ok
+test_ir (test_compiler.Frontend.test_ir) ... ok
+test_negative (test_compiler.Frontend.test_negative) ... ok
+test_no_main (test_compiler.Frontend.test_no_main) ... ok
+test_all_examples (test_compiler.Native.test_all_examples) ... ok
+test_bool (test_compiler.Native.test_bool) ... ok
+test_cli_error (test_compiler.Native.test_cli_error) ... ok
+test_exit_status (test_compiler.Native.test_exit_status) ... ok
+test_nested_flow (test_compiler.Native.test_nested_flow) ... ok
+test_optimization_levels (test_compiler.Native.test_optimization_levels) ... ok
+test_precedence (test_compiler.Native.test_precedence) ... ok
+test_shadow (test_compiler.Native.test_shadow) ... ok
+test_short_circuit (test_compiler.Native.test_short_circuit) ... ok
+test_signed_math (test_compiler.Native.test_signed_math) ... ok
+test_strings_percent_unicode (test_compiler.Native.test_strings_percent_unicode) ... ok
+test_traps (test_compiler.Native.test_traps) ... ok
+test_void (test_compiler.Native.test_void) ... ok
+test_cli (test_doctor.Doctor.test_cli) ... ok
+test_hints_and_source_locations (test_doctor.Doctor.test_hints_and_source_locations) ... ok
+test_independent_functions (test_doctor.Doctor.test_independent_functions) ... ok
+test_program_output_and_exit_code (test_doctor.Doctor.test_program_output_and_exit_code) ... ok
+test_safe_terminal_text (test_doctor.Doctor.test_safe_terminal_text) ... ok
+test_terminal_report (test_doctor.Doctor.test_terminal_report) ... ok
+test_warnings (test_doctor.Doctor.test_warnings) ... ok
+test_buffer_index_traps (test_modern.Modern.test_buffer_index_traps) ... ok
+test_buffer_ir_no_heap (test_modern.Modern.test_buffer_ir_no_heap) ... ok
+test_buffer_non_aliasing (test_modern.Modern.test_buffer_non_aliasing) ... ok
+test_buffer_reinitializes (test_modern.Modern.test_buffer_reinitializes) ... ok
+test_buffer_scope (test_modern.Modern.test_buffer_scope) ... ok
+test_buffer_zero_and_length (test_modern.Modern.test_buffer_zero_and_length) ... ok
+test_examples (test_modern.Modern.test_examples) ... ok
+test_immutable (test_modern.Modern.test_immutable) ... ok
+test_labelled_output (test_modern.Modern.test_labelled_output) ... ok
+test_layout_errors (test_modern.Modern.test_layout_errors) ... ok
+test_multiline (test_modern.Modern.test_multiline) ... ok
+test_nested_blocks (test_modern.Modern.test_nested_blocks) ... ok
+test_print (test_modern.Modern.test_print) ... ok
+test_print_script (test_modern.Modern.test_print_script) ... ok
+test_short_circuit (test_modern.Modern.test_short_circuit) ... ok
+test_short_programs (test_modern.Modern.test_short_programs) ... ok
+test_type_stability (test_modern.Modern.test_type_stability) ... ok
+In file included from %PROJECT%\native\driver.c:51:
+%PROJECT%\native\syntax.h:164:14: warning: 'fopen' is deprecated: This function or variable may
+be unsafe. Consider using fopen_s instead. To disable deprecation, use _CRT_SECURE_NO_WARNINGS. See online help for
+details. [-Wdeprecated-declarations]
+  164 |     FILE *in=fopen(src,"rb");
+      |              ^
+C:\Program Files (x86)\Windows Kits\10\Include\10.0.26100.0\ucrt\stdio.h:212:20: note: 'fopen' has been explicitly
+marked deprecated here
+  212 |     _Check_return_ _CRT_INSECURE_DEPRECATE(fopen_s)
+      |                    ^
+C:\Program Files (x86)\Microsoft Visual Studio\18\BuildTools\VC\Tools\MSVC\14.51.36231\include\vcruntime.h:358:55:
+note: expanded from macro '_CRT_INSECURE_DEPRECATE'
+  358 |         #define _CRT_INSECURE_DEPRECATE(_Replacement) _CRT_DEPRECATE_TEXT(    \
+      |                                                       ^
+C:\Program Files (x86)\Microsoft Visual Studio\18\BuildTools\VC\Tools\MSVC\14.51.36231\include\vcruntime.h:348:47:
+note: expanded from macro '_CRT_DEPRECATE_TEXT'
+  348 | #define _CRT_DEPRECATE_TEXT(_Text) __declspec(deprecated(_Text))
+      |                                               ^
+In file included from %PROJECT%\native\driver.c:51:
+%PROJECT%\native\syntax.h:174:15: warning: 'fopen' is deprecated: This function or variable may
+be unsafe. Consider using fopen_s instead. To disable deprecation, use _CRT_SECURE_NO_WARNINGS. See online help for
+details. [-Wdeprecated-declarations]
+  174 |     FILE *out=fopen(dest,"wbx");
+      |               ^
+C:\Program Files (x86)\Windows Kits\10\Include\10.0.26100.0\ucrt\stdio.h:212:20: note: 'fopen' has been explicitly
+marked deprecated here
+  212 |     _Check_return_ _CRT_INSECURE_DEPRECATE(fopen_s)
+      |                    ^
+C:\Program Files (x86)\Microsoft Visual Studio\18\BuildTools\VC\Tools\MSVC\14.51.36231\include\vcruntime.h:358:55:
+note: expanded from macro '_CRT_INSECURE_DEPRECATE'
+  358 |         #define _CRT_INSECURE_DEPRECATE(_Replacement) _CRT_DEPRECATE_TEXT(    \
+      |                                                       ^
+C:\Program Files (x86)\Microsoft Visual Studio\18\BuildTools\VC\Tools\MSVC\14.51.36231\include\vcruntime.h:348:47:
+note: expanded from macro '_CRT_DEPRECATE_TEXT'
+  348 | #define _CRT_DEPRECATE_TEXT(_Text) __declspec(deprecated(_Text))
+      |                                               ^
+%PROJECT%\native\driver.c:77:5: warning: 'strcpy' is deprecated: This function or variable may be
+unsafe. Consider using strcpy_s instead. To disable deprecation, use _CRT_SECURE_NO_WARNINGS. See online help for
+details. [-Wdeprecated-declarations]
+   77 |     strcpy(out,file); return 0;
+      |     ^
+C:\Program Files (x86)\Windows Kits\10\Include\10.0.26100.0\ucrt\string.h:130:1: note: 'strcpy' has been explicitly
+marked deprecated here
+  130 | __DEFINE_CPP_OVERLOAD_STANDARD_FUNC_0_1(
+      | ^
+C:\Program Files (x86)\Windows Kits\10\Include\10.0.26100.0\ucrt\corecrt.h:874:5: note: expanded from macro
+'__DEFINE_CPP_OVERLOAD_STANDARD_FUNC_0_1'
+  874 |     __DEFINE_CPP_OVERLOAD_STANDARD_FUNC_0_1_EX(_ReturnType, _ReturnPolicy, _DeclSpec, _FuncName,
+_FuncName##_s, _DstType, _SalAttributeDst, _DstType, _Dst, _TType1, _TArg1)
+      |     ^
+C:\Program Files (x86)\Windows Kits\10\Include\10.0.26100.0\ucrt\corecrt.h:1933:17: note: expanded from macro
+'__DEFINE_CPP_OVERLOAD_STANDARD_FUNC_0_1_EX'
+ 1933 |                 _CRT_INSECURE_DEPRECATE(_SecureFuncName) _DeclSpec _ReturnType __cdecl
+_FuncName(_SalAttributeDst _DstType *_Dst, _TType1 _TArg1);
+      |                 ^
+C:\Program Files (x86)\Microsoft Visual Studio\18\BuildTools\VC\Tools\MSVC\14.51.36231\include\vcruntime.h:358:55:
+note: expanded from macro '_CRT_INSECURE_DEPRECATE'
+  358 |         #define _CRT_INSECURE_DEPRECATE(_Replacement) _CRT_DEPRECATE_TEXT(    \
+      |                                                       ^
+C:\Program Files (x86)\Microsoft Visual Studio\18\BuildTools\VC\Tools\MSVC\14.51.36231\include\vcruntime.h:348:47:
+note: expanded from macro '_CRT_DEPRECATE_TEXT'
+  348 | #define _CRT_DEPRECATE_TEXT(_Text) __declspec(deprecated(_Text))
+      |                                               ^
+%PROJECT%\native\driver.c:153:7: warning: '_open' is deprecated: This function or variable may be
+unsafe. Consider using _sopen_s instead. To disable deprecation, use _CRT_SECURE_NO_WARNINGS. See online help for
+details. [-Wdeprecated-declarations]
+  153 |     a=open(src,O_RDONLY|O_BIN);
+      |       ^
+%PROJECT%\native\driver.c:29:14: note: expanded from macro 'open'
+   29 | #define open _open
+      |              ^
+C:\Program Files (x86)\Windows Kits\10\Include\10.0.26100.0\ucrt\corecrt_io.h:420:24: note: '_open' has been
+explicitly marked deprecated here
+  420 |         _Check_return_ _CRT_INSECURE_DEPRECATE(_sopen_s)
+      |                        ^
+C:\Program Files (x86)\Microsoft Visual Studio\18\BuildTools\VC\Tools\MSVC\14.51.36231\include\vcruntime.h:358:55:
+note: expanded from macro '_CRT_INSECURE_DEPRECATE'
+  358 |         #define _CRT_INSECURE_DEPRECATE(_Replacement) _CRT_DEPRECATE_TEXT(    \
+      |                                                       ^
+C:\Program Files (x86)\Microsoft Visual Studio\18\BuildTools\VC\Tools\MSVC\14.51.36231\include\vcruntime.h:348:47:
+note: expanded from macro '_CRT_DEPRECATE_TEXT'
+  348 | #define _CRT_DEPRECATE_TEXT(_Text) __declspec(deprecated(_Text))
+      |                                               ^
+%PROJECT%\native\driver.c:155:7: warning: '_open' is deprecated: This function or variable may be
+unsafe. Consider using _sopen_s instead. To disable deprecation, use _CRT_SECURE_NO_WARNINGS. See online help for
+details. [-Wdeprecated-declarations]
+  155 |     b=open(dest,O_WRONLY|O_CREAT|O_EXCL|O_BIN,OUTMODE);
+      |       ^
+%PROJECT%\native\driver.c:29:14: note: expanded from macro 'open'
+   29 | #define open _open
+      |              ^
+C:\Program Files (x86)\Windows Kits\10\Include\10.0.26100.0\ucrt\corecrt_io.h:420:24: note: '_open' has been
+explicitly marked deprecated here
+  420 |         _Check_return_ _CRT_INSECURE_DEPRECATE(_sopen_s)
+      |                        ^
+C:\Program Files (x86)\Microsoft Visual Studio\18\BuildTools\VC\Tools\MSVC\14.51.36231\include\vcruntime.h:358:55:
+note: expanded from macro '_CRT_INSECURE_DEPRECATE'
+  358 |         #define _CRT_INSECURE_DEPRECATE(_Replacement) _CRT_DEPRECATE_TEXT(    \
+      |                                                       ^
+C:\Program Files (x86)\Microsoft Visual Studio\18\BuildTools\VC\Tools\MSVC\14.51.36231\include\vcruntime.h:348:47:
+note: expanded from macro '_CRT_DEPRECATE_TEXT'
+  348 | #define _CRT_DEPRECATE_TEXT(_Text) __declspec(deprecated(_Text))
+      |                                               ^
+%PROJECT%\native\driver.c:186:15: warning: 'fopen' is deprecated: This function or variable may
+be unsafe. Consider using fopen_s instead. To disable deprecation, use _CRT_SECURE_NO_WARNINGS. See online help for
+details. [-Wdeprecated-declarations]
+  186 |     FILE *src=fopen(from,"rb");if(!src){perror(from);return 1;}
+      |               ^
+C:\Program Files (x86)\Windows Kits\10\Include\10.0.26100.0\ucrt\stdio.h:212:20: note: 'fopen' has been explicitly
+marked deprecated here
+  212 |     _Check_return_ _CRT_INSECURE_DEPRECATE(fopen_s)
+      |                    ^
+C:\Program Files (x86)\Microsoft Visual Studio\18\BuildTools\VC\Tools\MSVC\14.51.36231\include\vcruntime.h:358:55:
+note: expanded from macro '_CRT_INSECURE_DEPRECATE'
+  358 |         #define _CRT_INSECURE_DEPRECATE(_Replacement) _CRT_DEPRECATE_TEXT(    \
+      |                                                       ^
+C:\Program Files (x86)\Microsoft Visual Studio\18\BuildTools\VC\Tools\MSVC\14.51.36231\include\vcruntime.h:348:47:
+note: expanded from macro '_CRT_DEPRECATE_TEXT'
+  348 | #define _CRT_DEPRECATE_TEXT(_Text) __declspec(deprecated(_Text))
+      |                                               ^
+%PROJECT%\native\driver.c:190:12: warning: '_open' is deprecated: This function or variable may
+be unsafe. Consider using _sopen_s instead. To disable deprecation, use _CRT_SECURE_NO_WARNINGS. See online help for
+details. [-Wdeprecated-declarations]
+  190 |         fd=open(to,O_WRONLY|O_CREAT|O_EXCL|O_BIN,
+      |            ^
+%PROJECT%\native\driver.c:29:14: note: expanded from macro 'open'
+   29 | #define open _open
+      |              ^
+C:\Program Files (x86)\Windows Kits\10\Include\10.0.26100.0\ucrt\corecrt_io.h:420:24: note: '_open' has been
+explicitly marked deprecated here
+  420 |         _Check_return_ _CRT_INSECURE_DEPRECATE(_sopen_s)
+      |                        ^
+C:\Program Files (x86)\Microsoft Visual Studio\18\BuildTools\VC\Tools\MSVC\14.51.36231\include\vcruntime.h:358:55:
+note: expanded from macro '_CRT_INSECURE_DEPRECATE'
+  358 |         #define _CRT_INSECURE_DEPRECATE(_Replacement) _CRT_DEPRECATE_TEXT(    \
+      |                                                       ^
+C:\Program Files (x86)\Microsoft Visual Studio\18\BuildTools\VC\Tools\MSVC\14.51.36231\include\vcruntime.h:348:47:
+note: expanded from macro '_CRT_DEPRECATE_TEXT'
+  348 | #define _CRT_DEPRECATE_TEXT(_Text) __declspec(deprecated(_Text))
+      |                                               ^
+%PROJECT%\native\driver.c:232:21: warning: 'getenv' is deprecated: This function or variable may
+be unsafe. Consider using _dupenv_s instead. To disable deprecation, use _CRT_SECURE_NO_WARNINGS. See online help for
+details. [-Wdeprecated-declarations]
+  232 |     const char *old=getenv("PATH");
+      |                     ^
+C:\Program Files (x86)\Windows Kits\10\Include\10.0.26100.0\ucrt\stdlib.h:1183:20: note: 'getenv' has been explicitly
+marked deprecated here
+ 1183 |     _Check_return_ _CRT_INSECURE_DEPRECATE(_dupenv_s)
+      |                    ^
+C:\Program Files (x86)\Microsoft Visual Studio\18\BuildTools\VC\Tools\MSVC\14.51.36231\include\vcruntime.h:358:55:
+note: expanded from macro '_CRT_INSECURE_DEPRECATE'
+  358 |         #define _CRT_INSECURE_DEPRECATE(_Replacement) _CRT_DEPRECATE_TEXT(    \
+      |                                                       ^
+C:\Program Files (x86)\Microsoft Visual Studio\18\BuildTools\VC\Tools\MSVC\14.51.36231\include\vcruntime.h:348:47:
+note: expanded from macro '_CRT_DEPRECATE_TEXT'
+  348 | #define _CRT_DEPRECATE_TEXT(_Text) __declspec(deprecated(_Text))
+      |                                               ^
+%PROJECT%\native\driver.c:254:13: warning: 'fopen' is deprecated: This function or variable may
+be unsafe. Consider using fopen_s instead. To disable deprecation, use _CRT_SECURE_NO_WARNINGS. See online help for
+details. [-Wdeprecated-declarations]
+  254 |     FILE *f=fopen(marker,"rb");
+      |             ^
+C:\Program Files (x86)\Windows Kits\10\Include\10.0.26100.0\ucrt\stdio.h:212:20: note: 'fopen' has been explicitly
+marked deprecated here
+  212 |     _Check_return_ _CRT_INSECURE_DEPRECATE(fopen_s)
+      |                    ^
+C:\Program Files (x86)\Microsoft Visual Studio\18\BuildTools\VC\Tools\MSVC\14.51.36231\include\vcruntime.h:358:55:
+note: expanded from macro '_CRT_INSECURE_DEPRECATE'
+  358 |         #define _CRT_INSECURE_DEPRECATE(_Replacement) _CRT_DEPRECATE_TEXT(    \
+      |                                                       ^
+C:\Program Files (x86)\Microsoft Visual Studio\18\BuildTools\VC\Tools\MSVC\14.51.36231\include\vcruntime.h:348:47:
+note: expanded from macro '_CRT_DEPRECATE_TEXT'
+  348 | #define _CRT_DEPRECATE_TEXT(_Text) __declspec(deprecated(_Text))
+      |                                               ^
+%PROJECT%\native\driver.c:332:37: warning: 'strcpy' is deprecated: This function or variable may
+be unsafe. Consider using strcpy_s instead. To disable deprecation, use _CRT_SECURE_NO_WARNINGS. See online help for
+details. [-Wdeprecated-declarations]
+  332 |         memcpy(fallback,source,len);strcpy(fallback+len,EXE);output=fallback;
+      |                                     ^
+C:\Program Files (x86)\Windows Kits\10\Include\10.0.26100.0\ucrt\string.h:130:1: note: 'strcpy' has been explicitly
+marked deprecated here
+  130 | __DEFINE_CPP_OVERLOAD_STANDARD_FUNC_0_1(
+      | ^
+C:\Program Files (x86)\Windows Kits\10\Include\10.0.26100.0\ucrt\corecrt.h:874:5: note: expanded from macro
+'__DEFINE_CPP_OVERLOAD_STANDARD_FUNC_0_1'
+  874 |     __DEFINE_CPP_OVERLOAD_STANDARD_FUNC_0_1_EX(_ReturnType, _ReturnPolicy, _DeclSpec, _FuncName,
+_FuncName##_s, _DstType, _SalAttributeDst, _DstType, _Dst, _TType1, _TArg1)
+      |     ^
+C:\Program Files (x86)\Windows Kits\10\Include\10.0.26100.0\ucrt\corecrt.h:1933:17: note: expanded from macro
+'__DEFINE_CPP_OVERLOAD_STANDARD_FUNC_0_1_EX'
+ 1933 |                 _CRT_INSECURE_DEPRECATE(_SecureFuncName) _DeclSpec _ReturnType __cdecl
+_FuncName(_SalAttributeDst _DstType *_Dst, _TType1 _TArg1);
+      |                 ^
+C:\Program Files (x86)\Microsoft Visual Studio\18\BuildTools\VC\Tools\MSVC\14.51.36231\include\vcruntime.h:358:55:
+note: expanded from macro '_CRT_INSECURE_DEPRECATE'
+  358 |         #define _CRT_INSECURE_DEPRECATE(_Replacement) _CRT_DEPRECATE_TEXT(    \
+      |                                                       ^
+C:\Program Files (x86)\Microsoft Visual Studio\18\BuildTools\VC\Tools\MSVC\14.51.36231\include\vcruntime.h:348:47:
+note: expanded from macro '_CRT_DEPRECATE_TEXT'
+  348 | #define _CRT_DEPRECATE_TEXT(_Text) __declspec(deprecated(_Text))
+      |                                               ^
+%PROJECT%\native\driver.c:334:20: warning: 'getenv' is deprecated: This function or variable may
+be unsafe. Consider using _dupenv_s instead. To disable deprecation, use _CRT_SECURE_NO_WARNINGS. See online help for
+details. [-Wdeprecated-declarations]
+  334 |     const char *cc=getenv("DNA_CC");
+      |                    ^
+C:\Program Files (x86)\Windows Kits\10\Include\10.0.26100.0\ucrt\stdlib.h:1183:20: note: 'getenv' has been explicitly
+marked deprecated here
+ 1183 |     _Check_return_ _CRT_INSECURE_DEPRECATE(_dupenv_s)
+      |                    ^
+C:\Program Files (x86)\Microsoft Visual Studio\18\BuildTools\VC\Tools\MSVC\14.51.36231\include\vcruntime.h:358:55:
+note: expanded from macro '_CRT_INSECURE_DEPRECATE'
+  358 |         #define _CRT_INSECURE_DEPRECATE(_Replacement) _CRT_DEPRECATE_TEXT(    \
+      |                                                       ^
+C:\Program Files (x86)\Microsoft Visual Studio\18\BuildTools\VC\Tools\MSVC\14.51.36231\include\vcruntime.h:348:47:
+note: expanded from macro '_CRT_DEPRECATE_TEXT'
+  348 | #define _CRT_DEPRECATE_TEXT(_Text) __declspec(deprecated(_Text))
+      |                                               ^
+11 warnings generated.
+test_adapter_dispatch (test_native_cli.NativeCLI.test_adapter_dispatch) ... ok
+test_build (test_native_cli.NativeCLI.test_build) ... ok
+test_check (test_native_cli.NativeCLI.test_check) ... ok
+test_doctor (test_native_cli.NativeCLI.test_doctor) ... ok
+test_does_not_overwrite_source (test_native_cli.NativeCLI.test_does_not_overwrite_source) ... ok
+test_emit (test_native_cli.NativeCLI.test_emit) ... ok
+test_exit_status (test_native_cli.NativeCLI.test_exit_status) ... ok
+test_indented_main (test_native_cli.NativeCLI.test_indented_main) ... ok
+test_labelled_output (test_native_cli.NativeCLI.test_labelled_output) ... ok
+test_missing_and_invalid (test_native_cli.NativeCLI.test_missing_and_invalid) ... ok
+test_print_script (test_native_cli.NativeCLI.test_print_script) ... ok
+test_print_strings_and_integers (test_native_cli.NativeCLI.test_print_strings_and_integers) ... ok
+test_recursive (test_native_cli.NativeCLI.test_recursive) ... ok
+test_run (test_native_cli.NativeCLI.test_run) ... ok
+test_run_stdin (test_native_cli.NativeCLI.test_run_stdin) ... ok
+test_short_programs (test_native_cli.NativeCLI.test_short_programs) ... ok
+test_space_and_metacharacter_filename (test_native_cli.NativeCLI.test_space_and_metacharacter_filename) ... ok
+test_version (test_native_cli.NativeCLI.test_version) ... ok
+test_windows_unicode_console (test_native_cli.NativeCLI.test_windows_unicode_console) ... ok
+test_branch_return_borrow_state (test_ownership.OwnerTests.test_branch_return_borrow_state) ... ok
+test_clone_forbidden (test_ownership.OwnerTests.test_clone_forbidden) ... ok
+test_dynamic_length_and_invalid_bounds (test_ownership.OwnerTests.test_dynamic_length_and_invalid_bounds) ... ok
+test_move (test_ownership.OwnerTests.test_move) ... ok
+test_multiple_shared (test_ownership.OwnerTests.test_multiple_shared) ... ok
+test_mutable_lexical (test_ownership.OwnerTests.test_mutable_lexical) ... ok
+test_native_allocation_balance (test_ownership.OwnerTests.test_native_allocation_balance) ... skipped 'Linux
+linker-wrapper audit'
+test_negative_ownership (test_ownership.OwnerTests.test_negative_ownership) ... ok
+test_examples (test_polyglot.Frontend.test_examples) ... ok
+test_hash_and_no_implicit_install (test_polyglot.Frontend.test_hash_and_no_implicit_install) ... ok
+test_package_cli (test_polyglot.Frontend.test_package_cli) ... ok
+test_rejections (test_polyglot.Frontend.test_rejections) ... ok
+test_nested_cleanup (test_polyglot.Integration.test_nested_cleanup) ... ok
+test_nonfinite_and_tensor_cleanup (test_polyglot.Integration.test_nonfinite_and_tensor_cleanup) ... ok
+test_protocol_errors (test_polyglot.Integration.test_protocol_errors) ... ok
+test_real_workers (test_polyglot.Integration.test_real_workers) ... ok
+test_repeated_and_float (test_polyglot.Integration.test_repeated_and_float) ... ok
+test_bad_routes (test_server.WebServer.test_bad_routes) ... ok
+test_example (test_server.WebServer.test_example) ... 127.0.0.1 - - [01/Jan/2027 21:47:11] "GET / HTTP/1.1" 200 -
+127.0.0.1 - - [01/Jan/2027 21:47:11] "GET /health HTTP/1.1" 200 -
+127.0.0.1 - - [01/Jan/2027 21:47:11] "GET /api/sum?input=1 HTTP/1.1" 200 -
+127.0.0.1 - - [01/Jan/2027 21:47:11] "GET /api/sum?input=42 HTTP/1.1" 200 -
+127.0.0.1 - - [01/Jan/2027 21:47:11] "GET /api/sum?input=100 HTTP/1.1" 200 -
+127.0.0.1 - - [01/Jan/2027 21:47:11] "GET /api/sum?input=10000 HTTP/1.1" 200 -
+127.0.0.1 - - [01/Jan/2027 21:47:11] "GET /api/sum?input=0 HTTP/1.1" 200 -
+127.0.0.1 - - [01/Jan/2027 21:47:11] "GET /api/sum?input=10001 HTTP/1.1" 200 -
+127.0.0.1 - - [01/Jan/2027 21:47:11] "GET /api/sum?input=%3Cscript%3E HTTP/1.1" 200 -
+127.0.0.1 - - [01/Jan/2027 21:47:11] "GET /api/sum?input= HTTP/1.1" 200 -
+127.0.0.1 - - [01/Jan/2027 21:47:11] "GET /main.dna HTTP/1.1" 404 -
+127.0.0.1 - - [01/Jan/2027 21:47:11] "GET / HTTP/1.1" 403 -
+127.0.0.1 - - [01/Jan/2027 21:47:11] "HEAD / HTTP/1.1" 200 -
+ok
+test_plain_script (test_server.WebServer.test_plain_script) ... 127.0.0.1 - - [01/Jan/2027 21:47:12] "GET / HTTP/1.1"
+200 -
+ok
+test_declarative_extension (test_universal.Catalog.test_declarative_extension) ... ok
+test_distinct_encodings (test_universal.Catalog.test_distinct_encodings) ... ok
+test_examples (test_universal.Catalog.test_examples) ... ok
+test_install_failures_and_line_endings (test_universal.Catalog.test_install_failures_and_line_endings) ... ok
+test_type_checks (test_universal.Catalog.test_type_checks) ... ok
+test_cleanup_across_frames (test_universal.RealPackages.test_cleanup_across_frames) ... ok
+test_inferred_binding (test_universal.RealPackages.test_inferred_binding) ... ok
+test_programs (test_universal.RealPackages.test_programs) ... ok
+test_repeated_objects (test_universal.RealPackages.test_repeated_objects) ... ok
+test_v2_faults (test_universal.RealPackages.test_v2_faults) ... ok
+test_bad_metadata_and_network (test_updater.UpdateTests.test_bad_metadata_and_network) ... ok
+test_check_only (test_updater.UpdateTests.test_check_only) ... ok
+test_integrity (test_updater.UpdateTests.test_integrity) ... ok
+test_not_newer (test_updater.UpdateTests.test_not_newer) ... ok
+test_notification_refresh_is_throttled (test_updater.UpdateTests.test_notification_refresh_is_throttled) ... ok
+test_refuse_and_offline_rollback (test_updater.UpdateTests.test_refuse_and_offline_rollback) ... ok
+test_staging_and_atomic_activation (test_updater.UpdateTests.test_staging_and_atomic_activation) ... ok
+
+----------------------------------------------------------------------
+Ran 101 tests in 101.272s
+
+OK (skipped=1)
+bootstrap C SHA256: 947c2611609886e28c980544ec8e8e315ebdf25f5882ed407fff6b12c64059bf

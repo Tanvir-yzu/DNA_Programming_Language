@@ -1,0 +1,20 @@
+import python.series as pd
+import python.arrays as np
+import go.lo as lo
+import rust.lab as lab
+
+def main() -> int:
+    i = 0
+    while i < 3000:
+        a = heap(2)
+        set(a,0,i)
+        s = pd.new(a)
+        b = pd.values(s)
+        neg = np.batch(b)
+        assert(lo.sum(neg) == -i)
+        item = lab.score(i)
+        sign = lab.sign(item)
+        assert(lab.positive(sign) == (i > 0))
+        i = i + 1
+    print(i)
+    return 0

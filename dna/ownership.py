@@ -9,6 +9,7 @@ class Owner:
     shared: int = 0
     exclusive: bool = False
     element: str = "Int"
+    shape: tuple = ()
 
 @dataclass(frozen=True)
 class Borrow:
@@ -16,4 +17,4 @@ class Borrow:
     exclusive: bool
 
 RESOURCE_TYPES={'Handle','Tensor','Buffer','Heap','Borrow'}
-RESOURCE_INITIALIZERS={'buffer','heap','move','borrow','borrow_mut'}
+RESOURCE_INITIALIZERS={'buffer','heap','move','borrow','borrow_mut','reshape','slice','broadcast'}

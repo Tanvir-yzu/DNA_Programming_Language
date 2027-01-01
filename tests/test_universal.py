@@ -222,6 +222,14 @@ def main() -> int:
             )
             worker = base / "dynamic.py"
             for body, code in [
+                (
+                    "import sys,struct;sys.stdout.buffer.write(struct.pack('<IBIBBq',14,3,1,0,1,0)[:-1])",
+                    68,
+                ),
+                (
+                    "import sys,struct;sys.stdout.buffer.write(struct.pack('<IBIBBd',15,3,1,0,2,float('nan')))",
+                    68,
+                ),
                 ("import os;os._exit(7)", 67),
                 ("import time;time.sleep(10)", 69),
                 ("import sys;sys.stdout.buffer.write(bytes([255]*4))", 68),

@@ -48,6 +48,27 @@ fn main(){
  if output.write_all(&(reply.len() as u32).to_le_bytes()).and_then(|_|output.write_all(&reply)).and_then(|_|output.flush()).is_err(){break}
  }}
 """
+ASYNC = r"""
+struct Signal(std::thread::Thread);
+impl std::task::Wake for Signal {
+    fn wake(self:std::sync::Arc<Self>){ self.0.unpark(); }
+}
+// Cooperative futures only. The process timeout also covers blocking polls.
+fn bounded<F:std::future::Future>(future:F,ms:u64)->Result<F::Output,String>{
+    use std::task::{Context,Poll,Waker};
+    let waker=Waker::from(std::sync::Arc::new(Signal(std::thread::current())));
+    let mut cx=Context::from_waker(&waker);
+    let mut future=std::pin::pin!(future);
+    let until=std::time::Instant::now()+std::time::Duration::from_millis(ms);
+    loop {
+        let result=future.as_mut().poll(&mut cx);
+        let left=until.saturating_duration_since(std::time::Instant::now());
+        if left.is_zero(){return Err("async deadline exceeded".into())}
+        if let Poll::Ready(v)=result{return Ok(v)}
+        std::thread::park_timeout(left);
+    }
+}
+"""
 TYPES = {
     1: "i64",
     2: "f64",
@@ -125,6 +146,11 @@ def wrapper(sig, m, c):
         call += "{" + ",".join(k + ":" + v for k, v in zip(fields, args)) + "}"
     elif kind not in ("attribute", "constant"):
         call += "(" + ",".join(args) + ")"
+    if "async_ms" in c:
+        ms = c["async_ms"]
+        if type(ms) is not int or not 1 <= ms <= 60000:
+            raise ValueError("invalid async deadline")
+        call = f"bounded({call},{ms})?"
     if c.get("error"):
         call += ".map_err(|e|e.to_string())?"
     if c.get("optional"):
@@ -239,7 +265,10 @@ def generate(root, deps, selected, offline, locked):
         raise ValueError("Rust features or local dependency changed, use pkg update")
     write(work / "Cargo.toml", "\n".join(manifest) + "\n")
     src = work / "src/main.rs"
-    write(src, WORKER.replace("CASES", "\n".join(cases)))
+    source = WORKER.replace("CASES", "\n".join(cases))
+    if any("async_ms" in c for *_, c in selected):
+        source += ASYNC
+    write(src, source)
     if shutil.which("rustfmt"):
         subprocess.run(
             ["rustfmt", "--edition", "2021", src], cwd=work, env=env, check=True

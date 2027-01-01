@@ -1,0 +1,8 @@
+{
+ "python.gpu":{"package":"python:cupy-cuda12x","path":"cupy","calls":{
+ "count":{"target":"cuda.runtime.getDeviceCount","args":[],"returns":"Int"},
+ "upload":{"target":"asarray","args":["Ints"],"returns":"@GPU"},
+ "double_values":{"target":"add","args":["@GPU","@GPU"],"returns":"@GPU"},
+ "download":{"target":"get","kind":"method","args":["@GPU"],"returns":"Ints"}
+ }}
+}

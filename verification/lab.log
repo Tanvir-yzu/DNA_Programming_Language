@@ -1,0 +1,29 @@
+science 2 0 {"total":60} live=0 workers=0
+science 3 0 {"total":60} live=0 workers=0
+training 3 0 1
+{"accuracy":1.0,"positives":2} live=0 workers=0
+inference 3 0 16 live=0 workers=0
+vision 3 0 3 live=0 workers=0
+main 3 0 1 2
+{"total":42} live=0 workers=0
+bulk 2 0 42
+-42 live=0 workers=0
+bulk 3 0 42
+-42 mapped_bytes=131072
+mapped_bytes=131072
+live=0 workers=0
+stress 3 0 3000 live=0 workers=0
+timeout 3 70  foreign exception: "async deadline exceeded"
+DNA worker 2 operation 31 failed (status 6)
+live=0 workers=0
+DNA error 6: adapter failure
+panic 3 70  thread 'main' (34204) panicked at %PROJECT%\examples\lab\stats\src\lib.rs:8:5:
+adapter test
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+foreign exception: "panic or oversized response"
+DNA worker 2 operation 26 failed (status 6)
+live=0 workers=0
+DNA error 6: adapter failure
+../cuda/main 3 0 60 %PROJECT%\examples\cuda\.dna\venv\Lib\site-packages\cupy\_environment.py:275: UserWarning: CUDA path could not be detected. Set CUDA_PATH environment variable if CuPy fails to load.
+  warnings.warn(
+live=0 workers=0

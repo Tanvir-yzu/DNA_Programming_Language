@@ -109,3 +109,20 @@ The frontend reads `dna.bindings.json` beside the source for programs starting w
 A return type starting with @ denotes a nominal, worker-owned handle scoped to the declaring module. A call returning a handle or numeric array must initialize a new local. Handles cannot be rebound, copied, moved, passed to ordinary DNA functions or returned. Use named handles only as parameters of the matching binding. Numeric arrays are independent heap owners and retain the existing move and borrow rules. Integer and floating arrays have distinct element types.
 
 The new value types Bytes, Map, List and Json use immutable hexadecimal or JSON text storage. A matching literal in a bound call is validated at compile time. For example, `binary.upper("616263")` yields Bytes printed as `414243`. A String variable has no implicit conversion to Bytes or Map. The compiler does not provide general map indexing, class syntax or pattern matching. See [collections.dna](../examples/universal/collections.dna).
+
+## Checked scalars and dense CPU owners in 0.6.0
+
+These features use the full LLVM frontend. Int64 is the signed Int type. uint converts a nonnegative Int or an unsigned literal up to 18446744073709551615. int64 rejects values above the signed maximum. Unsigned arithmetic checks addition, subtraction, multiplication and division by zero. Unsigned comparisons use the full positive range. f32 narrows a finite Float64 with normal floating point rounding. f64 widens a Float32. Nonfinite results fail a runtime check. Mixed arithmetic requires explicit conversion. Existing Bool, String and binding Bytes rules still apply.
+
+~~~python
+a = heap(2)
+set(a,1,17)
+column = reshape(a,2,1)
+matrix = broadcast(column,2,3)
+assert(at(matrix,1,2) == 17)
+row = slice(matrix,3,6)
+~~~
+
+All three transforms allocate independent contiguous row-major owners. Rank is fixed by the argument count from one to eight. Extents may be dynamic, positive and at most one million elements in total. reshape preserves the element count. broadcast aligns trailing axes and repeats singleton or absent dimensions. slice takes a nonempty flat half-open interval. len, get and set still use flat offsets. at checks one index per dimension. dim and stride take literal zero-based axes, with strides in elements. rank, device, layout and dtype expose metadata. A move preserves dimensions and invalidates the old binding. A mutable borrow prevents direct owner access.
+
+Native storage is Int64 or Float64. Python result layouts restore the declared shape after byte and length checks. Float32 and uint8 conversions occur at the worker boundary. Raw vector results without a declared layout have rank one. No arbitrary strided native views, broadcasting writes, cross-device aliasing or implicit GPU fallback are supported.

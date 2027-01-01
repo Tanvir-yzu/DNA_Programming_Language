@@ -1,0 +1,12 @@
+Workflow YAML parsed, matrix and release dependencies verified locally
+ruff check tests/test_hardening.py benchmarks/transport.py examples/lab/verify.py examples/lab/guards.py dna/bindings.py dna/go_gen.py dna/rust_gen.py dna/projects.py dna/rpc_source.py dna/dynamic_worker.py tests/test_universal.py benchmarks/universal.py .github/scripts/offline_replay.py dna/adapter_sources.py dna/adapters.py dna/packages.py dna/python_worker.py tests/test_polyglot.py benchmarks/polyglot.py benchmarks/soak.py verification/build_windows.py .github/scripts/package_windows.py
+All checks passed!
+ruff format --check tests/test_hardening.py benchmarks/transport.py examples/lab/verify.py examples/lab/guards.py dna/bindings.py dna/go_gen.py dna/rust_gen.py dna/projects.py dna/rpc_source.py dna/dynamic_worker.py tests/test_universal.py benchmarks/universal.py .github/scripts/offline_replay.py dna/adapter_sources.py dna/adapters.py dna/packages.py dna/python_worker.py tests/test_polyglot.py benchmarks/polyglot.py
+19 files already formatted
+node --check vscode-dna/extension.js
+git diff --check
+warning: in the working copy of 'main.dna', LF will be replaced by CRLF the next time Git touches it
+PASS DNA-0.6.0-windows-x64.zip 044d0a79fcea1d300262d5f9760912e491ba89dd62070ad2dd9b8d439254f9ca
+PASS DNA-Setup-0.6.0-windows-x64.exe 4430f84f12370a16d8107362ea1afe89a830bf7ef601a04fa743352911b4dd89
+PASS portable code and examples match the working tree. Root sample is from HEAD.
+PASS VSIX integrity and extension source

@@ -184,3 +184,7 @@ These features are planned for future work. The current development server does 
 - [ ] GitHub Actions CI/CD
 - [ ] Installer ও package manager release
 - [ ] Official repository integration ও documentation
+
+## 0.6.0 verification status
+
+The [Windows development report](hardening-060.md) supersedes the earlier ecosystem forecast. Remaining release checks include native and universal results for Linux and macOS plus a disposable Windows installer run. Future investigations include sustained worker RSS growth, native source-level debug information, device-specific backends and binary transport for generated Go and Rust calls.

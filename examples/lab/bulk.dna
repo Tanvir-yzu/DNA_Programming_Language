@@ -1,0 +1,9 @@
+import python.arrays as np
+
+def main() -> int:
+    a = heap(16384)
+    set(a,1,42)
+    print(np.total(a))
+    b = np.batch(a)
+    print(np.total(b))
+    return 0

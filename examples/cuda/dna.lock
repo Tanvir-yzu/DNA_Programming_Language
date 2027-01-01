@@ -1,0 +1,34 @@
+{
+  "adapters": "25cccaa94ba361fbfb529f3860d62983ec00312aa520c7303ff79d5e2b2859b5",
+  "catalog": "bdef968ff907a01712aeed6c40a271620e7098f396c7b369e6eec70ae132461a",
+  "packages": {
+    "python:cuda-pathfinder": "1.10.2",
+    "python:cuda-toolkit": "12.9.2.0",
+    "python:cupy-cuda12x": "14.0.1",
+    "python:numpy": "2.2.6",
+    "python:nvidia-cublas-cu12": "12.9.2.10",
+    "python:nvidia-cuda-nvrtc-cu12": "12.9.86",
+    "python:nvidia-cuda-runtime-cu12": "12.9.79",
+    "python:nvidia-cufft-cu12": "11.4.1.4",
+    "python:nvidia-curand-cu12": "10.3.10.19",
+    "python:nvidia-cusolver-cu12": "11.7.5.82",
+    "python:nvidia-cusparse-cu12": "12.5.10.65",
+    "python:nvidia-nvjitlink-cu12": "12.9.86"
+  },
+  "target": "win-amd64-cpython-312",
+  "version": 1,
+  "wheels": {
+    "cuda_pathfinder-1.10.2-py3-none-any.whl": "8852df4715c81592b3eda8aa51dc5c1303116507eda5f4e0250305628ae8c8af",
+    "cuda_toolkit-12.9.2.0-py2.py3-none-any.whl": "b54b8f2fd4200090b44843d48fc5411198e8b3e47a3db56e2518ab588c0ef1e0",
+    "cupy_cuda12x-14.0.1-cp312-cp312-win_amd64.whl": "63dc8a3a88d2ffd0386796b915d27acc7f2332c2291efd1ff4f0021b96f02051",
+    "numpy-2.2.6-cp312-cp312-win_amd64.whl": "c1f9540be57940698ed329904db803cf7a402f3fc200bfe599334c9bd84a40b2",
+    "nvidia_cublas_cu12-12.9.2.10-py3-none-win_amd64.whl": "623f43027d40d44ceadf0043f002bd25cf353e8f13ce90b9a87057019f560661",
+    "nvidia_cuda_nvrtc_cu12-12.9.86-py3-none-win_amd64.whl": "72972ebdcf504d69462d3bcd67e7b81edd25d0fb85a2c46d3ea3517666636349",
+    "nvidia_cuda_runtime_cu12-12.9.79-py3-none-win_amd64.whl": "8e018af8fa02363876860388bd10ccb89eb9ab8fb0aa749aaf58430a9f7c4891",
+    "nvidia_cufft_cu12-11.4.1.4-py3-none-win_amd64.whl": "8e5bfaac795e93f80611f807d42844e8e27e340e0cde270dcb6c65386d795b80",
+    "nvidia_curand_cu12-10.3.10.19-py3-none-win_amd64.whl": "e8129e6ac40dc123bd948e33d3e11b4aa617d87a583fa2f21b3210e90c743cde",
+    "nvidia_cusolver_cu12-11.7.5.82-py3-none-win_amd64.whl": "77666337237716783c6269a658dea310195cddbd80a5b2919b1ba8735cec8efd",
+    "nvidia_cusparse_cu12-12.5.10.65-py3-none-win_amd64.whl": "9e487468a22a1eaf1fbd1d2035936a905feb79c4ce5c2f67626764ee4f90227c",
+    "nvidia_nvjitlink_cu12-12.9.86-py3-none-win_amd64.whl": "cc6fcec260ca843c10e34c936921a1c426b351753587fdd638e8cff7b16bb9db"
+  }
+}

@@ -75,6 +75,10 @@ def compiler_issue(exc, lines):
         hint = "Return a value on every path through the function."
     elif "use after move" in text:
         hint = "Use the new owner, or borrow the original instead of moving it."
+    elif "borrow" in text:
+        hint = "End the active borrow in an inner block before mutating or moving the owner."
+    elif "wrong tensor rank" in text or "axis outside" in text:
+        hint = "Use one index per dimension. Axis numbering starts at zero."
     elif "expected fn" in text or "program requires" in text:
         hint = "Start with fn main() { ... } or a script assignment or print call."
     elif "EOF in multi-line" in text or "unterminated block" in text:

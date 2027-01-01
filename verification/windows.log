@@ -1,0 +1,623 @@
+python : In file included from %USERPROFILE%\AppData\Local\Temp\dna-build-veabtjas\stage\native\..\native\driver.c:51:
+At line:2 char:132
++ ... VERSAL="1"; python -u verification/build_windows.py *> "$env:TEMP\dna ...
++                 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: (In file include...ve\driver.c:51::String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+
+%USERPROFILE%\AppData\Local\Temp\dna-build-veabtjas\stage\native\..\native\syntax.h:164:14: warning: 'fopen' is
+deprecated: This function or variable may be unsafe. Consider using fopen_s instead. To disable deprecation, use
+_CRT_SECURE_NO_WARNINGS. See online help for details. [-Wdeprecated-declarations]
+  164 |     FILE *in=fopen(src,"rb");
+      |              ^
+C:\Program Files (x86)\Windows Kits\10\Include\10.0.26100.0\ucrt\stdio.h:212:20: note: 'fopen' has been explicitly
+marked deprecated here
+  212 |     _Check_return_ _CRT_INSECURE_DEPRECATE(fopen_s)
+      |                    ^
+C:\Program Files (x86)\Microsoft Visual Studio\18\BuildTools\VC\Tools\MSVC\14.51.36231\include\vcruntime.h:358:55:
+note: expanded from macro '_CRT_INSECURE_DEPRECATE'
+  358 |         #define _CRT_INSECURE_DEPRECATE(_Replacement) _CRT_DEPRECATE_TEXT(    \
+      |                                                       ^
+C:\Program Files (x86)\Microsoft Visual Studio\18\BuildTools\VC\Tools\MSVC\14.51.36231\include\vcruntime.h:348:47:
+note: expanded from macro '_CRT_DEPRECATE_TEXT'
+  348 | #define _CRT_DEPRECATE_TEXT(_Text) __declspec(deprecated(_Text))
+      |                                               ^
+In file included from %USERPROFILE%\AppData\Local\Temp\dna-build-veabtjas\stage\native\..\native\driver.c:51:
+%USERPROFILE%\AppData\Local\Temp\dna-build-veabtjas\stage\native\..\native\syntax.h:174:15: warning: 'fopen' is
+deprecated: This function or variable may be unsafe. Consider using fopen_s instead. To disable deprecation, use
+_CRT_SECURE_NO_WARNINGS. See online help for details. [-Wdeprecated-declarations]
+  174 |     FILE *out=fopen(dest,"wbx");
+      |               ^
+C:\Program Files (x86)\Windows Kits\10\Include\10.0.26100.0\ucrt\stdio.h:212:20: note: 'fopen' has been explicitly
+marked deprecated here
+  212 |     _Check_return_ _CRT_INSECURE_DEPRECATE(fopen_s)
+      |                    ^
+C:\Program Files (x86)\Microsoft Visual Studio\18\BuildTools\VC\Tools\MSVC\14.51.36231\include\vcruntime.h:358:55:
+note: expanded from macro '_CRT_INSECURE_DEPRECATE'
+  358 |         #define _CRT_INSECURE_DEPRECATE(_Replacement) _CRT_DEPRECATE_TEXT(    \
+      |                                                       ^
+C:\Program Files (x86)\Microsoft Visual Studio\18\BuildTools\VC\Tools\MSVC\14.51.36231\include\vcruntime.h:348:47:
+note: expanded from macro '_CRT_DEPRECATE_TEXT'
+  348 | #define _CRT_DEPRECATE_TEXT(_Text) __declspec(deprecated(_Text))
+      |                                               ^
+%USERPROFILE%\AppData\Local\Temp\dna-build-veabtjas\stage\native\..\native\driver.c:77:5: warning: 'strcpy' is
+deprecated: This function or variable may be unsafe. Consider using strcpy_s instead. To disable deprecation, use
+_CRT_SECURE_NO_WARNINGS. See online help for details. [-Wdeprecated-declarations]
+   77 |     strcpy(out,file); return 0;
+      |     ^
+C:\Program Files (x86)\Windows Kits\10\Include\10.0.26100.0\ucrt\string.h:130:1: note: 'strcpy' has been explicitly
+marked deprecated here
+  130 | __DEFINE_CPP_OVERLOAD_STANDARD_FUNC_0_1(
+      | ^
+C:\Program Files (x86)\Windows Kits\10\Include\10.0.26100.0\ucrt\corecrt.h:874:5: note: expanded from macro
+'__DEFINE_CPP_OVERLOAD_STANDARD_FUNC_0_1'
+  874 |     __DEFINE_CPP_OVERLOAD_STANDARD_FUNC_0_1_EX(_ReturnType, _ReturnPolicy, _DeclSpec, _FuncName,
+_FuncName##_s, _DstType, _SalAttributeDst, _DstType, _Dst, _TType1, _TArg1)
+      |     ^
+C:\Program Files (x86)\Windows Kits\10\Include\10.0.26100.0\ucrt\corecrt.h:1933:17: note: expanded from macro
+'__DEFINE_CPP_OVERLOAD_STANDARD_FUNC_0_1_EX'
+ 1933 |                 _CRT_INSECURE_DEPRECATE(_SecureFuncName) _DeclSpec _ReturnType __cdecl
+_FuncName(_SalAttributeDst _DstType *_Dst, _TType1 _TArg1);
+      |                 ^
+C:\Program Files (x86)\Microsoft Visual Studio\18\BuildTools\VC\Tools\MSVC\14.51.36231\include\vcruntime.h:358:55:
+note: expanded from macro '_CRT_INSECURE_DEPRECATE'
+  358 |         #define _CRT_INSECURE_DEPRECATE(_Replacement) _CRT_DEPRECATE_TEXT(    \
+      |                                                       ^
+C:\Program Files (x86)\Microsoft Visual Studio\18\BuildTools\VC\Tools\MSVC\14.51.36231\include\vcruntime.h:348:47:
+note: expanded from macro '_CRT_DEPRECATE_TEXT'
+  348 | #define _CRT_DEPRECATE_TEXT(_Text) __declspec(deprecated(_Text))
+      |                                               ^
+%USERPROFILE%\AppData\Local\Temp\dna-build-veabtjas\stage\native\..\native\driver.c:153:7: warning: '_open' is
+deprecated: This function or variable may be unsafe. Consider using _sopen_s instead. To disable deprecation, use
+_CRT_SECURE_NO_WARNINGS. See online help for details. [-Wdeprecated-declarations]
+  153 |     a=open(src,O_RDONLY|O_BIN);
+      |       ^
+%USERPROFILE%\AppData\Local\Temp\dna-build-veabtjas\stage\native\..\native\driver.c:29:14: note: expanded from macro
+'open'
+   29 | #define open _open
+      |              ^
+C:\Program Files (x86)\Windows Kits\10\Include\10.0.26100.0\ucrt\corecrt_io.h:420:24: note: '_open' has been
+explicitly marked deprecated here
+  420 |         _Check_return_ _CRT_INSECURE_DEPRECATE(_sopen_s)
+      |                        ^
+C:\Program Files (x86)\Microsoft Visual Studio\18\BuildTools\VC\Tools\MSVC\14.51.36231\include\vcruntime.h:358:55:
+note: expanded from macro '_CRT_INSECURE_DEPRECATE'
+  358 |         #define _CRT_INSECURE_DEPRECATE(_Replacement) _CRT_DEPRECATE_TEXT(    \
+      |                                                       ^
+C:\Program Files (x86)\Microsoft Visual Studio\18\BuildTools\VC\Tools\MSVC\14.51.36231\include\vcruntime.h:348:47:
+note: expanded from macro '_CRT_DEPRECATE_TEXT'
+  348 | #define _CRT_DEPRECATE_TEXT(_Text) __declspec(deprecated(_Text))
+      |                                               ^
+%USERPROFILE%\AppData\Local\Temp\dna-build-veabtjas\stage\native\..\native\driver.c:155:7: warning: '_open' is
+deprecated: This function or variable may be unsafe. Consider using _sopen_s instead. To disable deprecation, use
+_CRT_SECURE_NO_WARNINGS. See online help for details. [-Wdeprecated-declarations]
+  155 |     b=open(dest,O_WRONLY|O_CREAT|O_EXCL|O_BIN,OUTMODE);
+      |       ^
+%USERPROFILE%\AppData\Local\Temp\dna-build-veabtjas\stage\native\..\native\driver.c:29:14: note: expanded from macro
+'open'
+   29 | #define open _open
+      |              ^
+C:\Program Files (x86)\Windows Kits\10\Include\10.0.26100.0\ucrt\corecrt_io.h:420:24: note: '_open' has been
+explicitly marked deprecated here
+  420 |         _Check_return_ _CRT_INSECURE_DEPRECATE(_sopen_s)
+      |                        ^
+C:\Program Files (x86)\Microsoft Visual Studio\18\BuildTools\VC\Tools\MSVC\14.51.36231\include\vcruntime.h:358:55:
+note: expanded from macro '_CRT_INSECURE_DEPRECATE'
+  358 |         #define _CRT_INSECURE_DEPRECATE(_Replacement) _CRT_DEPRECATE_TEXT(    \
+      |                                                       ^
+C:\Program Files (x86)\Microsoft Visual Studio\18\BuildTools\VC\Tools\MSVC\14.51.36231\include\vcruntime.h:348:47:
+note: expanded from macro '_CRT_DEPRECATE_TEXT'
+  348 | #define _CRT_DEPRECATE_TEXT(_Text) __declspec(deprecated(_Text))
+      |                                               ^
+%USERPROFILE%\AppData\Local\Temp\dna-build-veabtjas\stage\native\..\native\driver.c:186:15: warning: 'fopen' is
+deprecated: This function or variable may be unsafe. Consider using fopen_s instead. To disable deprecation, use
+_CRT_SECURE_NO_WARNINGS. See online help for details. [-Wdeprecated-declarations]
+  186 |     FILE *src=fopen(from,"rb");if(!src){perror(from);return 1;}
+      |               ^
+C:\Program Files (x86)\Windows Kits\10\Include\10.0.26100.0\ucrt\stdio.h:212:20: note: 'fopen' has been explicitly
+marked deprecated here
+  212 |     _Check_return_ _CRT_INSECURE_DEPRECATE(fopen_s)
+      |                    ^
+C:\Program Files (x86)\Microsoft Visual Studio\18\BuildTools\VC\Tools\MSVC\14.51.36231\include\vcruntime.h:358:55:
+note: expanded from macro '_CRT_INSECURE_DEPRECATE'
+  358 |         #define _CRT_INSECURE_DEPRECATE(_Replacement) _CRT_DEPRECATE_TEXT(    \
+      |                                                       ^
+C:\Program Files (x86)\Microsoft Visual Studio\18\BuildTools\VC\Tools\MSVC\14.51.36231\include\vcruntime.h:348:47:
+note: expanded from macro '_CRT_DEPRECATE_TEXT'
+  348 | #define _CRT_DEPRECATE_TEXT(_Text) __declspec(deprecated(_Text))
+      |                                               ^
+%USERPROFILE%\AppData\Local\Temp\dna-build-veabtjas\stage\native\..\native\driver.c:190:12: warning: '_open' is
+deprecated: This function or variable may be unsafe. Consider using _sopen_s instead. To disable deprecation, use
+_CRT_SECURE_NO_WARNINGS. See online help for details. [-Wdeprecated-declarations]
+  190 |         fd=open(to,O_WRONLY|O_CREAT|O_EXCL|O_BIN,
+      |            ^
+%USERPROFILE%\AppData\Local\Temp\dna-build-veabtjas\stage\native\..\native\driver.c:29:14: note: expanded from macro
+'open'
+   29 | #define open _open
+      |              ^
+C:\Program Files (x86)\Windows Kits\10\Include\10.0.26100.0\ucrt\corecrt_io.h:420:24: note: '_open' has been
+explicitly marked deprecated here
+  420 |         _Check_return_ _CRT_INSECURE_DEPRECATE(_sopen_s)
+      |                        ^
+C:\Program Files (x86)\Microsoft Visual Studio\18\BuildTools\VC\Tools\MSVC\14.51.36231\include\vcruntime.h:358:55:
+note: expanded from macro '_CRT_INSECURE_DEPRECATE'
+  358 |         #define _CRT_INSECURE_DEPRECATE(_Replacement) _CRT_DEPRECATE_TEXT(    \
+      |                                                       ^
+C:\Program Files (x86)\Microsoft Visual Studio\18\BuildTools\VC\Tools\MSVC\14.51.36231\include\vcruntime.h:348:47:
+note: expanded from macro '_CRT_DEPRECATE_TEXT'
+  348 | #define _CRT_DEPRECATE_TEXT(_Text) __declspec(deprecated(_Text))
+      |                                               ^
+%USERPROFILE%\AppData\Local\Temp\dna-build-veabtjas\stage\native\..\native\driver.c:232:21: warning: 'getenv' is
+deprecated: This function or variable may be unsafe. Consider using _dupenv_s instead. To disable deprecation, use
+_CRT_SECURE_NO_WARNINGS. See online help for details. [-Wdeprecated-declarations]
+  232 |     const char *old=getenv("PATH");
+      |                     ^
+C:\Program Files (x86)\Windows Kits\10\Include\10.0.26100.0\ucrt\stdlib.h:1183:20: note: 'getenv' has been explicitly
+marked deprecated here
+ 1183 |     _Check_return_ _CRT_INSECURE_DEPRECATE(_dupenv_s)
+      |                    ^
+C:\Program Files (x86)\Microsoft Visual Studio\18\BuildTools\VC\Tools\MSVC\14.51.36231\include\vcruntime.h:358:55:
+note: expanded from macro '_CRT_INSECURE_DEPRECATE'
+  358 |         #define _CRT_INSECURE_DEPRECATE(_Replacement) _CRT_DEPRECATE_TEXT(    \
+      |                                                       ^
+C:\Program Files (x86)\Microsoft Visual Studio\18\BuildTools\VC\Tools\MSVC\14.51.36231\include\vcruntime.h:348:47:
+note: expanded from macro '_CRT_DEPRECATE_TEXT'
+  348 | #define _CRT_DEPRECATE_TEXT(_Text) __declspec(deprecated(_Text))
+      |                                               ^
+%USERPROFILE%\AppData\Local\Temp\dna-build-veabtjas\stage\native\..\native\driver.c:254:13: warning: 'fopen' is
+deprecated: This function or variable may be unsafe. Consider using fopen_s instead. To disable deprecation, use
+_CRT_SECURE_NO_WARNINGS. See online help for details. [-Wdeprecated-declarations]
+  254 |     FILE *f=fopen(marker,"rb");
+      |             ^
+C:\Program Files (x86)\Windows Kits\10\Include\10.0.26100.0\ucrt\stdio.h:212:20: note: 'fopen' has been explicitly
+marked deprecated here
+  212 |     _Check_return_ _CRT_INSECURE_DEPRECATE(fopen_s)
+      |                    ^
+C:\Program Files (x86)\Microsoft Visual Studio\18\BuildTools\VC\Tools\MSVC\14.51.36231\include\vcruntime.h:358:55:
+note: expanded from macro '_CRT_INSECURE_DEPRECATE'
+  358 |         #define _CRT_INSECURE_DEPRECATE(_Replacement) _CRT_DEPRECATE_TEXT(    \
+      |                                                       ^
+C:\Program Files (x86)\Microsoft Visual Studio\18\BuildTools\VC\Tools\MSVC\14.51.36231\include\vcruntime.h:348:47:
+note: expanded from macro '_CRT_DEPRECATE_TEXT'
+  348 | #define _CRT_DEPRECATE_TEXT(_Text) __declspec(deprecated(_Text))
+      |                                               ^
+%USERPROFILE%\AppData\Local\Temp\dna-build-veabtjas\stage\native\..\native\driver.c:332:37: warning: 'strcpy' is
+deprecated: This function or variable may be unsafe. Consider using strcpy_s instead. To disable deprecation, use
+_CRT_SECURE_NO_WARNINGS. See online help for details. [-Wdeprecated-declarations]
+  332 |         memcpy(fallback,source,len);strcpy(fallback+len,EXE);output=fallback;
+      |                                     ^
+C:\Program Files (x86)\Windows Kits\10\Include\10.0.26100.0\ucrt\string.h:130:1: note: 'strcpy' has been explicitly
+marked deprecated here
+  130 | __DEFINE_CPP_OVERLOAD_STANDARD_FUNC_0_1(
+      | ^
+C:\Program Files (x86)\Windows Kits\10\Include\10.0.26100.0\ucrt\corecrt.h:874:5: note: expanded from macro
+'__DEFINE_CPP_OVERLOAD_STANDARD_FUNC_0_1'
+  874 |     __DEFINE_CPP_OVERLOAD_STANDARD_FUNC_0_1_EX(_ReturnType, _ReturnPolicy, _DeclSpec, _FuncName,
+_FuncName##_s, _DstType, _SalAttributeDst, _DstType, _Dst, _TType1, _TArg1)
+      |     ^
+C:\Program Files (x86)\Windows Kits\10\Include\10.0.26100.0\ucrt\corecrt.h:1933:17: note: expanded from macro
+'__DEFINE_CPP_OVERLOAD_STANDARD_FUNC_0_1_EX'
+ 1933 |                 _CRT_INSECURE_DEPRECATE(_SecureFuncName) _DeclSpec _ReturnType __cdecl
+_FuncName(_SalAttributeDst _DstType *_Dst, _TType1 _TArg1);
+      |                 ^
+C:\Program Files (x86)\Microsoft Visual Studio\18\BuildTools\VC\Tools\MSVC\14.51.36231\include\vcruntime.h:358:55:
+note: expanded from macro '_CRT_INSECURE_DEPRECATE'
+  358 |         #define _CRT_INSECURE_DEPRECATE(_Replacement) _CRT_DEPRECATE_TEXT(    \
+      |                                                       ^
+C:\Program Files (x86)\Microsoft Visual Studio\18\BuildTools\VC\Tools\MSVC\14.51.36231\include\vcruntime.h:348:47:
+note: expanded from macro '_CRT_DEPRECATE_TEXT'
+  348 | #define _CRT_DEPRECATE_TEXT(_Text) __declspec(deprecated(_Text))
+      |                                               ^
+%USERPROFILE%\AppData\Local\Temp\dna-build-veabtjas\stage\native\..\native\driver.c:334:20: warning: 'getenv' is
+deprecated: This function or variable may be unsafe. Consider using _dupenv_s instead. To disable deprecation, use
+_CRT_SECURE_NO_WARNINGS. See online help for details. [-Wdeprecated-declarations]
+  334 |     const char *cc=getenv("DNA_CC");
+      |                    ^
+C:\Program Files (x86)\Windows Kits\10\Include\10.0.26100.0\ucrt\stdlib.h:1183:20: note: 'getenv' has been explicitly
+marked deprecated here
+ 1183 |     _Check_return_ _CRT_INSECURE_DEPRECATE(_dupenv_s)
+      |                    ^
+C:\Program Files (x86)\Microsoft Visual Studio\18\BuildTools\VC\Tools\MSVC\14.51.36231\include\vcruntime.h:358:55:
+note: expanded from macro '_CRT_INSECURE_DEPRECATE'
+  358 |         #define _CRT_INSECURE_DEPRECATE(_Replacement) _CRT_DEPRECATE_TEXT(    \
+      |                                                       ^
+C:\Program Files (x86)\Microsoft Visual Studio\18\BuildTools\VC\Tools\MSVC\14.51.36231\include\vcruntime.h:348:47:
+note: expanded from macro '_CRT_DEPRECATE_TEXT'
+  348 | #define _CRT_DEPRECATE_TEXT(_Text) __declspec(deprecated(_Text))
+      |                                               ^
+11 warnings generated.
+DNA 0.6.0 (native bootstrap CLI)
+Verified DNA-0.6.0-windows-x64.zip (044d0a79fcea1d300262d5f9760912e491ba89dd62070ad2dd9b8d439254f9ca)
+npm notice run dna-language@0.6.0 npx
+npm notice run vsce package --no-dependencies --allow-missing-repository --skip-license --out ..\bin\dna-language.vsix
+ WARNING  Neither a .vscodeignore file nor a "files" property in package.json was found. To ensure only necessary
+files are included in your extension, add a .vscodeignore file or specify the "files" property in package.json. More
+info: https://aka.ms/vscode-vscodeignore
+
+ INFO  Files included in the VSIX:
+dna-language.vsix
+├─ [Content_Types].xml
+├─ extension.vsixmanifest
+└─ extension/
+   ├─ extension.js [6.6 KB]
+   ├─ language-configuration.json [0.22 KB]
+   ├─ package.json [1.27 KB]
+   ├─ readme.md [0.74 KB]
+   └─ syntaxes/
+      └─ dna.tmLanguage.json [1.38 KB]
+
+ DONE  Packaged: ..\bin\dna-language.vsix (7 files, 5.79 KB)
+Inno Setup 6 Command-Line Compiler
+Copyright (C) 1997-2026 Jordan Russell. All rights reserved.
+Portions Copyright (C) 2000-2026 Martijn Laan. All rights reserved.
+Portions Copyright (C) 2001-2004 Alex Yackimoff. All rights reserved.
+https://www.innosetup.com
+
+Compiler engine version: Inno Setup 6.7.3
+Non-commercial use only
+
+Preprocessing
+   Reading file: %USERPROFILE%\AppData\Local\Programs\Inno Setup 6\ISPPBuiltins.iss
+Parsing [Setup] section, line 5
+Parsing [Setup] section, line 6
+Parsing [Setup] section, line 7
+Parsing [Setup] section, line 8
+Parsing [Setup] section, line 9
+Parsing [Setup] section, line 10
+Parsing [Setup] section, line 11
+Parsing [Setup] section, line 12
+Parsing [Setup] section, line 13
+Parsing [Setup] section, line 14
+Parsing [Setup] section, line 15
+Parsing [Setup] section, line 16
+Parsing [Setup] section, line 17
+Parsing [Setup] section, line 18
+Parsing [Setup] section, line 19
+Parsing [Setup] section, line 20
+Parsing [Setup] section, line 21
+Parsing [Setup] section, line 22
+Parsing [Setup] section, line 23
+Parsing [Setup] section, line 24
+Parsing [Setup] section, line 25
+Parsing [Setup] section, line 26
+Reading file (InfoBeforeFile)
+Reading file (WizardImageFile)
+Reading file (WizardSmallImageFile)
+Preparing Setup program executable
+   Verification successful
+   Updating icons (Setup.e32)
+   Updating version info (Setup.e32)
+Determining language code pages
+   Reading file: %USERPROFILE%\AppData\Local\Programs\Inno Setup 6\Default.isl
+   Messages in script file
+Reading default messages from Default.isl
+Parsing [LangOptions], [Messages], and [CustomMessages] sections
+   Reading file: %USERPROFILE%\AppData\Local\Programs\Inno Setup 6\Default.isl
+   Messages in script file
+Reading [Code] section
+Parsing [Tasks] section, line 29
+Parsing [Tasks] section, line 30
+Parsing [Tasks] section, line 31
+Parsing [Tasks] section, line 32
+Parsing [Icons] section, line 50
+Parsing [Icons] section, line 51
+Parsing [Registry] section, line 54
+Parsing [Registry] section, line 55
+Parsing [Registry] section, line 56
+Parsing [UninstallDelete] section, line 47
+Parsing [Files] section, line 35
+   Reading version info: %USERPROFILE%\AppData\Local\Temp\dna-build-veabtjas\stage\installer\dependencies.ps1
+Parsing [Files] section, line 36
+Parsing [Files] section, line 37
+Parsing [Files] section, line 38
+Parsing [Files] section, line 39
+Parsing [Files] section, line 40
+Parsing [Files] section, line 41
+   Reading version info: %USERPROFILE%\AppData\Local\Temp\dna-build-veabtjas\stage\installer\..\examples\buffer.dna
+   Reading version info: %USERPROFILE%\AppData\Local\Temp\dna-build-veabtjas\stage\installer\..\examples\contracts.dna
+   Reading version info: %USERPROFILE%\AppData\Local\Temp\dna-build-veabtjas\stage\installer\..\examples\dense.dna
+   Reading version info: %USERPROFILE%\AppData\Local\Temp\dna-build-veabtjas\stage\installer\..\examples\fibonacci.dna
+   Reading version info: %USERPROFILE%\AppData\Local\Temp\dna-build-veabtjas\stage\installer\..\examples\hello.dna
+   Reading version info: %USERPROFILE%\AppData\Local\Temp\dna-build-veabtjas\stage\installer\..\examples\loops.dna
+   Reading version info: %USERPROFILE%\AppData\Local\Temp\dna-build-veabtjas\stage\installer\..\examples\modern.dna
+   Reading version info: %USERPROFILE%\AppData\Local\Temp\dna-build-veabtjas\stage\installer\..\examples\ownership.dna
+   Reading version info: %USERPROFILE%\AppData\Local\Temp\dna-build-veabtjas\stage\installer\..\examples\rust_style.dna
+   Reading version info: %USERPROFILE%\AppData\Local\Temp\dna-build-veabtjas\stage\installer\..\examples\scalars.dna
+Parsing [Files] section, line 42
+   Reading version info: %USERPROFILE%\AppData\Local\Temp\dna-build-veabtjas\stage\installer\..\main.dna
+Parsing [Files] section, line 43
+   Reading version info: %USERPROFILE%\AppData\Local\Temp\dna-build-veabtjas\stage\installer\..\server.dna
+Parsing [Files] section, line 44
+Compiling [Code] section
+Creating setup files
+   Verification successful
+   Updating icons (Setup.exe)
+   Compressing: %USERPROFILE%\AppData\Local\Temp\dna-build-veabtjas\stage\installer\dependencies.ps1
+   Compressing: %USERPROFILE%\AppData\Local\Temp\dna-build-veabtjas\stage\installer\..\bin\dna.exe
+   Compressing: %USERPROFILE%\AppData\Local\Temp\dna-build-veabtjas\stage\installer\dna.cmd
+   Compressing: %USERPROFILE%\AppData\Local\Temp\dna-build-veabtjas\stage\installer\..\dna\adapters.py
+   Compressing: %USERPROFILE%\AppData\Local\Temp\dna-build-veabtjas\stage\installer\..\dna\adapter_sources.py
+   Compressing: %USERPROFILE%\AppData\Local\Temp\dna-build-veabtjas\stage\installer\..\dna\backend.py
+   Compressing: %USERPROFILE%\AppData\Local\Temp\dna-build-veabtjas\stage\installer\..\dna\bindings.py
+   Compressing: %USERPROFILE%\AppData\Local\Temp\dna-build-veabtjas\stage\installer\..\dna\compiler.py
+   Compressing: %USERPROFILE%\AppData\Local\Temp\dna-build-veabtjas\stage\installer\..\dna\doctor.py
+   Compressing: %USERPROFILE%\AppData\Local\Temp\dna-build-veabtjas\stage\installer\..\dna\dynamic_worker.py
+   Compressing: %USERPROFILE%\AppData\Local\Temp\dna-build-veabtjas\stage\installer\..\dna\go_gen.py
+   Compressing: %USERPROFILE%\AppData\Local\Temp\dna-build-veabtjas\stage\installer\..\dna\indent.py
+   Compressing: %USERPROFILE%\AppData\Local\Temp\dna-build-veabtjas\stage\installer\..\dna\ownership.py
+   Compressing: %USERPROFILE%\AppData\Local\Temp\dna-build-veabtjas\stage\installer\..\dna\packages.py
+   Compressing: %USERPROFILE%\AppData\Local\Temp\dna-build-veabtjas\stage\installer\..\dna\projects.py
+   Compressing: %USERPROFILE%\AppData\Local\Temp\dna-build-veabtjas\stage\installer\..\dna\python_worker.py
+   Compressing: %USERPROFILE%\AppData\Local\Temp\dna-build-veabtjas\stage\installer\..\dna\rpc_source.py
+   Compressing: %USERPROFILE%\AppData\Local\Temp\dna-build-veabtjas\stage\installer\..\dna\rust_gen.py
+   Compressing: %USERPROFILE%\AppData\Local\Temp\dna-build-veabtjas\stage\installer\..\dna\server.py
+   Compressing: %USERPROFILE%\AppData\Local\Temp\dna-build-veabtjas\stage\installer\..\dna\terminal.py
+   Compressing: %USERPROFILE%\AppData\Local\Temp\dna-build-veabtjas\stage\installer\..\dna\updater.py
+   Compressing: %USERPROFILE%\AppData\Local\Temp\dna-build-veabtjas\stage\installer\..\dna\__init__.py
+   Compressing: %USERPROFILE%\AppData\Local\Temp\dna-build-veabtjas\stage\installer\..\dna\__main__.py
+   Compressing: %USERPROFILE%\AppData\Local\Temp\dna-build-veabtjas\stage\installer\..\native\frontend.py
+   Compressing: %USERPROFILE%\AppData\Local\Temp\dna-build-veabtjas\stage\installer\..\examples\buffer.dna
+   Compressing: %USERPROFILE%\AppData\Local\Temp\dna-build-veabtjas\stage\installer\..\examples\contracts.dna
+   Compressing: %USERPROFILE%\AppData\Local\Temp\dna-build-veabtjas\stage\installer\..\examples\dense.dna
+   Compressing: %USERPROFILE%\AppData\Local\Temp\dna-build-veabtjas\stage\installer\..\examples\fibonacci.dna
+   Compressing: %USERPROFILE%\AppData\Local\Temp\dna-build-veabtjas\stage\installer\..\examples\hello.dna
+   Compressing: %USERPROFILE%\AppData\Local\Temp\dna-build-veabtjas\stage\installer\..\examples\loops.dna
+   Compressing: %USERPROFILE%\AppData\Local\Temp\dna-build-veabtjas\stage\installer\..\examples\modern.dna
+   Compressing: %USERPROFILE%\AppData\Local\Temp\dna-build-veabtjas\stage\installer\..\examples\ownership.dna
+   Compressing: %USERPROFILE%\AppData\Local\Temp\dna-build-veabtjas\stage\installer\..\examples\rust_style.dna
+   Compressing: %USERPROFILE%\AppData\Local\Temp\dna-build-veabtjas\stage\installer\..\examples\scalars.dna
+   Compressing: %USERPROFILE%\AppData\Local\Temp\dna-build-veabtjas\stage\installer\..\main.dna
+   Compressing: %USERPROFILE%\AppData\Local\Temp\dna-build-veabtjas\stage\installer\..\server.dna
+   Compressing: %USERPROFILE%\AppData\Local\Temp\dna-build-veabtjas\stage\installer\..\bin\dna-language.vsix
+   Compressing Setup program executable
+   Updating version info (Setup.exe)
+   Updating manifest (Setup.exe)
+
+
+Successful compile (1.516 sec). Resulting Setup program filename is:
+%USERPROFILE%\AppData\Local\Temp\dna-build-veabtjas\stage\dist\DNA-Setup-0.6.0-windows-x64.exe
+verified SHA256 DNA-0.6.0-windows-x64.zip 044d0a79fcea1d300262d5f9760912e491ba89dd62070ad2dd9b8d439254f9ca
+verified SHA256 DNA-Setup-0.6.0-windows-x64.exe 4430f84f12370a16d8107362ea1afe89a830bf7ef601a04fa743352911b4dd89
+In file included from %USERPROFILE%\AppData\Local\Temp\dna-build-veabtjas\previous\native\..\native\driver.c:51:
+%USERPROFILE%\AppData\Local\Temp\dna-build-veabtjas\previous\native\..\native\syntax.h:164:14: warning: 'fopen' is
+deprecated: This function or variable may be unsafe. Consider using fopen_s instead. To disable deprecation, use
+_CRT_SECURE_NO_WARNINGS. See online help for details. [-Wdeprecated-declarations]
+  164 |     FILE *in=fopen(src,"rb");
+      |              ^
+C:\Program Files (x86)\Windows Kits\10\Include\10.0.26100.0\ucrt\stdio.h:212:20: note: 'fopen' has been explicitly
+marked deprecated here
+  212 |     _Check_return_ _CRT_INSECURE_DEPRECATE(fopen_s)
+      |                    ^
+C:\Program Files (x86)\Microsoft Visual Studio\18\BuildTools\VC\Tools\MSVC\14.51.36231\include\vcruntime.h:358:55:
+note: expanded from macro '_CRT_INSECURE_DEPRECATE'
+  358 |         #define _CRT_INSECURE_DEPRECATE(_Replacement) _CRT_DEPRECATE_TEXT(    \
+      |                                                       ^
+C:\Program Files (x86)\Microsoft Visual Studio\18\BuildTools\VC\Tools\MSVC\14.51.36231\include\vcruntime.h:348:47:
+note: expanded from macro '_CRT_DEPRECATE_TEXT'
+  348 | #define _CRT_DEPRECATE_TEXT(_Text) __declspec(deprecated(_Text))
+      |                                               ^
+In file included from %USERPROFILE%\AppData\Local\Temp\dna-build-veabtjas\previous\native\..\native\driver.c:51:
+%USERPROFILE%\AppData\Local\Temp\dna-build-veabtjas\previous\native\..\native\syntax.h:174:15: warning: 'fopen' is
+deprecated: This function or variable may be unsafe. Consider using fopen_s instead. To disable deprecation, use
+_CRT_SECURE_NO_WARNINGS. See online help for details. [-Wdeprecated-declarations]
+  174 |     FILE *out=fopen(dest,"wbx");
+      |               ^
+C:\Program Files (x86)\Windows Kits\10\Include\10.0.26100.0\ucrt\stdio.h:212:20: note: 'fopen' has been explicitly
+marked deprecated here
+  212 |     _Check_return_ _CRT_INSECURE_DEPRECATE(fopen_s)
+      |                    ^
+C:\Program Files (x86)\Microsoft Visual Studio\18\BuildTools\VC\Tools\MSVC\14.51.36231\include\vcruntime.h:358:55:
+note: expanded from macro '_CRT_INSECURE_DEPRECATE'
+  358 |         #define _CRT_INSECURE_DEPRECATE(_Replacement) _CRT_DEPRECATE_TEXT(    \
+      |                                                       ^
+C:\Program Files (x86)\Microsoft Visual Studio\18\BuildTools\VC\Tools\MSVC\14.51.36231\include\vcruntime.h:348:47:
+note: expanded from macro '_CRT_DEPRECATE_TEXT'
+  348 | #define _CRT_DEPRECATE_TEXT(_Text) __declspec(deprecated(_Text))
+      |                                               ^
+%USERPROFILE%\AppData\Local\Temp\dna-build-veabtjas\previous\native\..\native\driver.c:77:5: warning: 'strcpy' is
+deprecated: This function or variable may be unsafe. Consider using strcpy_s instead. To disable deprecation, use
+_CRT_SECURE_NO_WARNINGS. See online help for details. [-Wdeprecated-declarations]
+   77 |     strcpy(out,file); return 0;
+      |     ^
+C:\Program Files (x86)\Windows Kits\10\Include\10.0.26100.0\ucrt\string.h:130:1: note: 'strcpy' has been explicitly
+marked deprecated here
+  130 | __DEFINE_CPP_OVERLOAD_STANDARD_FUNC_0_1(
+      | ^
+C:\Program Files (x86)\Windows Kits\10\Include\10.0.26100.0\ucrt\corecrt.h:874:5: note: expanded from macro
+'__DEFINE_CPP_OVERLOAD_STANDARD_FUNC_0_1'
+  874 |     __DEFINE_CPP_OVERLOAD_STANDARD_FUNC_0_1_EX(_ReturnType, _ReturnPolicy, _DeclSpec, _FuncName,
+_FuncName##_s, _DstType, _SalAttributeDst, _DstType, _Dst, _TType1, _TArg1)
+      |     ^
+C:\Program Files (x86)\Windows Kits\10\Include\10.0.26100.0\ucrt\corecrt.h:1933:17: note: expanded from macro
+'__DEFINE_CPP_OVERLOAD_STANDARD_FUNC_0_1_EX'
+ 1933 |                 _CRT_INSECURE_DEPRECATE(_SecureFuncName) _DeclSpec _ReturnType __cdecl
+_FuncName(_SalAttributeDst _DstType *_Dst, _TType1 _TArg1);
+      |                 ^
+C:\Program Files (x86)\Microsoft Visual Studio\18\BuildTools\VC\Tools\MSVC\14.51.36231\include\vcruntime.h:358:55:
+note: expanded from macro '_CRT_INSECURE_DEPRECATE'
+  358 |         #define _CRT_INSECURE_DEPRECATE(_Replacement) _CRT_DEPRECATE_TEXT(    \
+      |                                                       ^
+C:\Program Files (x86)\Microsoft Visual Studio\18\BuildTools\VC\Tools\MSVC\14.51.36231\include\vcruntime.h:348:47:
+note: expanded from macro '_CRT_DEPRECATE_TEXT'
+  348 | #define _CRT_DEPRECATE_TEXT(_Text) __declspec(deprecated(_Text))
+      |                                               ^
+%USERPROFILE%\AppData\Local\Temp\dna-build-veabtjas\previous\native\..\native\driver.c:153:7: warning: '_open' is
+deprecated: This function or variable may be unsafe. Consider using _sopen_s instead. To disable deprecation, use
+_CRT_SECURE_NO_WARNINGS. See online help for details. [-Wdeprecated-declarations]
+  153 |     a=open(src,O_RDONLY|O_BIN);
+      |       ^
+%USERPROFILE%\AppData\Local\Temp\dna-build-veabtjas\previous\native\..\native\driver.c:29:14: note: expanded from
+macro 'open'
+   29 | #define open _open
+      |              ^
+C:\Program Files (x86)\Windows Kits\10\Include\10.0.26100.0\ucrt\corecrt_io.h:420:24: note: '_open' has been
+explicitly marked deprecated here
+  420 |         _Check_return_ _CRT_INSECURE_DEPRECATE(_sopen_s)
+      |                        ^
+C:\Program Files (x86)\Microsoft Visual Studio\18\BuildTools\VC\Tools\MSVC\14.51.36231\include\vcruntime.h:358:55:
+note: expanded from macro '_CRT_INSECURE_DEPRECATE'
+  358 |         #define _CRT_INSECURE_DEPRECATE(_Replacement) _CRT_DEPRECATE_TEXT(    \
+      |                                                       ^
+C:\Program Files (x86)\Microsoft Visual Studio\18\BuildTools\VC\Tools\MSVC\14.51.36231\include\vcruntime.h:348:47:
+note: expanded from macro '_CRT_DEPRECATE_TEXT'
+  348 | #define _CRT_DEPRECATE_TEXT(_Text) __declspec(deprecated(_Text))
+      |                                               ^
+%USERPROFILE%\AppData\Local\Temp\dna-build-veabtjas\previous\native\..\native\driver.c:155:7: warning: '_open' is
+deprecated: This function or variable may be unsafe. Consider using _sopen_s instead. To disable deprecation, use
+_CRT_SECURE_NO_WARNINGS. See online help for details. [-Wdeprecated-declarations]
+  155 |     b=open(dest,O_WRONLY|O_CREAT|O_EXCL|O_BIN,OUTMODE);
+      |       ^
+%USERPROFILE%\AppData\Local\Temp\dna-build-veabtjas\previous\native\..\native\driver.c:29:14: note: expanded from
+macro 'open'
+   29 | #define open _open
+      |              ^
+C:\Program Files (x86)\Windows Kits\10\Include\10.0.26100.0\ucrt\corecrt_io.h:420:24: note: '_open' has been
+explicitly marked deprecated here
+  420 |         _Check_return_ _CRT_INSECURE_DEPRECATE(_sopen_s)
+      |                        ^
+C:\Program Files (x86)\Microsoft Visual Studio\18\BuildTools\VC\Tools\MSVC\14.51.36231\include\vcruntime.h:358:55:
+note: expanded from macro '_CRT_INSECURE_DEPRECATE'
+  358 |         #define _CRT_INSECURE_DEPRECATE(_Replacement) _CRT_DEPRECATE_TEXT(    \
+      |                                                       ^
+C:\Program Files (x86)\Microsoft Visual Studio\18\BuildTools\VC\Tools\MSVC\14.51.36231\include\vcruntime.h:348:47:
+note: expanded from macro '_CRT_DEPRECATE_TEXT'
+  348 | #define _CRT_DEPRECATE_TEXT(_Text) __declspec(deprecated(_Text))
+      |                                               ^
+%USERPROFILE%\AppData\Local\Temp\dna-build-veabtjas\previous\native\..\native\driver.c:186:15: warning: 'fopen' is
+deprecated: This function or variable may be unsafe. Consider using fopen_s instead. To disable deprecation, use
+_CRT_SECURE_NO_WARNINGS. See online help for details. [-Wdeprecated-declarations]
+  186 |     FILE *src=fopen(from,"rb");if(!src){perror(from);return 1;}
+      |               ^
+C:\Program Files (x86)\Windows Kits\10\Include\10.0.26100.0\ucrt\stdio.h:212:20: note: 'fopen' has been explicitly
+marked deprecated here
+  212 |     _Check_return_ _CRT_INSECURE_DEPRECATE(fopen_s)
+      |                    ^
+C:\Program Files (x86)\Microsoft Visual Studio\18\BuildTools\VC\Tools\MSVC\14.51.36231\include\vcruntime.h:358:55:
+note: expanded from macro '_CRT_INSECURE_DEPRECATE'
+  358 |         #define _CRT_INSECURE_DEPRECATE(_Replacement) _CRT_DEPRECATE_TEXT(    \
+      |                                                       ^
+C:\Program Files (x86)\Microsoft Visual Studio\18\BuildTools\VC\Tools\MSVC\14.51.36231\include\vcruntime.h:348:47:
+note: expanded from macro '_CRT_DEPRECATE_TEXT'
+  348 | #define _CRT_DEPRECATE_TEXT(_Text) __declspec(deprecated(_Text))
+      |                                               ^
+%USERPROFILE%\AppData\Local\Temp\dna-build-veabtjas\previous\native\..\native\driver.c:190:12: warning: '_open' is
+deprecated: This function or variable may be unsafe. Consider using _sopen_s instead. To disable deprecation, use
+_CRT_SECURE_NO_WARNINGS. See online help for details. [-Wdeprecated-declarations]
+  190 |         fd=open(to,O_WRONLY|O_CREAT|O_EXCL|O_BIN,
+      |            ^
+%USERPROFILE%\AppData\Local\Temp\dna-build-veabtjas\previous\native\..\native\driver.c:29:14: note: expanded from
+macro 'open'
+   29 | #define open _open
+      |              ^
+C:\Program Files (x86)\Windows Kits\10\Include\10.0.26100.0\ucrt\corecrt_io.h:420:24: note: '_open' has been
+explicitly marked deprecated here
+  420 |         _Check_return_ _CRT_INSECURE_DEPRECATE(_sopen_s)
+      |                        ^
+C:\Program Files (x86)\Microsoft Visual Studio\18\BuildTools\VC\Tools\MSVC\14.51.36231\include\vcruntime.h:358:55:
+note: expanded from macro '_CRT_INSECURE_DEPRECATE'
+  358 |         #define _CRT_INSECURE_DEPRECATE(_Replacement) _CRT_DEPRECATE_TEXT(    \
+      |                                                       ^
+C:\Program Files (x86)\Microsoft Visual Studio\18\BuildTools\VC\Tools\MSVC\14.51.36231\include\vcruntime.h:348:47:
+note: expanded from macro '_CRT_DEPRECATE_TEXT'
+  348 | #define _CRT_DEPRECATE_TEXT(_Text) __declspec(deprecated(_Text))
+      |                                               ^
+%USERPROFILE%\AppData\Local\Temp\dna-build-veabtjas\previous\native\..\native\driver.c:232:21: warning: 'getenv' is
+deprecated: This function or variable may be unsafe. Consider using _dupenv_s instead. To disable deprecation, use
+_CRT_SECURE_NO_WARNINGS. See online help for details. [-Wdeprecated-declarations]
+  232 |     const char *old=getenv("PATH");
+      |                     ^
+C:\Program Files (x86)\Windows Kits\10\Include\10.0.26100.0\ucrt\stdlib.h:1183:20: note: 'getenv' has been explicitly
+marked deprecated here
+ 1183 |     _Check_return_ _CRT_INSECURE_DEPRECATE(_dupenv_s)
+      |                    ^
+C:\Program Files (x86)\Microsoft Visual Studio\18\BuildTools\VC\Tools\MSVC\14.51.36231\include\vcruntime.h:358:55:
+note: expanded from macro '_CRT_INSECURE_DEPRECATE'
+  358 |         #define _CRT_INSECURE_DEPRECATE(_Replacement) _CRT_DEPRECATE_TEXT(    \
+      |                                                       ^
+C:\Program Files (x86)\Microsoft Visual Studio\18\BuildTools\VC\Tools\MSVC\14.51.36231\include\vcruntime.h:348:47:
+note: expanded from macro '_CRT_DEPRECATE_TEXT'
+  348 | #define _CRT_DEPRECATE_TEXT(_Text) __declspec(deprecated(_Text))
+      |                                               ^
+%USERPROFILE%\AppData\Local\Temp\dna-build-veabtjas\previous\native\..\native\driver.c:254:13: warning: 'fopen' is
+deprecated: This function or variable may be unsafe. Consider using fopen_s instead. To disable deprecation, use
+_CRT_SECURE_NO_WARNINGS. See online help for details. [-Wdeprecated-declarations]
+  254 |     FILE *f=fopen(marker,"rb");
+      |             ^
+C:\Program Files (x86)\Windows Kits\10\Include\10.0.26100.0\ucrt\stdio.h:212:20: note: 'fopen' has been explicitly
+marked deprecated here
+  212 |     _Check_return_ _CRT_INSECURE_DEPRECATE(fopen_s)
+      |                    ^
+C:\Program Files (x86)\Microsoft Visual Studio\18\BuildTools\VC\Tools\MSVC\14.51.36231\include\vcruntime.h:358:55:
+note: expanded from macro '_CRT_INSECURE_DEPRECATE'
+  358 |         #define _CRT_INSECURE_DEPRECATE(_Replacement) _CRT_DEPRECATE_TEXT(    \
+      |                                                       ^
+C:\Program Files (x86)\Microsoft Visual Studio\18\BuildTools\VC\Tools\MSVC\14.51.36231\include\vcruntime.h:348:47:
+note: expanded from macro '_CRT_DEPRECATE_TEXT'
+  348 | #define _CRT_DEPRECATE_TEXT(_Text) __declspec(deprecated(_Text))
+      |                                               ^
+%USERPROFILE%\AppData\Local\Temp\dna-build-veabtjas\previous\native\..\native\driver.c:332:37: warning: 'strcpy' is
+deprecated: This function or variable may be unsafe. Consider using strcpy_s instead. To disable deprecation, use
+_CRT_SECURE_NO_WARNINGS. See online help for details. [-Wdeprecated-declarations]
+  332 |         memcpy(fallback,source,len);strcpy(fallback+len,EXE);output=fallback;
+      |                                     ^
+C:\Program Files (x86)\Windows Kits\10\Include\10.0.26100.0\ucrt\string.h:130:1: note: 'strcpy' has been explicitly
+marked deprecated here
+  130 | __DEFINE_CPP_OVERLOAD_STANDARD_FUNC_0_1(
+      | ^
+C:\Program Files (x86)\Windows Kits\10\Include\10.0.26100.0\ucrt\corecrt.h:874:5: note: expanded from macro
+'__DEFINE_CPP_OVERLOAD_STANDARD_FUNC_0_1'
+  874 |     __DEFINE_CPP_OVERLOAD_STANDARD_FUNC_0_1_EX(_ReturnType, _ReturnPolicy, _DeclSpec, _FuncName,
+_FuncName##_s, _DstType, _SalAttributeDst, _DstType, _Dst, _TType1, _TArg1)
+      |     ^
+C:\Program Files (x86)\Windows Kits\10\Include\10.0.26100.0\ucrt\corecrt.h:1933:17: note: expanded from macro
+'__DEFINE_CPP_OVERLOAD_STANDARD_FUNC_0_1_EX'
+ 1933 |                 _CRT_INSECURE_DEPRECATE(_SecureFuncName) _DeclSpec _ReturnType __cdecl
+_FuncName(_SalAttributeDst _DstType *_Dst, _TType1 _TArg1);
+      |                 ^
+C:\Program Files (x86)\Microsoft Visual Studio\18\BuildTools\VC\Tools\MSVC\14.51.36231\include\vcruntime.h:358:55:
+note: expanded from macro '_CRT_INSECURE_DEPRECATE'
+  358 |         #define _CRT_INSECURE_DEPRECATE(_Replacement) _CRT_DEPRECATE_TEXT(    \
+      |                                                       ^
+C:\Program Files (x86)\Microsoft Visual Studio\18\BuildTools\VC\Tools\MSVC\14.51.36231\include\vcruntime.h:348:47:
+note: expanded from macro '_CRT_DEPRECATE_TEXT'
+  348 | #define _CRT_DEPRECATE_TEXT(_Text) __declspec(deprecated(_Text))
+      |                                               ^
+%USERPROFILE%\AppData\Local\Temp\dna-build-veabtjas\previous\native\..\native\driver.c:334:20: warning: 'getenv' is
+deprecated: This function or variable may be unsafe. Consider using _dupenv_s instead. To disable deprecation, use
+_CRT_SECURE_NO_WARNINGS. See online help for details. [-Wdeprecated-declarations]
+  334 |     const char *cc=getenv("DNA_CC");
+      |                    ^
+C:\Program Files (x86)\Windows Kits\10\Include\10.0.26100.0\ucrt\stdlib.h:1183:20: note: 'getenv' has been explicitly
+marked deprecated here
+ 1183 |     _Check_return_ _CRT_INSECURE_DEPRECATE(_dupenv_s)
+      |                    ^
+C:\Program Files (x86)\Microsoft Visual Studio\18\BuildTools\VC\Tools\MSVC\14.51.36231\include\vcruntime.h:358:55:
+note: expanded from macro '_CRT_INSECURE_DEPRECATE'
+  358 |         #define _CRT_INSECURE_DEPRECATE(_Replacement) _CRT_DEPRECATE_TEXT(    \
+      |                                                       ^
+C:\Program Files (x86)\Microsoft Visual Studio\18\BuildTools\VC\Tools\MSVC\14.51.36231\include\vcruntime.h:348:47:
+note: expanded from macro '_CRT_DEPRECATE_TEXT'
+  348 | #define _CRT_DEPRECATE_TEXT(_Text) __declspec(deprecated(_Text))
+      |                                               ^
+11 warnings generated.
+DNA 0.5.5 (native bootstrap CLI)
+Collecting python-slugify==8.0.4
+  Using cached python_slugify-8.0.4-py2.py3-none-any.whl.metadata (8.5 kB)
+Collecting text-unidecode>=1.3 (from python-slugify==8.0.4)
+  Using cached text_unidecode-1.3-py2.py3-none-any.whl.metadata (2.4 kB)
+Using cached python_slugify-8.0.4-py2.py3-none-any.whl (10 kB)
+Using cached text_unidecode-1.3-py2.py3-none-any.whl (78 kB)
+Saved .\.dna\tmp9bpsnb9x\python_slugify-8.0.4-py2.py3-none-any.whl
+Saved .\.dna\tmp9bpsnb9x\text_unidecode-1.3-py2.py3-none-any.whl
+Successfully downloaded python-slugify text-unidecode
+Processing .\.dna\cache\python_slugify-8.0.4-py2.py3-none-any.whl
+Processing .\.dna\cache\text_unidecode-1.3-py2.py3-none-any.whl
+Installing collected packages: text-unidecode, python-slugify
+
+Successfully installed python-slugify-8.0.4 text-unidecode-1.3
+No broken requirements found.
+PASS project and dependency preservation 0.5.5
+PASS project and dependency preservation 0.6.0
+Restore the previous local DNA runtime? [y/N] Restored DNA 0.5.5.
+PASS project and dependency preservation 0.5.5
+PASS staged build and rollback

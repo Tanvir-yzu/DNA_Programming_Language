@@ -6,6 +6,16 @@
   <strong>Python-style syntax · Static types · Native code via LLVM</strong>
 </p>
 
+## 0.6.0 development build
+
+Try the checked [scalars](examples/scalars.dna) and [dense arrays](examples/dense.dna) with the LLVM frontend. The [CPU lab](examples/lab/README.md) runs scientific computing, classification, inference, image processing and repeated worker cleanup. [CUDA](examples/cuda/README.md) has a separate environment. Read the [release notes and compatibility report](docs/hardening-060.md) before installing dependencies.
+
+~~~powershell
+python -m dna run examples/scalars.dna
+python -m dna run examples/dense.dna
+~~~
+
+
 <p align="center">
   <img src="https://img.shields.io/github/v/release/Tanvir-yzu/DNA_Programming_Language?style=flat-square&amp;color=53e5c2" alt="Latest release">
   <img src="https://img.shields.io/badge/status-experimental-b6a6ff?style=flat-square" alt="Experimental">
@@ -207,7 +217,7 @@ The LLVM frontend supports `Int`, `Bool`, static `String` literals and `Void`. I
 - Heap buffers hold integers only. Their length is fixed at allocation time between 1 and 1,000,000 elements.
 - Moves stay within a block. Borrows are local aliases that cannot escape their scope.
 - Automatic cleanup applies to normal control flow. Traps terminate the process, and stack exhaustion remains possible. The compiler, backend and runtime are trusted and have no formal safety proof.
-- Floats, growable vectors, generics, structs, enums, user modules, a package registry, concurrency and arbitrary FFI remain unsupported.
+- The LLVM frontend supports checked floating point and dense owned arrays. Generic instantiations, structs and enums are available through selected foreign bindings. Native user-defined generic types, arbitrary FFI and a DNA package registry remain outside this release.
 
 ## Inside the compiler
 
