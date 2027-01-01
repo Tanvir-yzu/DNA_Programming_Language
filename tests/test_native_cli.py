@@ -27,7 +27,7 @@ class NativeCLI(unittest.TestCase):
     def sample(self,name="arithmetic"):
         return ROOT/"bootstrap/examples"/(name+".dna")
     def test_version(self):
-        r=self.cmd("--version");self.assertEqual(r.returncode,0);self.assertIn(b"DNA 0.5.3",r.stdout)
+        r=self.cmd("--version");self.assertEqual(r.returncode,0);self.assertIn(b"DNA 0.5.4",r.stdout)
     @unittest.skipIf(sys.version_info < (3,11), "pkg requires tomllib")
     def test_adapter_dispatch(self):
         r=self.cmd("check",ROOT/"examples/polyglot/main.dna")
