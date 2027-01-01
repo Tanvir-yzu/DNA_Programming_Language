@@ -1,0 +1,5 @@
+[packages]
+"go:math" = "1"
+"python:numpy" = "2.4.6"
+"python:torch" = "2.10.0"
+"rust:checked" = "1"

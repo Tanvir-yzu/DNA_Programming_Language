@@ -6,6 +6,7 @@ import re
 from pathlib import Path
 import platform
 import shutil
+import sys
 import subprocess
 import tempfile
 
@@ -99,12 +100,56 @@ def linux_object(ir, output, optimization):
         if mod.value: fn('LLVMDisposeModule',None,ptr)(mod)
         fn('LLVMContextDispose',None,ptr)(ctx)
 
-def build(ir, output, optimization=2):
+def link_adapters(cmd, temp, output, optimization, project, modules):
+    from .packages import check, paths
+    from .adapter_sources import RUST
+    root = Path(project or ".").resolve()
+    try:
+        check(root, [m.replace(".", ":") for m in modules])
+    except (OSError, ValueError, TypeError, KeyError, AttributeError) as exc:
+        raise BackendError(f"adapter setup: {exc}") from exc
+    _, python, go = paths(root)
+    rustc = shutil.which("rustc")
+    if not rustc:
+        raise BackendError("polyglot builds require rustc and a native linker")
+    env = dict(os.environ, RUSTUP_AUTO_INSTALL="0", DNA_PY=str(python), DNA_GO=str(go),
+               DNA_WORKER=str(root/".dna"/"worker.py"))
+    bridge = temp / "bridge.rs"
+    bridge.write_text(RUST, encoding="utf8")
+    link = [rustc, "--edition=2021", str(bridge), "-C", f"opt-level={optimization}", "-o", str(output)]
+    if os.name=="nt": link.extend(["-l", "legacy_stdio_definitions"])
+    flags = [arg for arg in cmd[1:-2] if arg.startswith("-")]
+    if os.getenv("DNA_ASAN") == "1":
+        flags.append("-fsanitize=address")
+        if os.name == "nt":
+            resource = subprocess.check_output([cmd[0], "-print-resource-dir"], text=True).strip()
+            lib = Path(resource) / "lib/windows"
+            link.extend(["-L", str(lib), "-l", "clang_rt.asan_dynamic-x86_64",
+                         "-C", "link-arg=/wholearchive:clang_rt.asan_dynamic_runtime_thunk-x86_64.lib"])
+        elif sys.platform == "linux":
+            link.extend(["-C", "link-arg=-lasan"])
+        else:
+            raise BackendError("DNA_ASAN requires Windows x64 or Linux")
+    for source in cmd[1:-2]:
+        if source.startswith("-"): continue
+        obj = Path(source).with_suffix(".o")
+        subprocess.run([cmd[0], *flags, "-c", source, "-o", str(obj)], check=True)
+        link.extend(["-C", f"link-arg={obj}"])
+    subprocess.run(link, check=True, env=env, cwd=temp)
+
+
+def build(ir, output, optimization=2, project=None):
     output=Path(output).resolve()
     output.parent.mkdir(parents=True,exist_ok=True)
     with tempfile.TemporaryDirectory(prefix='dna-') as directory:
         temp=Path(directory); src=temp/'program.ll'
         clang=shutil.which('clang')
+        adapters = re.search(r"^; adapters (.+)$",ir,re.M)
+        if adapters:
+            if not clang: raise BackendError("polyglot builds require Clang")
+            ir=ir.replace("define i32 @main()", "define i32 @dna_entry()")
+            if os.getenv("DNA_ASAN") == "1":
+                ir=re.sub(r"^(define [^\n]+\)) \{", r"\1 sanitize_address {", ir, flags=re.M)
         if clang:
             cmd=[clang,f'-O{optimization}',str(src),'-o',str(output)]
             if os.name == 'nt':
@@ -125,6 +170,8 @@ def build(ir, output, optimization=2):
             cc=shutil.which('cc')
             if not cc: raise BackendError('System C linker missing (install GCC or Clang).')
             cmd=[cc,str(obj),'-o',str(output)]
-        try: subprocess.run(cmd,check=True)
+        try:
+            if adapters: link_adapters(cmd,temp,output,optimization,project,adapters[1].split())
+            else: subprocess.run(cmd,check=True)
         except (OSError,subprocess.CalledProcessError) as exc: raise BackendError(f'Native linker failed: {exc}') from exc
     return output

@@ -232,3 +232,51 @@ python -m unittest discover -s tests -v
 - Full self-hosting, complete memory-safety proof and general-purpose standard library remain development goals.
 
 Only compile and run trusted source code. The native bootstrap is experimental, not a sandbox or production-grade verified compiler.
+
+## Optional typed adapters
+
+Use a source checkout of this branch. Existing standalone projects need no manifest or new tools. For the demo, use 64-bit CPython with venv and pip (3.11+ with matching binary wheels), Clang and its native linker, stable rustc (1.79+), and Go 1.21+. The package commands and worker installs are separate from Setup and runtime updates. Allow disk space for both the wheel cache and unpacked packages.
+
+From the repository root in PowerShell, with Clang on PATH, run the following. The checked-in demo lock targets Windows x64 CPython 3.14. For a different target, first copy the demo sources and manifest to a fresh directory without the Windows lock. Keep each target's lock with the corresponding cache.
+
+```powershell
+$env:PYTHONPATH = "$PWD"
+Set-Location examples/polyglot
+python -m dna pkg install
+python -m dna pkg doctor
+python -m dna check main.dna
+python -m dna doctor tensor.dna --check-only
+python -m dna run main.dna -O0
+python -m dna build tensor.dna -O2 -o tensor.exe
+.\tensor.exe
+python -m dna pkg install --offline
+```
+
+On Linux or macOS, from the checkout root, use a fresh directory for the target lock.
+
+```sh
+export PYTHONPATH="$PWD"
+demo=$(mktemp -d)
+cp examples/polyglot/*.dna examples/polyglot/dna.toml "$demo/"
+cd "$demo"
+python3 -m dna pkg install
+python3 -m dna run main.dna
+python3 -m dna run tensor.dna
+```
+
+For a new project, use these commands in the directory containing the DNA files. Use the rebuilt native launcher or replace `dna` with `python -m dna` and set PYTHONPATH to the checkout. Skip torch for a scalar-only project.
+
+```sh
+dna pkg init
+dna pkg add python:numpy
+dna pkg add go:math
+dna pkg add rust:checked
+dna pkg add python:torch
+dna pkg list
+dna pkg install
+dna pkg doctor
+```
+
+Only these four adapters are available. `dna pkg remove python:torch` edits the manifest. `dna pkg update python:numpy` selects the registry pin, which may already be current. Both require another explicit install to apply a changed manifest. `dna update` continues to manage the DNA runtime alone. The manifest writer owns the entire [packages] table and rewrites comments. Archive existing locks before intentionally switching targets or adapter revisions. Review the new dependency graph and hashes before sharing a lock.
+
+Keep `dna.toml` and `dna.lock` in version control. The local `.dna/` holds generated workers, the Go module, a venv, a binding inventory and cached wheels. A clean offline install requires the lock, matching tools and `.dna/cache/`. To prune old packages, install into a fresh environment with the cache and lock. Rebuild executables after relocating a project because worker paths are absolute.

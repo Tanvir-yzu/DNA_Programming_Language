@@ -1,0 +1,8 @@
+import python.torch as pt
+import go.math as gm
+import rust.checked as rs
+
+def main() -> int:
+    values = pt.tensor3(10, 20, 30)
+    print(rs.add(gm.sum(values), 12))
+    return 0

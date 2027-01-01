@@ -8,11 +8,12 @@ class Owner:
     alive: bool = True
     shared: int = 0
     exclusive: bool = False
+    element: str = "Int"
 
 @dataclass(frozen=True)
 class Borrow:
     owner: Owner
     exclusive: bool
 
-RESOURCE_TYPES={'Buffer','Heap','Borrow'}
+RESOURCE_TYPES={'Tensor','Buffer','Heap','Borrow'}
 RESOURCE_INITIALIZERS={'buffer','heap','move','borrow','borrow_mut'}

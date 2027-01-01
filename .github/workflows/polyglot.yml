@@ -1,0 +1,62 @@
+name: Typed adapters
+on:
+  pull_request:
+  push:
+    branches-ignore: [main]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  integration:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [windows-latest, ubuntu-latest, macos-latest]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 40
+    env:
+      DNA_INTEGRATION: '1'
+      DNA_NO_UPDATE_NOTICES: '1'
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.12'
+      - uses: actions/setup-go@v6
+        with:
+          go-version: '1.24.x'
+          cache: false
+      - name: Check tooling and formatting
+        shell: bash
+        run: |
+          clang --version
+          rustc --version
+          python -m pip install ruff
+          files="dna/adapter_sources.py dna/adapters.py dna/packages.py dna/python_worker.py tests/test_polyglot.py benchmarks/polyglot.py"
+          ruff format --check $files
+          ruff check $files
+          python -c "from dna.adapter_sources import RUST,GO; from pathlib import Path; Path('bridge.rs').write_text(RUST); Path('worker.go').write_bytes(GO.encode())"
+          rustfmt --edition 2021 --check bridge.rs
+          test -z "$(gofmt -l worker.go)"
+      - name: Resolve target-specific lock and replay offline
+        working-directory: examples/polyglot
+        shell: bash
+        run: |
+          export PYTHONPATH="$GITHUB_WORKSPACE"
+          mv dna.lock windows-314.lock
+          python -m dna pkg install
+          python -m dna pkg install --offline
+          python -m dna pkg doctor
+          python -m dna doctor main.dna --check-only
+      - name: Run all tests including real workers
+        run: python -m unittest discover -s tests -v
+      - name: Check portable packaging
+        if: runner.os == 'Windows'
+        run: |
+          .\native\build-native.cmd
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          .\bin\dna.exe check examples/polyglot/main.dna
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          python .github/scripts/package_windows.py

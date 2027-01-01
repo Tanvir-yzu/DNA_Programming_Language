@@ -1,5 +1,8 @@
 """DNA v0.1 experimental typed language frontend and LLVM IR emitter."""
 import re
+import math
+import struct
+from .adapters import MODULES
 from dataclasses import dataclass
 from .ownership import Owner,Borrow,RESOURCE_TYPES,RESOURCE_INITIALIZERS
 
@@ -31,6 +34,12 @@ def lex(source):
         p=m.end()
     result.append(Token('eof','',line,col)); return result
 
+class Program(list):
+    def __init__(self, imports):
+        super().__init__()
+        self.imports = imports
+
+
 class Parser:
     def __init__(self, source):
         from .indent import looks_indented, lex_indented
@@ -46,10 +55,27 @@ class Parser:
         if self.t.kind==k: return self.take(k)
         return None
     def typ(self, allow_void=False):
+        if self.t.value in ('Float64','Int64'):
+            return {'Int64':'Int','Float64':'Float64'}[self.take('id').value]
         if self.t.kind not in (('Int','Bool','String','Void') if allow_void else ('Int','Bool','String')):
             self.fail("expected type")
         return self.take(self.t.kind).value
     def parse(self):
+        self.imports = {}
+        funcs = Program(self.imports)
+        while self.indented and self.t.value == "import" and self.ts[self.i+1].kind=="id":
+            self.take("id")
+            language = self.take("id")
+            self.take(".")
+            module = language.value + "." + self.take("id").value
+            if module not in MODULES:
+                error(language, f"unknown adapter {module}")
+            if self.t.value != "as": self.fail("expected as")
+            self.take("id")
+            alias = self.take("id")
+            if alias.value in self.imports: error(alias,"duplicate module alias")
+            self.imports[alias.value] = module
+            self.take(";")
         if self.indented and self.t.kind not in ('fn', 'eof'):
             name = Token('id', 'main', self.t.line, self.t.col)
             body = []
@@ -59,8 +85,8 @@ class Parser:
                 body.append(self.stmt())
             zero = Token('int', '0', self.t.line, self.t.col)
             body.append(('return', self.t, ('lit', zero)))
-            return [(name, [], 'Int', body)]
-        funcs=[]
+            funcs.append((name, [], 'Int', body))
+            return funcs
         while self.t.kind!='eof':
             self.take('fn'); name=self.take('id'); self.take('('); args=[]
             if self.t.kind!=')':
@@ -134,30 +160,40 @@ class Parser:
             self.take(t.kind); left=('unary',t,self.expr(3 if t.kind=='not' else 7))
         elif t.kind=='(':
             self.take('('); left=self.expr(); self.take(')')
-        elif t.kind in ('int','string','true','false'):
+        elif t.kind in ('int','float','string','true','false'):
             self.take(t.kind); left=('lit',t)
         elif t.kind=='id':
             self.take('id')
+            signature = None
+            if self.match("."):
+                if t.value not in self.imports: error(t,"unknown module alias")
+                module = self.imports[t.value]
+                t = self.take("id")
+                signature = MODULES[module].get(t.value)
+                if not signature: error(t, f"unknown adapter function {module}.{t.value}")
+                if self.t.kind != "(": self.fail("expected foreign call")
             if self.match('('):
                 args=[]
                 if self.t.kind!=')':
                     while True:
                         args.append(self.expr())
                         if not self.match(','): break
-                self.take(')'); left=('call',t,args)
+                self.take(')'); left=('foreign',t,args,signature) if signature else ('call',t,args)
             else: left=('name',t)
         else: self.fail("expected expression")
         while self.PREC.get(self.t.kind,0)>=minimum:
             op=self.take(self.t.kind); right=self.expr(self.PREC[op.kind]+1); left=('binary',op,left,right)
         return left
 
-IRTYPE={'Int':'i64','Bool':'i1','String':'ptr','Void':'void'}
+IRTYPE={'Float64':'double','Int':'i64','Bool':'i1','String':'ptr','Void':'void'}
 def error(t,m): raise CompileError(f"{t.line}:{t.col}: {m}")
 
 class Module:
     def __init__(self, funcs):
+        self.imports = getattr(funcs,"imports",{})
         self.funcs=funcs; self.sigs={}; self.globals=[]; self.strings={}; self.uses_heap=False; self.uses_io=False
         for name,args,ret,_ in funcs:
+            if name.value in self.imports: error(name,"function shadows module alias")
             if name.value in RESOURCE_INITIALIZERS | {'get','set','len','read_byte','write_byte','write_text'}: error(name,'reserved builtin')
             if name.value in self.sigs: error(name,"duplicate function")
             if len({a.value for a,_ in args})!=len(args): error(name,"duplicate parameter")
@@ -179,9 +215,17 @@ class Module:
             'declare {i64, i1} @llvm.sadd.with.overflow.i64(i64, i64)',
             'declare {i64, i1} @llvm.ssub.with.overflow.i64(i64, i64)',
             'declare {i64, i1} @llvm.smul.with.overflow.i64(i64, i64)']
+        if self.imports:
+            header += ["; adapters " + " ".join(sorted(set(self.imports.values()))),
+                       "@dna_error = global i32 0", "@dna_live = global i64 0",
+                       "declare i32 @dna_call(i8,i64,i64,i64,ptr,i64,ptr)"]
         if self.uses_heap: header += ['declare ptr @calloc(i64, i64)', 'declare void @free(ptr)']
         if self.uses_io: header += ['declare i32 @getchar()', 'declare i32 @putchar(i32)']
         return '\n'.join(header+self.globals+fs+['define i32 @main() {','entry:',f'  %r = call i64 @tl_{entry}()','  %exit = trunc i64 %r to i32','  ret i32 %exit','}'])+'\n'
+
+def is_resource(e):
+    return ((e[0]=="call" and e[1].value in RESOURCE_INITIALIZERS)
+            or (e[0]=="foreign" and e[3].output=="Tensor"))
 
 class Function:
     def __init__(self, mod,name,args,ret,body):
@@ -197,11 +241,26 @@ class Function:
     def branch(self,v,a,b):
         self.ins(f'br i1 {v}, label %{a}, label %{b}'); self.ended=True
     def start(self,l): self.lines.append(l+':'); self.label=l; self.ended=False
-    def guard(self,cond):
+    def count_live(self,delta):
+        if self.mod.imports:
+            old=self.val("load i64, ptr @dna_live")
+            new=self.val(f"add i64 {old}, {delta}")
+            self.ins(f"store i64 {new}, ptr @dna_live")
+
+    def guard(self,cond,code=7):
         bad=self.fresh('trap'); good=self.fresh('ok'); self.branch(cond,bad,good)
-        self.start(bad); self.ins('call void @llvm.trap()'); self.ins('unreachable')
+        self.start(bad)
+        self.cleanup_return()
+        if self.mod.imports:
+            self.ins(f"store i32 {code}, ptr @dna_error")
+            result = "void" if self.ret=="Void" else f"{IRTYPE[self.ret]} zeroinitializer"
+            self.ins(f"ret {result}")
+        else:
+            self.ins('call void @llvm.trap()')
+            self.ins('unreachable')
         self.start(good)
     def var(self,t,ty,mut,v):
+        if t.value in self.mod.imports: error(t,"local shadows module alias")
         if t.value in self.scopes[-1]: error(t,'duplicate local variable')
         ptr='%'+self.fresh('slot')
         self.alloc.append(f'  {ptr} = alloca {IRTYPE[ty]}')
@@ -216,6 +275,7 @@ class Function:
         if found is not None: return found
         error(t,f'unknown variable {t.value}')
     def buffer_decl(self,t,mut,e):
+        if t.value in self.mod.imports: error(t,"local shadows module alias")
         if t.value in self.scopes[-1]: error(t,'duplicate local variable')
         args=e[2]
         if len(args)!=1 or args[0][0]!='lit' or args[0][1].kind!='int': error(e[1],'buffer size must be an integer literal')
@@ -226,11 +286,27 @@ class Function:
         self.ins(f'call void @llvm.memset.p0.i64(ptr {ptr}, i8 0, i64 {n*8}, i1 false)')
         self.scopes[-1][t.value]=('Buffer',mut,(ptr,n))
     def resource_decl(self,t,mut,e):
+        if t.value in self.mod.imports: error(t,"local shadows module alias")
         if t.value in self.scopes[-1]: error(t,'duplicate local variable')
+        if e[0]=="foreign":
+            self.mod.uses_heap=True
+            ptr=self.val("call ptr @calloc(i64 3, i64 8)")
+            self.guard(self.val(f"icmp eq ptr {ptr}, null"))
+            self.count_live(1)
+            # Register before evaluating arguments, without exposing a partial result.
+            scope=self.scopes[-1]
+            key="<pending tensor>"
+            scope[key]=("Tensor",False,Owner(ptr,"3"))
+            self.foreign(e,ptr)
+            scope[t.value]=scope.pop(key)
+            return
         op=e[1].value; args=e[2]
         if op=='buffer': self.buffer_decl(t,mut,e); return
         if op=='heap':
-            if len(args)!=1: error(e[1],'heap requires one length')
+            element='Int'
+            if len(args)==2 and args[1][0]=='name' and args[1][1].value in ('Int64','Float64'):
+                if args[1][1].value=='Float64': element='Float64'
+            elif len(args)!=1: error(e[1],'heap requires one length and optional Int64 or Float64')
             ty,n=self.expr(args[0]); self.expect(e[1],ty,'Int')
             invalid=self.val(f'icmp uge i64 {n}, 1000001')
             empty=self.val(f'icmp eq i64 {n}, 0')
@@ -238,7 +314,8 @@ class Function:
             self.mod.uses_heap=True
             ptr=self.val(f'call ptr @calloc(i64 {n}, i64 8)')
             self.guard(self.val(f'icmp eq ptr {ptr}, null'))
-            self.scopes[-1][t.value]=('Heap',mut,Owner(ptr,n)); return
+            self.count_live(1)
+            self.scopes[-1][t.value]=('Heap',mut,Owner(ptr,n,element=element)); return
         if len(args)!=1 or args[0][0]!='name': error(e[1],f'{op} requires a heap owner name')
         src=args[0][1]; ty,src_mut,owner=self.lookup(src)
         if ty!='Heap': error(src,f'{op} requires a heap owner, not {ty}')
@@ -248,7 +325,7 @@ class Function:
                 error(src,'move requires an owner declared in the same lexical block')
             if owner.shared or owner.exclusive: error(src,'cannot move a borrowed owner')
             owner.alive=False
-            self.scopes[-1][t.value]=('Heap',mut,Owner(owner.ptr,owner.length)); return
+            self.scopes[-1][t.value]=('Heap',mut,Owner(owner.ptr,owner.length,element=owner.element)); return
         exclusive=op=='borrow_mut'
         if owner.exclusive or (exclusive and owner.shared): error(src,'conflicting borrow')
         if exclusive and not src_mut: error(src,'mutable borrow requires a mutable owner')
@@ -258,7 +335,8 @@ class Function:
     def cleanup_scope(self,scope):
         # Emitting cleanup is path-specific; do not mutate compiler state at return.
         for ty,_,resource in reversed(list(scope.values())):
-            if ty=='Heap' and resource.alive:
+            if ty in ('Heap','Tensor') and resource.alive:
+                self.count_live(-1)
                 self.ins(f'call void @free(ptr {resource.ptr})')
     def cleanup_return(self):
         for scope in reversed(self.scopes): self.cleanup_scope(scope)
@@ -273,7 +351,7 @@ class Function:
         ty,mut,loc=self.lookup(args[0][1])
         if ty=='Buffer':
             ptr,n=loc
-        elif ty=='Heap':
+        elif ty in ('Heap','Tensor'):
             if not loc.alive: error(args[0][1],'use after move')
             if loc.exclusive or (op=='set' and loc.shared): error(args[0][1],'owner access conflicts with active borrow')
             ptr,n=loc.ptr,loc.length
@@ -287,16 +365,57 @@ class Function:
         self.guard(self.val(f'icmp uge i64 {idx}, {n}'))
         if ty=='Buffer': address=self.val(f'getelementptr [{n} x i64], ptr {ptr}, i64 0, i64 {idx}')
         else: address=self.val(f'getelementptr i64, ptr {ptr}, i64 {idx}')
-        if op=='get': return 'Int',self.val(f'load i64, ptr {address}')
-        vt,v=self.expr(args[2]); self.expect(t,vt,'Int'); self.ins(f'store i64 {v}, ptr {address}'); return 'Void',None
+        element='Int' if ty=='Buffer' else (loc.owner if ty=='Borrow' else loc).element
+        if op=='get': return element,self.val(f'load {IRTYPE[element]}, ptr {address}')
+        vt,v=self.expr(args[2]); self.expect(t,vt,element)
+        self.ins(f'store {IRTYPE[element]} {v}, ptr {address}')
+        return 'Void',None
     def expect(self,t,actual,wanted):
         if actual!=wanted: error(t,f'expected {wanted}, got {actual}')
     def checked(self,op,a,b):
         pair=self.val(f'call {{i64, i1}} @llvm.s{op}.with.overflow.i64(i64 {a}, i64 {b})')
         v=self.val(f'extractvalue {{i64, i1}} {pair}, 0')
         o=self.val(f'extractvalue {{i64, i1}} {pair}, 1'); self.guard(o); return v
+    def foreign(self,e,out=None):
+        _,t,args,sig=e
+        if len(args)!=len(sig.inputs): error(t,"incorrect number of arguments")
+        if sig.output=="Tensor" and out is None: error(t,"tensor must initialize a local binding")
+        words=["0"]*3
+        data,n="null","0"
+        for i,(arg,wanted) in enumerate(zip(args,sig.inputs)):
+            if wanted=="Array":
+                if arg[0]!="name": error(t,"expected owned Int64 array or tensor")
+                ty,_,owner=self.lookup(arg[1])
+                if ty not in ("Heap","Tensor","Borrow"): error(t,"expected Int64 array or tensor")
+                if ty=="Borrow": owner=owner.owner
+                elif owner.exclusive: error(t,"owner access conflicts with active borrow")
+                if not owner.alive: error(t,"use after move")
+                if owner.element!="Int": error(t,"expected Int64 array or tensor")
+                data,n=owner.ptr,owner.length
+                continue
+            ty,v=self.expr(arg)
+            self.expect(t,ty,wanted)
+            if ty=="String": data=v
+            elif ty=="Bool": words[i]=self.val(f"zext i1 {v} to i64")
+            else: words[i]=v
+        if out is None:
+            out="%"+self.fresh("result")
+            self.alloc.append(f"  {out} = alloca i64")
+        inputs=", ".join(f"i64 {v}" for v in words)
+        status=self.val(f"call i32 @dna_call(i8 {sig.opcode}, {inputs}, ptr {data}, i64 {n}, ptr {out})")
+        self.guard(self.val(f"icmp ne i32 {status}, 0"),status)
+        if sig.output=="Tensor": return
+        value=self.val(f"load i64, ptr {out}")
+        if sig.output=="Bool": value=self.val(f"trunc i64 {value} to i1")
+        return sig.output,value
+
     def expr(self,e):
         k,t,*args=e
+        if k=="foreign": return self.foreign(e)
+        if k=="lit" and t.kind=="float":
+            value=float(t.value)
+            if not math.isfinite(value): error(t,"nonfinite Float64")
+            return "Float64","0x"+struct.pack(">d",value).hex()
         if k=='lit':
             if t.kind=='int':
                 if int(t.value)>2**63-1: error(t,'integer literal out of range')
@@ -336,14 +455,21 @@ class Function:
             for e,wanted in zip(args[0],types):
                 ty,v=self.expr(e); self.expect(t,ty,wanted); vals.append(f'{IRTYPE[ty]} {v}')
             call=f'call {IRTYPE[ret]} @tl_{t.value}('+', '.join(vals)+')'
-            if ret=='Void': self.ins(call); return ret,None
-            return ret,self.val(call)
+            if ret=='Void':
+                self.ins(call)
+                result=None
+            else: result=self.val(call)
+            if self.mod.imports:
+                status=self.val("load i32, ptr @dna_error")
+                self.guard(self.val(f"icmp ne i32 {status}, 0"),status)
+            return ret,result
         if k=='unary':
             if t.kind=='-' and args[0][0]=='lit' and args[0][1].kind=='int' and int(args[0][1].value)==2**63:
                 return 'Int',str(-2**63)
             ty,v=self.expr(args[0])
             if t.kind in ('!','not'):
                 self.expect(t,ty,'Bool'); return ty,self.val(f'xor i1 {v}, true')
+            if ty=="Float64": return ty,self.val(f"fneg double {v}")
             self.expect(t,ty,'Int'); return ty,self.checked('sub','0',v)
         a,b=args; op=t.kind
         ta,va=self.expr(a)
@@ -355,6 +481,17 @@ class Function:
             self.br(end); self.start(end)
             return 'Bool',self.val(f'phi i1 [{skip}, %{prev}], [{vb}, %{right}]')
         tb,vb=self.expr(b)
+        if ta=="Float64":
+            self.expect(t,tb,ta)
+            pred={"==":"oeq","!=":"one","<":"olt","<=":"ole",">":"ogt",">=":"oge"}
+            if op in pred: return "Bool",self.val(f"fcmp {pred[op]} double {va}, {vb}")
+            ins={"+":"fadd","-":"fsub","*":"fmul","/":"fdiv"}.get(op)
+            if not ins: error(t,"unsupported Float64 operation")
+            value=self.val(f"{ins} double {va}, {vb}")
+            bits=self.val(f"bitcast double {value} to i64")
+            exponent=self.val(f"and i64 {bits}, 9218868437227405312")
+            self.guard(self.val(f"icmp eq i64 {exponent}, 9218868437227405312"))
+            return ta,value
         if op in ('==','!='):
             self.expect(t,tb,ta)
             if ta not in ('Int','Bool'): error(t,'equality requires Int or Bool')
@@ -380,7 +517,7 @@ class Function:
     def stmt(self,s):
         k,t,*a=s
         if k in ('let','var'):
-            if a[1][0]=='call' and a[1][1].value in RESOURCE_INITIALIZERS:
+            if is_resource(a[1]):
                 if a[0] is not None: error(t,'resource uses inferred type')
                 self.resource_decl(t,k=='var',a[1]); return
             ty,v=self.expr(a[1]); declared=a[0] or ty
@@ -389,7 +526,7 @@ class Function:
         elif k in ('assign','autoassign'):
             found=self.find(t)
             if k=='autoassign' and found is None:
-                if a[0][0]=='call' and a[0][1].value in RESOURCE_INITIALIZERS: self.resource_decl(t,True,a[0]); return
+                if is_resource(a[0]): self.resource_decl(t,True,a[0]); return
                 ty,v=self.expr(a[0])
                 if ty=='Void': error(t,'cannot bind Void')
                 self.var(t,ty,True,v); return
@@ -408,6 +545,7 @@ class Function:
                 self.expr(('call',writer,[('lit',a[1])]))
             ty,v=self.expr(a[0])
             if ty=='Int': fmt=self.mod.string('%lld\n'); self.ins(f'call i32 (ptr, ...) @printf(ptr {fmt}, i64 {v})')
+            elif ty=='Float64': fmt=self.mod.string('%.17g\n'); self.ins(f'call i32 (ptr, ...) @printf(ptr {fmt}, double {v})')
             elif ty=='String': fmt=self.mod.string('%s\n'); self.ins(f'call i32 (ptr, ...) @printf(ptr {fmt}, ptr {v})')
             elif ty=='Bool':
                 fmt=self.mod.string('%s\n'); yes=self.mod.string('true'); no=self.mod.string('false')

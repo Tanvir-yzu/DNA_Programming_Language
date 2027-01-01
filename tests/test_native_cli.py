@@ -28,6 +28,14 @@ class NativeCLI(unittest.TestCase):
         return ROOT/"bootstrap/examples"/(name+".dna")
     def test_version(self):
         r=self.cmd("--version");self.assertEqual(r.returncode,0);self.assertIn(b"DNA 0.5.3",r.stdout)
+    @unittest.skipIf(sys.version_info < (3,11), "pkg requires tomllib")
+    def test_adapter_dispatch(self):
+        r=self.cmd("check",ROOT/"examples/polyglot/main.dna")
+        self.assertEqual(r.returncode,0,r.stderr)
+        self.assertIn(b"Type check passed",r.stdout)
+        r=self.cmd("pkg","init")
+        self.assertEqual(r.returncode,0,r.stderr)
+        self.assertTrue((self.root/"dna.toml").exists())
     def test_doctor(self):
         src = self.root / "doctor test.dna"
         src.write_text("total = 30\nprint(totl)")

@@ -57,6 +57,8 @@ Choose a compiler and run the commands from the repository root.
 
 ### LLVM frontend
 
+The [typed interop preview](examples/polyglot/main.dna) calls NumPy, Go and checked Rust from one DNA file. Its [CPU tensor example](examples/polyglot/tensor.dna) passes a copied PyTorch tensor to Go and prints `72`. DNA keeps lexical ownership. Python and Go run in separate persistent processes with their own garbage collectors. See [optional setup](SETUP.md#optional-typed-adapters), [supported calls](docs/language.md#typed-foreign-calls) and [verification and limits](docs/polyglot.md).
+
 Start with [ownership.dna](examples/ownership.dna). The program fills a four-element buffer with `[1, 2, 3, 4]`, replaces the first value with `10` and prints **`19`**.
 
 ```sh

@@ -1,0 +1,24 @@
+{
+  "adapters": "25cccaa94ba361fbfb529f3860d62983ec00312aa520c7303ff79d5e2b2859b5",
+  "packages": {
+    "go:math": "1",
+    "python:numpy": "2.4.6",
+    "python:torch": "2.10.0",
+    "rust:checked": "1"
+  },
+  "target": "win-amd64-cpython-314",
+  "version": 1,
+  "wheels": {
+    "filelock-4.7.0-py3-none-any.whl": "4683ff145006a0a568ae9ebcacedab5b7c36974ff1852beb8d24eb543b68769b",
+    "fsspec-2026.9.0-py3-none-any.whl": "8dd6e646e99ea382bd85f97a45e6b526a442d79423a7dc673f1e2756d05fcb5f",
+    "jinja2-3.1.6-py3-none-any.whl": "85ece4451f492d0c13c5dd7c13a64681a86afae63a5f347908daf103ce6d2f67",
+    "markupsafe-3.0.4-cp314-cp314-win_amd64.whl": "c1bc67752d5f21013cfe430df4062441714eab79f65a6a05e01505957e9c35fe",
+    "mpmath-1.3.0-py3-none-any.whl": "a0b2b9fe80bbcd81a6647ff13108738cfb482d481d826cc0e02f5b35e5c88d2c",
+    "networkx-3.7-py3-none-any.whl": "e3fd2c13a7814cee3746340d8d7f8598a67f16a58bf47fb7f8793fab6efca1b0",
+    "numpy-2.4.6-cp314-cp314-win_amd64.whl": "b507f5c4c1d508876d1819b6bf9a49d365b96320b5d4993426b33a23ca4b8261",
+    "setuptools-84.2.1-py3-none-any.whl": "ca140b45d5325a9478f880e351484f62fef15f336462e449ca0c03c873d589c2",
+    "sympy-1.14.0-py3-none-any.whl": "e091cc3e99d2141a0ba2847328f5479b05d94a6635cb96148ccb3f34671bd8f5",
+    "torch-2.10.0-cp314-cp314-win_amd64.whl": "6528f13d2a8593a1a412ea07a99812495bec07e9224c28b2a25c0a30c7da025c",
+    "typing_extensions-4.16.0-py3-none-any.whl": "481caa481374e813c1b176ada14e97f1f67a4539ce9cfeb3f350d78d6370c2e8"
+  }
+}

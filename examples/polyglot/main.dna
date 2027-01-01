@@ -1,0 +1,12 @@
+import python.numpy as np
+import go.math as gm
+import rust.checked as rs
+
+def main() -> int:
+    total = np.sum3(10, 20, 30)
+    root = gm.isqrt(144)
+    result = rs.add(total, root)
+    print(total)
+    print(root)
+    print(result)
+    return 0

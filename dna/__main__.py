@@ -8,10 +8,10 @@ from . import __version__
 from .compiler import compile_source, CompileError
 from .backend import build, BackendError
 
-def run_program(ir, optimization=2):
+def run_program(ir, optimization=2, project=None):
     suffix = '.exe' if os.name == 'nt' else ''
     with tempfile.TemporaryDirectory() as directory:
-        exe = build(ir, Path(directory) / ('program' + suffix), optimization)
+        exe = build(ir, Path(directory) / ('program' + suffix), optimization, project)
         sys.stdout.flush()
         status = subprocess.run([str(exe)]).returncode
         return status if status >= 0 else 128 - status
@@ -20,6 +20,12 @@ def main():
     p=argparse.ArgumentParser(prog='dna',description='DNA experimental native compiler')
     p.add_argument('--version',action='version',version=f'DNA {__version__}')
     sub=p.add_subparsers(dest='command',required=True)
+    pkg=sub.add_parser("pkg",help="manage project adapters")
+    operations=pkg.add_subparsers(dest="operation",required=True)
+    for op in ("init","list","doctor","install","add","remove","update"):
+        parser=operations.add_parser(op)
+        if op in ("add","remove","update"): parser.add_argument("package")
+        if op=="install": parser.add_argument("--offline",action="store_true")
     update=sub.add_parser('update',help='check, install or roll back a DNA release')
     action=update.add_mutually_exclusive_group()
     action.add_argument('--check',action='store_true',help='compare versions without installing')
@@ -42,6 +48,12 @@ def main():
         from .updater import notify
         notify(__version__)
     a=p.parse_args()
+    if a.command=="pkg":
+        from .packages import command
+        try: return command(a)
+        except (OSError, ValueError, TypeError, KeyError, AttributeError, subprocess.SubprocessError) as exc:
+            print(f"dna pkg: {exc}",file=sys.stderr)
+            return 1
     try:
         if a.command=='update':
             from .updater import update
@@ -53,7 +65,7 @@ def main():
             return serve(a.source,a.port)
         if a.command=='doctor':
             from .doctor import diagnose
-            execute = None if a.check_only or a.json else run_program
+            execute = None if a.check_only or a.json else lambda ir: run_program(ir,project=a.source.resolve().parent)
             return diagnose(a.source,strict=a.strict,as_json=a.json,execute=execute)
         ir=compile_source(a.source.read_text(encoding='utf-8'))
         if a.command=='check': print('Type check passed'); return 0
@@ -67,8 +79,8 @@ def main():
         if a.command=='build':
             out=a.output or a.source.with_suffix(suffix or '.bin')
             if out.resolve()==a.source.resolve(): raise BackendError('Output would overwrite source')
-            print(f'Built {build(ir,out,a.O)}'); return 0
-        return run_program(ir,a.O)
+            print(f'Built {build(ir,out,a.O,a.source.resolve().parent)}'); return 0
+        return run_program(ir,a.O,a.source.resolve().parent)
     except (CompileError,BackendError,OSError,UnicodeError,RecursionError) as e:
         print(f'{a.source}: {e}',file=sys.stderr); return 1
 if __name__=='__main__':

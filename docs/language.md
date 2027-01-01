@@ -63,10 +63,41 @@ Types are exact; no implicit value conversion. Operator precedence, low to high:
 
 ## Architecture
 
-Source → tokens (line and column) → AST → typed semantic checks during lowering → textual LLVM IR → LLVM optimisation and native target code → system linker. With Clang, LLVM builds an executable directly; on Linux x86-64, a fallback uses LLVM C API to parse, verify, optimize and emit an object then uses the native linker. The native executable uses C runtime printf and LLVM trap, with no Python runtime dependency.
+Source → tokens (line and column) → AST → typed semantic checks during lowering → textual LLVM IR → LLVM optimisation and native target code → system linker. With Clang, LLVM builds an executable directly; on Linux x86-64, a fallback uses LLVM C API to parse, verify, optimize and emit an object then uses the native linker. Standalone native executables use C runtime printf and LLVM trap without a Python runtime dependency.
 
 Compilation safety is not a formal proof: the compiler, LLVM and native runtime are trusted. A future MIR must acquire defined semantics and proof obligations before claiming verified lowering.
 
 ## Heap ownership
 
 See ownership-design.md for implemented `heap`, `move`, `borrow`, and `borrow_mut`. Heap operations reuse get/set/len. Resource bindings require inferred type. All lengths checked, no resource escape and no raw pointers in DNA.
+
+## Typed foreign calls
+
+Use leading `import language.module as alias` declarations in the indented frontend. An alias names a module. Each dotted call resolves to a fixed signature during parsing and is type checked during LLVM lowering. DNA accepts no user-supplied ABI declarations or implicit numeric conversions. An import selects the full frontend in the rebuilt native launcher. The brace bootstrap grammar is unchanged.
+
+| Import | Function | Result |
+| --- | --- | --- |
+| `python.numpy` | `sum3(Int, Int, Int)` | Int, exact NumPy object accumulation checked on conversion to Int64 |
+| `python.torch` | `tensor3(Int, Int, Int)` | Immutable owned CPU Int64 tensor copy of shape [3] |
+| `go.math` | `isqrt(Int)` | Int, floor square root for nonnegative input |
+| `go.math` | `sum(array)` | Int, checked left-to-right sum of an Int64 heap, live borrow or tensor |
+| `rust.checked` | `add(Int, Int)` | Int, checked addition |
+| `rust.checked` | `invert(Bool)` | Bool |
+| `rust.checked` | `chars(String)` | Int, number of Unicode scalar values in UTF-8 |
+
+`Int64` is a spelling of Int in annotations. Indented source also accepts finite Float64 literals such as `1.25` and `2e3`, unary minus, arithmetic with +, -, *, /, comparisons and print. Both operands must have the same type. Nonfinite literals are compile errors. Operations producing infinity or NaN fail at runtime. Foreign Float64 calls are outside this registry.
+
+```python
+import go.math as gm
+import python.torch as pt
+
+def main() -> int:
+    weights = heap(2, Float64)
+    set(weights, 0, 1.5)
+    print(get(weights, 0) * 2.0)
+    data = pt.tensor3(10, 20, 30)
+    print(gm.sum(data))
+    return 0
+```
+
+`heap(n)` and `heap(n, Int64)` allocate the same zero-initialized owned array. Float64 arrays use the same 1 through 1,000,000 length bound, index checks, moves and lexical borrows. Tensor construction must initialize a fresh inferred local. Tensors allow len, get and synchronous Go sum. They cannot be mutated, moved, returned or copied by assignment. A worker never receives the address of an array. See [runtime details](polyglot.md).

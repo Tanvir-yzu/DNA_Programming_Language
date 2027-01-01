@@ -8,13 +8,13 @@ from .compiler import Token, CompileError, KEYWORDS
 
 ALIASES = {'def':'fn','int':'Int','bool':'Bool','str':'String','None':'Void',
            'True':'true','False':'false','and':'&&','or':'||','not':'not'}
-PUNCT = set('-> == != <= >= ( ) { } , : + - * / % < > ='.split())
+PUNCT = set('. -> == != <= >= ( ) { } , : + - * / % < > ='.split())
 
 def looks_indented(source):
     for line in source.splitlines():
         stripped=line.strip()
         if stripped and not stripped.startswith(('#','//')):
-            return bool(re.match(r'(?:def|print|let)\b|[A-Za-z_]\w*\s*=(?!=)',stripped))
+            return bool(re.match(r'(?:def|print|let|import)\b|[A-Za-z_]\w*\s*=(?!=)',stripped))
     return False
 
 def lex_indented(source):
@@ -56,6 +56,7 @@ def lex_indented(source):
                 v=ALIASES.get(v,v)
                 kind=v if v in KEYWORDS or v in ('&&','||','!','not') else 'id'
             elif k==tokenize.NUMBER and re.fullmatch(r'[0-9]+',v): kind='int'
+            elif k==tokenize.NUMBER and re.fullmatch(r'(?:[0-9]+\.[0-9]+(?:[eE][+-]?[0-9]+)?|[0-9]+[eE][+-]?[0-9]+)',v): kind='float'
             elif k==tokenize.STRING:
                 if not v.startswith(('"',"'")) or v.startswith(('"""',"'''")):
                     fail(pos,'only ordinary single/double quoted strings are supported')

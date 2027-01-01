@@ -81,7 +81,7 @@ static int lower_source(const char *p,FILE *out){
         }
         /* Dispatch before the bootstrap rewrites an indented function as
          * a top-level script. Comments and strings are already tokenized. */
-        if(first && same(t,"def") && identifier(*token(p).start))
+        if(first && (same(t,"def") || same(t,"import")) && identifier(*token(p).start))
             return USE_FRONTEND;
         if(first){
             first=0;
