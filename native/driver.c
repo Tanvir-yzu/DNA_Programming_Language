@@ -50,7 +50,7 @@ static int fail(const char *msg) {
 }
 #include "syntax.h"
 static void help(void) {
-    puts("DNA 0.5.4 — native bootstrap CLI (restricted brace syntax)\n"
+    puts("DNA 0.5.5 — native bootstrap CLI (restricted brace syntax)\n"
          "Usage: dna run SOURCE.dna [-O0..-O3]\n"
          "       dna build SOURCE.dna [-O0..-O3] [-o FILE]\n"
          "       dna check SOURCE.dna\n"
@@ -310,7 +310,7 @@ int main(int argc,char **argv){
     if(active!=-1)return active;
 #endif
     if(argc==1 || (argc==2 && !strcmp(argv[1],"--help"))){help();return argc==1?1:0;}
-    if(argc==2 && !strcmp(argv[1],"--version")){puts("DNA 0.5.4 (native bootstrap CLI)");return 0;}
+    if(argc==2 && !strcmp(argv[1],"--version")){puts("DNA 0.5.5 (native bootstrap CLI)");return 0;}
     if(!strcmp(argv[1],"pkg") || !strcmp(argv[1],"doctor") || !strcmp(argv[1],"serve") || !strcmp(argv[1],"update") || !strcmp(argv[1],"--full"))return frontend(argc,argv);
     if(argc<3)return fail("expected a command and .dna source");
     const char *cmd=argv[1],*source=argv[2],*output=NULL,*opt="-O2";
