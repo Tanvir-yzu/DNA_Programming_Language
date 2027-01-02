@@ -1,0 +1,25 @@
+Junction created for %TEMP%\DNA replay root with spaces uhabb7pl\RUNNER~1 <<===>> %TEMP%\DNA replay root with spaces uhabb7pl\runneradmin
+alias %TEMP%\DNA replay root with spaces uhabb7pl\RUNNER~1 canonical %TEMP%\DNA replay root with spaces uhabb7pl\runneradmin
+%TEMP%\DNA replay root with spaces uhabb7pl\RUNNER~1 %TEMP%\DNA replay root with spaces uhabb7pl\runneradmin False
+
+all modules verified
+python : dna pkg: expected local crate inside project
+At line:15 char:65
++ ... -repro.py"; python "$env:TEMP\dna-short-repro.py" *> "$env:TEMP\dna-s ...
++                 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: (dna pkg: expect... inside project:String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+
+Traceback (most recent call last):
+  File "%PROJECT%\.github\scripts\offline_replay.py", line 37, in <module>
+    subprocess.run(
+    ~~~~~~~~~~~~~~^
+        [sys.executable, "-m", "dna", *args], cwd=root, env=env, check=True
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    )
+    ^
+  File "%USERPROFILE%\anaconda3\Lib\subprocess.py", line 578, in run
+    raise CalledProcessError(retcode, process.args,
+                             output=stdout, stderr=stderr)
+subprocess.CalledProcessError: Command '['C:\\Users\\tanvi\\anaconda3\\python.exe', '-m', 'dna', 'pkg', 'install',
+'--offline', '--allow-build']' returned non-zero exit status 1.

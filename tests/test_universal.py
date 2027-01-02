@@ -37,7 +37,11 @@ class Catalog(unittest.TestCase):
             crate = project / "demo" / "stats"
             crate.mkdir(parents=True)
             (crate / "Cargo.toml").touch()
-            link(alias, project)
+            # NTFS with 8.3 generation enabled already created RUNNER~1.
+            # Use that real alias when present, otherwise simulate it.
+            if not alias.exists():
+                link(alias, project)
+            self.assertTrue(alias.samefile(project))
             root = alias / "demo"
             self.assertFalse(crate.resolve().is_relative_to(root))
             self.assertEqual(local_crate(root, "stats"), crate.resolve())
