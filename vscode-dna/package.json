@@ -1,7 +1,7 @@
 {
   "name": "dna-language",
   "displayName": "DNA Programming Language",
-  "version": "0.6.0",
+  "version": "0.6.1",
   "publisher": "tanvir-yzu",
   "description": "DNA grammar, project bindings, signatures, diagnostics and native debug launch",
   "engines": {
