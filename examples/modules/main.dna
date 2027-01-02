@@ -1,0 +1,5 @@
+import calculator as calc
+
+def main() -> int:
+    print(calc.add(10,20))
+    return 0

@@ -1,10 +1,10 @@
 """Static diagnostics using the same parser and semantic checks as dna check."""
-from dataclasses import asdict, dataclass
+from dataclasses import asdict, dataclass, replace
 from difflib import get_close_matches
 import json
 import re
 
-from .compiler import CompileError, Function, Module, Parser, compile_source
+from .compiler import CompileError, Function, Module, program_for
 
 
 def delimiter_issue(lines):
@@ -47,6 +47,7 @@ class Issue:
     column: int
     message: str
     hint: str = ""
+    file: str = ""
 
 
 def compiler_issue(exc, lines):
@@ -139,39 +140,68 @@ class CheckedFunction(Function):
                                      "Read the value or prefix the name with '_' if intentional."))
 
 
-def inspect_source(source,project=None):
-    lines = source.splitlines()
-    issues = []
+def analyze(source, project=None, entry=None):
+    from .modules import SourceError
+    program=graph=None
+    issues=[]
+    lines=source.splitlines()
+    sources={}
     try:
-        module = Module(Parser(source,project).parse())
+        program,graph=program_for(source,project,entry)
+        if graph:
+            sources={str(u.path):u.source.splitlines() for u in graph.units.values()}
+        module=Module(program)
         for function in module.funcs:
-            CheckedFunction(module, function, issues).check(lines)
+            file=str(module.origins.get(function[0].value,""))
+            local=[]
+            CheckedFunction(module,function,local).check(sources.get(file,lines))
+            issues.extend(replace(i,file=file) for i in local)
+    except SourceError as exc:
+        file=str(exc.file)
+        issues.append(replace(compiler_issue(exc.detail,[]),file=file))
     except CompileError as exc:
-        issues.append(delimiter_issue(lines) or compiler_issue(exc, lines))
-    except (RecursionError, ValueError) as exc:
-        issues.append(Issue("error", 1, 1, str(exc)))
-    return sorted(issues, key=lambda issue: (issue.line, issue.column))
+        issues.append(delimiter_issue(lines) or compiler_issue(exc,lines))
+    except (RecursionError,ValueError,OSError) as exc:
+        issues.append(Issue("error",1,1,str(exc)))
+    return sorted(issues,key=lambda i:(i.file,i.line,i.column)),program,graph,sources
+
+
+def inspect_source(source,project=None):
+    return analyze(source,project)[0]
 
 
 def diagnose(path, *, strict=False, as_json=False, execute=None):
-    lines = []
+    lines=[]
+    graph=program=None
+    sources={}
     try:
-        source = path.read_text(encoding="utf-8")
+        source = path.read_text(encoding="utf-8-sig")
         lines = source.splitlines()
-        issues = inspect_source(source,path.resolve().parent)
+        issues,program,graph,sources=analyze(source,path.resolve().parent,path)
     except (OSError, UnicodeError) as exc:
         issues = [Issue("error", 0, 0, str(exc), "Check the file path and UTF-8 encoding.")]
     errors = sum(i.severity == "error" for i in issues)
     warnings = len(issues) - errors
     failed = bool(errors or (strict and warnings))
+    nodes=[]
+    if graph:
+        for name in graph.order:
+            unit=graph.units[name]
+            nodes.append(dict(name=name,file=str(unit.path),
+                              imports={alias:imp.name for alias,imp in unit.program.native.items()},
+                              exports=sorted(unit.program.exports),
+                              calls={t.value: dict(args=[f"{p.value}: {ty}" for p,ty in args],
+                                                  returns=ret,line=t.line,column=t.col)
+                                     for t,args,ret,_ in unit.program if t.value in unit.program.exports}))
     if as_json:
         print(json.dumps(dict(file=str(path), lines=len(lines), errors=errors, warnings=warnings,
-                              diagnostics=[asdict(i) for i in issues])))
+                              graph=nodes,diagnostics=[asdict(i) for i in issues])))
     else:
         from .terminal import show_report
         run = not failed and execute is not None
-        show_report(path, lines, issues, errors, warnings, strict, run=run)
+        if graph:
+            print("Modules: "+", ".join(n["name"] or "<entry>" for n in nodes))
+        show_report(path, lines, issues, errors, warnings, strict=strict, run=run,sources=sources)
         if run:
-            # Use exactly the source that passed inspection, even if the file changes.
-            return execute(compile_source(source,path.resolve().parent))
+            return execute(Module(program).emit())
     return int(failed)

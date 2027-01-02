@@ -34,7 +34,7 @@
     },
     {
       "name": "keyword.control.dna",
-      "match": "\\b(import|as|def|fn|let|var|if|else|while|return|and|or|not)\\b"
+      "match": "\\b(import|as|pub|def|fn|let|var|if|else|while|return|and|or|not)\\b"
     },
     {
       "name": "storage.type.dna",

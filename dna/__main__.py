@@ -5,7 +5,7 @@ import subprocess
 import sys
 import tempfile
 from . import __version__
-from .compiler import compile_source, CompileError
+from .compiler import Module, program_for, CompileError
 from .backend import build, BackendError
 
 def run_program(ir, optimization=2, project=None):
@@ -60,6 +60,9 @@ def main():
     for name in ['check','emit-ir','build','run']:
         q=sub.add_parser(name); q.add_argument('source',type=Path)
         if name in ('emit-ir','build'): q.add_argument('-o','--output',type=Path)
+        if name in ('build','run','emit-ir'):
+            q.add_argument("--no-cache",action="store_true",help="lower all native modules again")
+            q.add_argument("--cache-info",action="store_true",help="report native IR cache hits on stderr")
         if name in ('build','run'): q.add_argument('-O',choices=range(4),type=int,default=2)
     if (sys.stderr.isatty() and sys.stdout.isatty() and 'update' not in sys.argv and 'pkg' not in sys.argv
             and '--json' not in sys.argv and '--help' not in sys.argv
@@ -86,7 +89,23 @@ def main():
             from .doctor import diagnose
             execute = None if a.check_only or a.json else lambda ir: run_program(ir,project=a.source.resolve().parent)
             return diagnose(a.source,strict=a.strict,as_json=a.json,execute=execute)
-        ir=compile_source(a.source.read_text(encoding='utf-8'),a.source.resolve().parent)
+        entry=a.source.resolve(strict=True)
+        funcs,graph=program_for(entry.read_text(encoding="utf-8-sig"),entry.parent,entry)
+        cache=None
+        if graph and a.command!='check' and not a.no_cache:
+            from .module_cache import cache_for
+            cache=cache_for(graph,getattr(a,"O",2))
+        try:
+            ir=Module(funcs).emit(cache=cache)
+        finally:
+            if cache: cache.prune()
+        if getattr(a,"cache_info",False):
+            import json
+            print(json.dumps({"hits":cache.hits,"misses":cache.misses}) if cache else "cache disabled",file=sys.stderr)
+        if getattr(a,"output",None) and graph:
+            dest=a.output.resolve()
+            if any(dest==unit.path or (dest.exists() and dest.samefile(unit.path)) for unit in graph.units.values()):
+                raise BackendError("Output would overwrite source")
         if a.command=='check': print('Type check passed'); return 0
         if a.command=='emit-ir':
             if a.output:

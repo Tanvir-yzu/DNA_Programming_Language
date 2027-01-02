@@ -1,0 +1,4 @@
+import utils as u
+
+pub def add(a: int, b: int) -> int:
+    return u.sum_pair(a,b)

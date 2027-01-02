@@ -162,13 +162,16 @@ def build(ir, output, optimization=2, project=None):
         if adapters:
             if not clang: raise BackendError("polyglot builds require Clang")
             ir=ir.replace("define i32 @main()", "define i32 @dna_entry()")
-            if os.getenv("DNA_ASAN") == "1":
-                ir=re.sub(r"^(define [^\n]+\)) \{", r"\1 sanitize_address {", ir, flags=re.M)
+        sanitize=os.getenv("DNA_ASAN")=="1"
+        if sanitize:
+            if not clang: raise BackendError("DNA_ASAN requires Clang")
+            ir=re.sub(r"^(define [^\n]+\)) \{", r"\1 sanitize_address {", ir, flags=re.M)
         if clang:
             cmd=[clang,f'-O{optimization}',str(src),'-o',str(output)]
+            if sanitize and not adapters: cmd.insert(1,"-fsanitize=address")
             if os.name == 'nt':
                 # Only the string overload uses a pointer as its second argument.
-                ir, count = re.subn(r'call i32 \(ptr, \.\.\.\) @printf\((ptr @\.str\d+, ptr )',
+                ir, count = re.subn(r'call i32 \(ptr, \.\.\.\) @printf\((ptr @\.str\d+(?:_[a-f0-9]*)?, ptr )',
                                     r'call i32 @dna_text(\1', ir)
                 if count:
                     ir += '\ndeclare i32 @dna_text(ptr, ptr)\n'

@@ -30,6 +30,39 @@ exports.run=async function(){
     for(let i=0;i<80 && !vscode.languages.getDiagnostics(doc.uri).length;i++)await delay(250);
     assert(vscode.languages.getDiagnostics(doc.uri).some(d=>d.message.includes("unknown variable")));
     log("PASS Doctor diagnostic");
+    const file=name=>vscode.Uri.file(path.join(root,"fixture","modules",name+".dna"));
+    const entry=await vscode.workspace.openTextDocument(file("main"));
+    const provider=(d,name,text,delta,...args)=>vscode.commands.executeCommand("vscode.execute"+name+"Provider",d.uri,d.positionAt(d.getText().indexOf(text)+delta),...args);
+    let items;
+    for(let i=0;i<60;i++){
+      items=await provider(entry,"CompletionItem","calc.add",5,".");
+      if(items.items.some(i=>i.label==="add"))break;
+      await delay(250);
+    }
+    assert(items.items.some(i=>i.label==="add"));
+    assert((await provider(entry,"Hover","calc.add",6)).length);
+    assert((await provider(entry,"SignatureHelp","calc.add",9,"(")).signatures[0].label.includes("Int"));
+    const [loc]=await provider(entry,"Definition","calc.add",6);
+    assert.equal(loc.uri.fsPath,file("calculator").fsPath);
+    const calc=await vscode.workspace.openTextDocument(loc.uri);
+    const [util]=await provider(calc,"Definition","u.sum_pair",3);
+    assert.equal(util.uri.fsPath,file("utils").fsPath);
+    log("PASS module completion, hover, signature and two definition hops");
+    const change=async text=>{
+      const e=new vscode.WorkspaceEdit();
+      e.replace(calc.uri,new vscode.Range(calc.positionAt(0),calc.positionAt(calc.getText().length)),text);
+      assert(await vscode.workspace.applyEdit(e));
+      assert(await calc.save());
+    };
+    const original=calc.getText();
+    await change(original.replace("u.sum_pair(a,b)","missing"));
+    const broken=()=>vscode.languages.getDiagnostics(calc.uri).some(d=>d.message.includes("unknown variable"));
+    for(let i=0;i<60&&!broken();i++)await delay(250);
+    assert(broken());
+    await change(original);
+    for(let i=0;i<60&&broken();i++)await delay(250);
+    assert(!broken());
+    log("PASS imported diagnostic and repair");
     const valid=await vscode.workspace.openTextDocument(vscode.Uri.file(path.join(root,"fixture","ok.dna")));
     await vscode.window.showTextDocument(valid);
     let started=false;

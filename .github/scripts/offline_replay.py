@@ -35,6 +35,7 @@ with tempfile.TemporaryDirectory(prefix="dna replay ") as tmp:
         ["run", "main.dna"],
         ["run", "extended.dna"],
         ["run", "collections.dna"],
+        ["run", "mixed.dna"],
     ):
         print("dna", *args, flush=True)
         subprocess.run(

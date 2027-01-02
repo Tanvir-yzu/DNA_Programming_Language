@@ -5,18 +5,29 @@ const {execFile} = require("child_process");
 const language = {language: "dna-lang", scheme: "file"};
 const legend = new vs.SemanticTokensLegend(["namespace", "function"]);
 
+// Only use public signatures from the compiler's canonical import graph.
+const reports = new Map();
+function context(doc) {
+  return [...reports.values()].find(r=>r.graph.some(n=>n.name && vs.Uri.file(n.file).fsPath===doc.fileName));
+}
 function catalog(doc) {
-  const uri = vs.Uri.joinPath(doc.uri, "..", "dna.bindings.json");
+  const uri = vs.Uri.joinPath(context(doc)?.entry.uri || doc.uri, "..", "dna.bindings.json");
   const aliases = new Map();
   let raw = "", modules = {};
   try {
     raw = fs.readFileSync(uri.fsPath, "utf8").replace(/^\uFEFF/, "");
     modules = JSON.parse(raw);
-    for (const [, name, alias] of doc.getText().matchAll(/^\s*import\s+([\w.]+)\s+as\s+(\w+)/gm)) {
+  } catch { modules = {}; }
+  const report=context(doc)||reports.get(doc.fileName);
+  for (const node of report?.graph||[]) {
+    if (!node.name) continue;
+    modules[node.name]={calls:Object.fromEntries(Object.entries(node.calls||{}).map(([key,item])=>
+      [key,{...item,source:node.file,doc:node.name+" / "+node.file}]))};
+  }
+  for (const [, name, alias] of doc.getText().matchAll(/^\s*import\s+([\w.]+)\s+as\s+(\w+)/gm)) {
       const module = modules[name];
       if (module?.calls) aliases.set(alias, {name, module});
     }
-  } catch { /* Diagnostics for the saved document come from Doctor. */ }
   return {aliases, raw, uri, modules};
 }
 
@@ -43,23 +54,45 @@ function activate(ctx) {
   const add = (...items) => ctx.subscriptions.push(...items);
   const diagnostics = vs.languages.createDiagnosticCollection("DNA");
   const compiler = () => vs.workspace.getConfiguration("dna").get("executable","dna");
+  const pending=new Map();
+  const refresh=()=>{
+    const groups=new Map();
+    for(const report of reports.values()) {
+      if(context(report.entry)) continue;
+      for(const i of report.issues) {
+        const file=i.file||report.entry.fileName;
+        if(!groups.has(file)) groups.set(file,[]);
+        const p=new vs.Position(Math.max(0,i.line-1),Math.max(0,i.column-1));
+        groups.get(file).push(new vs.Diagnostic(new vs.Range(p,p.translate(0,1)),
+          [i.message,i.hint].filter(Boolean).join(" "),
+          i.severity==="error"?vs.DiagnosticSeverity.Error:vs.DiagnosticSeverity.Warning));
+      }
+    }
+    diagnostics.clear();
+    for(const [file,items] of groups) diagnostics.set(vs.Uri.file(file),items);
+  };
   const check = doc => {
     if (!vs.languages.match(language,doc) || !vs.workspace.isTrusted || doc.isDirty) return;
-    const version = doc.version;
-    execFile(compiler(),["doctor",doc.fileName,"--json"],{timeout:15000,windowsHide:true},(err,out) => {
-      if (doc.isClosed || doc.version!==version) return;
+    const version=doc.version, id=Symbol();
+    pending.set(doc,id);
+    execFile(compiler(),["doctor",doc.fileName,"--json"],{timeout:15000,windowsHide:true},(err,out)=>{
+      if (pending.get(doc)!==id || doc.isClosed || doc.version!==version) return;
       try {
-        const issues = JSON.parse(out).diagnostics;
-        diagnostics.set(doc.uri,issues.map(i => {
-          const p = new vs.Position(Math.max(0,i.line-1),Math.max(0,i.column-1));
-          return new vs.Diagnostic(new vs.Range(p,p.translate(0,1)),[i.message,i.hint].filter(Boolean).join(" "),
-            i.severity==="error" ? vs.DiagnosticSeverity.Error : vs.DiagnosticSeverity.Warning);
-        }));
+        const {graph=[],diagnostics:issues}=JSON.parse(out);
+        reports.set(doc.fileName,{entry:doc,graph,issues});
+        refresh();
       } catch { if (err) console.warn("DNA Doctor",err.message); }
     });
   };
-  add(diagnostics,vs.workspace.onDidOpenTextDocument(check),vs.workspace.onDidSaveTextDocument(check),
-    vs.workspace.onDidCloseTextDocument(doc => diagnostics.delete(doc.uri)));
+  add(diagnostics,vs.workspace.onDidOpenTextDocument(check),vs.workspace.onDidSaveTextDocument(doc=>{
+    check(doc);
+    for(const r of reports.values()) if(r.entry!==doc &&
+      (r.graph.some(n=>vs.Uri.file(n.file).fsPath===doc.fileName)||r.issues.some(i=>i.file && vs.Uri.file(i.file).fsPath===doc.fileName))) check(r.entry);
+  }),vs.workspace.onDidCloseTextDocument(doc=>{
+    pending.delete(doc);
+    reports.delete(doc.fileName);
+    refresh();
+  }));
   vs.workspace.textDocuments.forEach(check);
   add(vs.languages.registerCompletionItemProvider(language,{
     provideCompletionItems(doc,pos) {
@@ -95,6 +128,8 @@ function activate(ctx) {
   add(vs.languages.registerDefinitionProvider(language,{async provideDefinition(doc,pos) {
     const b=binding(doc,pos);
     if (!b) return;
+    if (b.item.source) return new vs.Location(vs.Uri.file(b.item.source),
+      new vs.Position(b.item.line-1,b.item.column-1));
     const target=await vs.workspace.openTextDocument(b.uri);
     const start=b.raw.indexOf(JSON.stringify(b.owner.name));
     const idx=b.raw.indexOf(JSON.stringify(b.name),b.raw.indexOf('"calls"',start));

@@ -1,0 +1,15 @@
+import python.pandas as np
+import go.uuid as uuid
+
+pub def add(a: int, b: int) -> int:
+    pair = heap(2)
+    set(pair,0,a)
+    set(pair,1,b)
+    series = np.series(pair)
+    return np.total(series)
+
+pub def invalid() -> int:
+    data = heap(2)
+    series = np.series(data)
+    item = uuid.parse("invalid")
+    return np.total(series)

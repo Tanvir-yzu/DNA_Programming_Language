@@ -35,10 +35,28 @@ def lex(source):
         p=m.end()
     result.append(Token('eof','',line,col)); return result
 
+@dataclass(frozen=True)
+class NativeImport:
+    name: str
+    token: Token
+    alias: Token
+
+
+def module_identifier(t,alias=False):
+    reserved={'pub','import','as','mut','python','go','rust','Int64','Float32','Float64','UInt64',*ENCODED}
+    if alias: reserved.update({'main','get','set','len','rank','dim','stride','at','uint','int64','f32','f64','dtype','layout','device','read_byte','write_byte','write_text',*RESOURCE_INITIALIZERS})
+    if (not re.fullmatch(r'[A-Za-z_][A-Za-z0-9_]*', t.value)
+            or t.value in reserved or re.fullmatch(r'(?i:con|prn|aux|nul|com[0-9]|lpt[0-9])',t.value)):
+        error(t,'invalid or reserved module name '+t.value)
+
+
 class Program(list):
     def __init__(self, imports):
         super().__init__()
         self.imports = imports
+        self.native = {}
+        self.exports = set()
+        self.script = False
 
 
 class Parser:
@@ -65,27 +83,38 @@ class Parser:
         return self.take(self.t.kind).value
     def parse(self):
         self.imports = {}
-        modules={}
-        if self.t.value=="import":
-            try: modules=registry(self.project)
-            except (KeyError,ValueError,TypeError,AttributeError,OSError) as exc:
-                self.fail(f"invalid dna.bindings.json: {exc}")
-        self.modules=modules
+        self.modules = None
         funcs = Program(self.imports)
-        while self.indented and self.t.value == "import" and self.ts[self.i+1].kind=="id":
+        self.native = funcs.native
+        seen = set()
+        while self.indented and self.t.value == "import" and self.ts[self.i+1].kind!="=":
             self.take("id")
-            language = self.take("id")
-            self.take(".")
-            module = language.value + "." + self.take("id").value
-            if module not in modules:
-                error(language, f"unknown adapter {module}")
+            first = self.take("id")
+            parts = [first]
+            while self.match("."):
+                parts.append(self.take("id"))
+            module = ".".join(part.value for part in parts)
+            foreign = first.value in ("python","go","rust")
+            if foreign:
+                if self.modules is None:
+                    try: self.modules=registry(self.project)
+                    except (KeyError,ValueError,TypeError,AttributeError,OSError) as exc:
+                        self.fail(f"invalid dna.bindings.json: {exc}")
+                if module not in self.modules: error(first, f"unknown adapter {module}")
+            else:
+                for part in parts: module_identifier(part)
             if self.t.value != "as": self.fail("expected as")
             self.take("id")
             alias = self.take("id")
-            if alias.value in self.imports: error(alias,"duplicate module alias")
-            self.imports[alias.value] = module
+            if alias.value in self.imports or alias.value in self.native: error(alias,"duplicate module alias")
+            if not foreign: module_identifier(alias,alias=True)
+            if module in seen: error(first,"duplicate import "+module)
+            seen.add(module)
+            if foreign: self.imports[alias.value]=module
+            else: self.native[alias.value]=NativeImport(module,first,alias)
             self.take(";")
-        if self.indented and self.t.kind not in ('fn', 'eof'):
+        if self.indented and self.t.kind not in ('fn','pub','eof'):
+            funcs.script=True
             name = Token('id', 'main', self.t.line, self.t.col)
             body = []
             while self.t.kind != 'eof':
@@ -97,7 +126,11 @@ class Parser:
             funcs.append((name, [], 'Int', body))
             return funcs
         while self.t.kind!='eof':
+            public=self.match('pub')
             self.take('fn'); name=self.take('id'); self.take('('); args=[]
+            if public:
+                if name.value=='main':error(name,'main cannot be exported')
+                funcs.exports.add(name.value)
             if self.t.kind!=')':
                 while True:
                     a=self.take('id'); self.take(':'); args.append((a,self.typ()))
@@ -174,7 +207,13 @@ class Parser:
         elif t.kind=='id':
             self.take('id')
             signature = None
-            if self.match("."):
+            native = None
+            if self.t.kind=="." and t.value in self.native:
+                native=t
+                self.take(".")
+                t=self.take("id")
+                if self.t.kind!="(":self.fail("expected native function call")
+            elif self.match("."):
                 if t.value not in self.imports: error(t,"unknown module alias")
                 module = self.imports[t.value]
                 t = self.take("id")
@@ -194,7 +233,9 @@ class Parser:
                                 self.take("=")
                         args.append(self.expr())
                         if not self.match(','): break
-                self.take(')'); left=('foreign',t,args,signature) if signature else ('call',t,args)
+                self.take(')')
+                if native: left=('qualified',t,args,native)
+                else: left=('foreign',t,args,signature) if signature else ('call',t,args)
             else: left=('name',t)
         else: self.fail("expected expression")
         while self.PREC.get(self.t.kind,0)>=minimum:
@@ -208,6 +249,11 @@ def error(t,m): raise CompileError(f"{t.line}:{t.col}: {m}")
 class Module:
     def __init__(self, funcs):
         self.imports = getattr(funcs,"imports",{})
+        if getattr(funcs,"native",{}): raise CompileError("native modules require the LLVM project frontend")
+        self.aliases=getattr(funcs,"aliases",{})
+        self.graph=getattr(funcs,"graph",None)
+        self.namespace=""
+        self.origins=getattr(funcs,"origins",{})
         self.uses_rpc=False
         self.funcs=funcs; self.sigs={}; self.globals=[]; self.strings={}; self.uses_heap=False; self.uses_io=False
         for name,args,ret,_ in funcs:
@@ -221,14 +267,41 @@ class Module:
     def string(self,s):
         b=s.encode('utf-8')+b'\0'
         if b not in self.strings:
-            name=f'@.str{len(self.strings)}'
+            name=f'@.str{len(self.strings)}{self.namespace}'
             self.globals.append(f'{name} = private unnamed_addr constant [{len(b)} x i8] c"'+''.join(f'\\{x:02X}' for x in b)+'"')
             self.strings[b]=name
         return self.strings[b]
-    def emit(self, entry='main'):
+    def fragments(self,cache):
+        from .modules import located
+        from copy import copy
+        groups={u.path:[] for u in self.graph.units.values()}
+        for f in self.funcs:groups[self.origins[f[0].value]].append(f)
+        functions=[]
+        for name in self.graph.order:
+            path=self.graph.units[name].path
+            funcs=groups[path]
+            def generate():
+                unit=copy(self)
+                unit.strings={}
+                unit.globals=[]
+                unit.uses_heap=unit.uses_io=unit.uses_rpc=False
+                unit.namespace="_"+name.encode("ascii").hex()
+                with located(path):
+                    bodies=[Function(unit,*f).emit() for f in funcs]
+                return [bodies,unit.globals,unit.uses_heap,unit.uses_io,unit.uses_rpc]
+            fragment=cache.get(name,funcs,self.imports,generate) if cache else generate()
+            bodies,strings,heap,io,rpc=fragment
+            functions.extend(bodies)
+            self.globals.extend(strings)
+            self.uses_heap |= heap
+            self.uses_io |= io
+            self.uses_rpc |= rpc
+        return functions
+
+    def emit(self, entry='main', cache=None):
         if self.sigs.get(entry) != ([], 'Int'):
             raise CompileError(f"entry point {entry} must take no arguments and return Int")
-        fs=[Function(self,*f).emit() for f in self.funcs]
+        fs=self.fragments(cache) if self.graph else [Function(self,*f).emit() for f in self.funcs]
         header=['; DNA v0.4 LLVM IR','declare i32 @printf(ptr, ...)','declare void @llvm.trap() cold noreturn nounwind', 'declare void @llvm.memset.p0.i64(ptr, i8, i64, i1)',
             'declare {i64, i1} @llvm.sadd.with.overflow.i64(i64, i64)',
             'declare {i64, i1} @llvm.ssub.with.overflow.i64(i64, i64)',
@@ -239,6 +312,13 @@ class Module:
                        "@dna_error = global i32 0", "@dna_live = global i64 0",
                        "declare i32 @dna_call(i8,i64,i64,i64,ptr,i64,ptr)"]
         finish=[]
+        result="%r"
+        if self.origins and not self.imports:
+            header.append("@dna_error = internal global i32 0")
+            finish=["  %status = load i32, ptr @dna_error",
+                    "  %failed = icmp ne i32 %status, 0",
+                    "  %result = select i1 %failed, i64 71, i64 %r"]
+            result="%result"
         if self.uses_rpc:
             header.extend(["declare i32 @dna_end(i32)", "declare i32 @dna_rpc(i64,i32,i64,ptr,i32,ptr)",
                            "declare void @dna_drop(i64,i64)"])
@@ -247,7 +327,7 @@ class Module:
                     "  store i32 %done, ptr @dna_error"]
         if self.uses_heap: header += ['declare ptr @calloc(i64, i64)', 'declare void @free(ptr)']
         if self.uses_io: header += ['declare i32 @getchar()', 'declare i32 @putchar(i32)']
-        return '\n'.join(header+self.globals+fs+['define i32 @main() {','entry:',f'  %r = call i64 @tl_{entry}()',*finish,'  %exit = trunc i64 %r to i32','  ret i32 %exit','}'])+'\n'
+        return '\n'.join(header+self.globals+fs+['define i32 @main() {','entry:',f'  %r = call i64 @tl_{entry}()',*finish,f'  %exit = trunc i64 {result} to i32','  ret i32 %exit','}'])+'\n'
 
 def is_resource(e,sigs):
     return ((e[0]=="call" and e[1].value in RESOURCE_INITIALIZERS and e[1].value not in sigs)
@@ -255,6 +335,7 @@ def is_resource(e,sigs):
 
 class Function:
     def __init__(self, mod,name,args,ret,body):
+        self.aliases=mod.aliases.get(name.value,mod.imports)
         self.mod=mod; self.name=name; self.args=args; self.ret=ret; self.body=body
         self.lines=[]; self.alloc=[]; self.scopes=[{}]; self.count=0; self.ended=False
         self.label='entry'
@@ -277,7 +358,7 @@ class Function:
         bad=self.fresh('trap'); good=self.fresh('ok'); self.branch(cond,bad,good)
         self.start(bad)
         self.cleanup_return()
-        if self.mod.imports:
+        if self.mod.imports or self.mod.origins:
             self.ins(f"store i32 {code}, ptr @dna_error")
             result = "void" if self.ret=="Void" else f"{IRTYPE[self.ret]} zeroinitializer"
             self.ins(f"ret {result}")
@@ -286,7 +367,7 @@ class Function:
             self.ins('unreachable')
         self.start(good)
     def var(self,t,ty,mut,v):
-        if t.value in self.mod.imports: error(t,"local shadows module alias")
+        if t.value in self.aliases: error(t,"local shadows module alias")
         if t.value in self.scopes[-1]: error(t,'duplicate local variable')
         ptr='%'+self.fresh('slot')
         self.alloc.append(f'  {ptr} = alloca {IRTYPE[ty]}')
@@ -301,7 +382,7 @@ class Function:
         if found is not None: return found
         error(t,f'unknown variable {t.value}')
     def buffer_decl(self,t,mut,e):
-        if t.value in self.mod.imports: error(t,"local shadows module alias")
+        if t.value in self.aliases: error(t,"local shadows module alias")
         if t.value in self.scopes[-1]: error(t,'duplicate local variable')
         args=e[2]
         if len(args)!=1 or args[0][0]!='lit' or args[0][1].kind!='int': error(e[1],'buffer size must be an integer literal')
@@ -312,7 +393,7 @@ class Function:
         self.ins(f'call void @llvm.memset.p0.i64(ptr {ptr}, i8 0, i64 {n*8}, i1 false)')
         self.scopes[-1][t.value]=('Buffer',mut,(ptr,n))
     def resource_decl(self,t,mut,e):
-        if t.value in self.mod.imports: error(t,"local shadows module alias")
+        if t.value in self.aliases: error(t,"local shadows module alias")
         if t.value in self.scopes[-1]: error(t,'duplicate local variable')
         if e[0]=="foreign" and isinstance(e[3],Bound):
             sig=e[3]
@@ -694,7 +775,7 @@ class Function:
                 self.ins(call)
                 result=None
             else: result=self.val(call)
-            if self.mod.imports:
+            if self.mod.imports or self.mod.origins:
                 status=self.val("load i32, ptr @dna_error")
                 self.guard(self.val(f"icmp ne i32 {status}, 0"),status)
             return ret,result
@@ -823,5 +904,13 @@ class Function:
         params=', '.join(f'{IRTYPE[ty]} %arg{i}' for i,(_,ty) in enumerate(self.args))
         return f'define {IRTYPE[self.ret]} @tl_{self.name.value}({params}) {{\n'+'\n'.join(self.lines[:1]+self.alloc+self.lines[1:])+'\n}'
 
-def compile_source(source,project=None):
-    return Module(Parser(source,project).parse()).emit()
+def program_for(source,project=None,entry=None):
+    program=Parser(source,project).parse()
+    if not program.native:return program,None
+    from .modules import Graph,bind
+    graph=Graph(source,project,entry,initial=program)
+    return bind(graph),graph
+
+
+def compile_source(source,project=None,entry=None):
+    return Module(program_for(source,project,entry)[0]).emit()

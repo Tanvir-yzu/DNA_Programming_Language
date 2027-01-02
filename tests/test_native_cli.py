@@ -26,6 +26,18 @@ class NativeCLI(unittest.TestCase):
         return subprocess.run([str(self.exe),*map(str,args)],input=data,capture_output=True,timeout=30,env=env,cwd=self.root)
     def sample(self,name="arithmetic"):
         return ROOT/"bootstrap/examples"/(name+".dna")
+    def test_native_modules(self):
+        src=ROOT/"examples/modules/main.dna"
+        for command in ("check","run","emit-ir"):
+            result=self.cmd(command,src)
+            self.assertEqual(result.returncode,0,result.stderr)
+            if command=="run":self.assertEqual(result.stdout.strip(),b"30")
+            if command=="emit-ir":self.assertIn(b"@tl_m.",result.stdout)
+        out=self.root/("native-modules"+SUFFIX)
+        result=self.cmd("build",src,"-O3","-o",out)
+        self.assertEqual(result.returncode,0,result.stderr)
+        self.assertEqual(subprocess.check_output([out]).strip(),b"30")
+
     def test_version(self):
         r=self.cmd("--version");self.assertEqual(r.returncode,0);self.assertIn(b"DNA 0.6.0",r.stdout)
     @unittest.skipIf(sys.version_info < (3,11), "pkg requires tomllib")

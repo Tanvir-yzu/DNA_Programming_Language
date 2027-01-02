@@ -14,7 +14,7 @@ def looks_indented(source):
     for line in source.splitlines():
         stripped=line.strip()
         if stripped and not stripped.startswith(('#','//')):
-            return bool(re.match(r'(?:def|print|let|import)\b|[A-Za-z_]\w*\s*=(?!=)',stripped))
+            return bool(re.match(r'(?:pub\s+def|def|print|let|import)\b|[A-Za-z_]\w*\s*=(?!=)',stripped))
     return False
 
 def lex_indented(source):
@@ -40,13 +40,15 @@ def lex_indented(source):
                 break
             if k==tokenize.NEWLINE:
                 if not logical: continue
+                if len(logical)>1 and logical[0].value=='pub' and logical[1].kind=='fn':
+                    logical[0]=Token('pub','pub',logical[0].line,logical[0].col)
                 if logical[-1].kind==':':
-                    if logical[0].kind not in ('fn','if','else','while'):
+                    if logical[0].kind not in ('pub','fn','if','else','while'):
                         fail(pos,'only a block header may end with colon')
                     logical[-1]=tok('{','{',(logical[-1].line,logical[-1].col-1))
                     awaiting=True
                 else:
-                    if logical[0].kind in ('fn','if','else','while'):
+                    if logical[0].kind in ('pub','fn','if','else','while'):
                         fail(pos,'expected colon after block header')
                     if logical[-1].kind != ';':
                         logical.append(tok(';',';',pos))

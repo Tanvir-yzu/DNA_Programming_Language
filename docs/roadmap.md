@@ -188,3 +188,5 @@ These features are planned for future work. The current development server does 
 ## 0.6.0 verification status
 
 The [Windows development report](hardening-060.md) supersedes the earlier ecosystem forecast. The [hosted platform and installer checks](../VERIFICATION.md#final-platform-verification) passed with publication disabled. Future investigations include sustained worker RSS growth, native source-level debug information, device-specific backends and binary transport for generated Go and Rust calls.
+
+Native multi-file work is tracked separately in [MODULE_TODO](../MODULE_TODO.md) and [MODULE_VERIFICATION](../MODULE_VERIFICATION.md).

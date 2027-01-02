@@ -1,0 +1,12 @@
+import mathlib as calc
+import python.numpy as np
+import go.math as gm
+import rust.stats as rs
+
+def main() -> int:
+    data = heap(2)
+    set(data,0,calc.add(10,20))
+    set(data,1,gm.isqrt(144))
+    assert(np.avg(data) == 21.0)
+    print(rs.sum(data))
+    return 0

@@ -1,0 +1,5 @@
+# Native modules
+
+In the indented frontend, place imports before declarations. Write import geometry.basic as geo to load geometry/basic.dna beside the entry file. All paths start from the entry directory, including transitive imports. Names are exact-case ASCII identifiers. The top-level namespaces python, go and rust are reserved for existing adapters. Each import requires a distinct alias. A module can be imported once per file. There are no wildcard, relative, absolute or implicit imports.
+
+Use pub def add(a: int, b: int) -> int: to export a typed function. Ordinary def is private. Entry code uses geo.add(10,20). Imports are local to one file and never re-exported. Only the entry file supplies main or a script. Libraries contain functions only, with no top-level execution, mutable globals or initialization. Dependency order is depth first in source order. Function order does not affect signatures. Qualified calls are statically resolved. Resource values cannot cross a function boundary. Importing a module executes no code.

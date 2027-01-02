@@ -5,6 +5,7 @@ $env:DNA_EDITOR_TEST=$stage
 New-Item -Type Directory -Path "$stage\fixture","$stage\data\User","$stage\extensions" | Out-Null
 foreach($folder in "native","bootstrap","dna"){Copy-Item $folder $stage -Recurse}
 Copy-Item examples/lab/dna.bindings.json "$stage\fixture"
+Copy-Item examples/modules "$stage\fixture\modules" -Recurse
 Copy-Item examples/dense.dna "$stage\fixture\ok.dna"
 [IO.File]::WriteAllText("$stage\fixture\main.dna","import python.arrays as np`n`ndef main() -> int:`n    print(np.neg(missing))`n    return 0`n")
 & "$stage\native\build-native.cmd"

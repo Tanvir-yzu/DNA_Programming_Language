@@ -1,0 +1,9 @@
+PASS activation 1.151.1
+PASS completion
+PASS hover and definition
+PASS signature
+PASS semantic tokens
+PASS Doctor diagnostic
+PASS module completion, hover, signature and two definition hops
+PASS imported diagnostic and repair
+PASS native debug session

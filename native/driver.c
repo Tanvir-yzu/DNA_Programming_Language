@@ -311,7 +311,7 @@ int main(int argc,char **argv){
 #endif
     if(argc==1 || (argc==2 && !strcmp(argv[1],"--help"))){help();return argc==1?1:0;}
     if(argc==2 && !strcmp(argv[1],"--version")){puts("DNA 0.6.0 (native bootstrap CLI)");return 0;}
-    if(!strcmp(argv[1],"pkg") || !strcmp(argv[1],"doctor") || !strcmp(argv[1],"serve") || !strcmp(argv[1],"update") || !strcmp(argv[1],"--full"))return frontend(argc,argv);
+    if(!strcmp(argv[1],"emit-ir") || !strcmp(argv[1],"pkg") || !strcmp(argv[1],"doctor") || !strcmp(argv[1],"serve") || !strcmp(argv[1],"update") || !strcmp(argv[1],"--full"))return frontend(argc,argv);
     if(argc<3)return fail("expected a command and .dna source");
     const char *cmd=argv[1],*source=argv[2],*output=NULL,*opt="-O2";
     int isrun=!strcmp(cmd,"run"), isbuild=!strcmp(cmd,"build"), ischeck=!strcmp(cmd,"check"), isemit=!strcmp(cmd,"emit-c");

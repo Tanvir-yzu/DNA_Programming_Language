@@ -33,7 +33,7 @@ jobs:
           clang --version
           rustc --version
           python -m pip install ruff==0.17.8
-          files="tests/test_hardening.py benchmarks/transport.py examples/lab/verify.py examples/lab/guards.py dna/bindings.py dna/go_gen.py dna/rust_gen.py dna/projects.py dna/rpc_source.py dna/dynamic_worker.py tests/test_universal.py benchmarks/universal.py .github/scripts/offline_replay.py dna/adapter_sources.py dna/adapters.py dna/packages.py dna/python_worker.py tests/test_polyglot.py benchmarks/polyglot.py"
+          files="dna/modules.py dna/module_cache.py tests/test_modules.py tests/test_hardening.py benchmarks/transport.py examples/lab/verify.py examples/lab/guards.py dna/bindings.py dna/go_gen.py dna/rust_gen.py dna/projects.py dna/rpc_source.py dna/dynamic_worker.py tests/test_universal.py benchmarks/universal.py .github/scripts/offline_replay.py dna/adapter_sources.py dna/adapters.py dna/packages.py dna/python_worker.py tests/test_polyglot.py benchmarks/polyglot.py"
           ruff format --check $files
           ruff check $files
           python -c "from dna.adapter_sources import RUST,GO; from pathlib import Path; Path('bridge.rs').write_text(RUST); Path('worker.go').write_bytes(GO.encode())"

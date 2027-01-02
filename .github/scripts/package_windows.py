@@ -27,6 +27,7 @@ def main():
         *sorted((ROOT / "dna").glob("*.py")),
         *sorted((ROOT / "examples").glob("*.dna")),
     ]
+    files.extend(sorted((ROOT / "examples/modules").glob("*.dna")))
     for name in ("lab", "cuda"):
         project = ROOT / "examples" / name
         files.extend(sorted(project.glob("*.dna")))
@@ -64,6 +65,7 @@ def main():
         verify(
             "18446744073709551615", "--full", "run", extracted / "examples/scalars.dna"
         )
+        verify("30", "run", extracted / "examples/modules/main.dna")
         verify("--port", "serve", "--help")
         verify("--rollback", "update", "--help")
 

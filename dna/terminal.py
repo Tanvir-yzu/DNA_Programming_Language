@@ -36,7 +36,7 @@ def count(n, noun):
     return f"{n} {noun}" + ("" if n == 1 else "s")
 
 
-def render(path, lines, issues, errors, warnings, *, strict, color, unicode, columns, run=False):
+def render(path, lines, issues, errors, warnings, *, strict, color, unicode, columns, run=False, sources=None):
     def style(text, code):
         return f"\033[{code}m{text}\033[0m" if color else text
 
@@ -50,7 +50,10 @@ def render(path, lines, issues, errors, warnings, *, strict, color, unicode, col
               "  " + rule]
     if not issues:
         result.append(f"  {style('PASS', green)}  {file}  {style('No issues found', green)}")
+    entry_lines=lines
     for issue in issues:
+        file=clean(issue.file or str(path))
+        lines=(sources or {}).get(issue.file,[]) if issue.file else entry_lines
         accent = red if issue.severity == "error" else yellow
         location = f"{file}:{issue.line}:{issue.column}" if issue.line else file
         message = clean(issue.message)
@@ -91,7 +94,7 @@ def render(path, lines, issues, errors, warnings, *, strict, color, unicode, col
     return "\n".join(result)
 
 
-def show_report(path, lines, issues, errors, warnings, strict, *, run=False):
+def show_report(path, lines, issues, errors, warnings, strict, *, run=False, sources=None):
     stream = sys.stdout
     encoding = stream.encoding or "utf-8"
     try:
@@ -101,5 +104,5 @@ def show_report(path, lines, issues, errors, warnings, strict, *, run=False):
         unicode = False
     report = render(path, lines, issues, errors, warnings, strict=strict,
                     color=supports_color(stream), unicode=unicode,
-                    columns=shutil.get_terminal_size().columns, run=run)
+                    columns=shutil.get_terminal_size().columns, run=run,sources=sources)
     print(report.encode(encoding, "replace").decode(encoding), flush=True)

@@ -1,0 +1,17 @@
+# Native module verification
+
+Baseline 6aa8f90. GitHub run 53279294981 succeeded before these changes. Windows local python -m unittest discover -s tests -p test_hardening.py passed 9/9. Prior v0.6.0 verification files remain unchanged.
+
+- Task 1 verified. docs/modules.md, dna/indent.py and dna/compiler.py define leading imports, pub def, qualified AST nodes and source locations. Grammar tests 2/2, existing polyglot Frontend 4/4 via unittest discovery.
+
+- Task 2 verified. dna/modules.py passed graph tests for nested diamond order, cycles and missing chains, file/depth caps, UTF-8 directory, alias roots, hard links, case and escaping junctions. Corrected an initial test fixture encoding problem. 5/5 via python -m unittest discover -s tests -p test_modules.py.
+
+- Task 3 verified. dna/modules.py bind and compiler function scopes enforce namespace separation, export visibility and entry uniqueness. 7/7 module tests passed, including two private helpers of the same name.
+
+- Task 4 verified. examples/universal/mixed.dna and mathlib.dna ran real NumPy, Pandas, Go and Rust, yielding 42. Fixed a named-tuple signature being rewritten as a plain tuple. DNA_UNIVERSAL=1 test_universal.py -k mixed passed success, failed Go call exit 70 with balanced cleanup, unchanged lock.
+
+- Task 5 verified. dna/compiler.py and tests/test_modules.py. 10/10 passed covering UInt64, Float32, Map, wrong signatures, moved owners, conflicting borrows, escapes, bounds and overflow. Pure projects now unwind native caller frames and return 71 on failed guards.
+
+- Task 6 verified. examples/modules/main.dna, calculator.dna, utils.dna printed 30 via LLVM and rebuilt C launcher. Linking.test_cli_and_ir passed nested diamond -O0/-O3 run and build from another directory with empty runtime PATH, one shared definition and no adapter calls. Doctor executed same snapshot and returned 30, existing Doctor tests 7/7.
+
+- Task 7 verified. dna/module_cache.py, doctor.py, vscode-dna and tests/test_modules.py. Windows module suite 14/14 including corrupt entries, parallel builds and transitive changes. powershell -File verification/editor-test.ps1 passed VS Code 1.151.1 after fixing drive-letter comparison. See verification/modules/editor.log. Native debugger launch only, no DNA source mapping.

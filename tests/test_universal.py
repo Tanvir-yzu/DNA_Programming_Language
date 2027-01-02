@@ -163,6 +163,14 @@ class RealPackages(unittest.TestCase):
             self.assertIn("live=0 workers=0", r.stderr)
             return r.stdout
 
+    def test_mixed_modules(self):
+        source = (DEMO / "mixed.dna").read_text()
+        lock = (DEMO / "dna.lock").read_bytes()
+        self.assertEqual(self.run_app(source, 3), "42\n")
+        failure = "import mathlib as calc\na=heap(3)\nprint(calc.invalid())"
+        self.assertEqual(self.run_app(failure, expected=70), "")
+        self.assertEqual(lock, (DEMO / "dna.lock").read_bytes())
+
     def test_programs(self):
         for file, expected in [
             (
