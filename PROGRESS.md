@@ -18,7 +18,7 @@
 - 2027-01-02 02:20 11A **COMPLETED** Updated README, setup, examples, editor, language, package and roadmap documentation. docs/hardening-060.md records architecture, IPC, security, readiness, compatibility, unsupported capabilities and release notes. Local report links and calculated tables checked.
 - 2027-01-02 02:20 11B **COMPLETED** Windows final discovery passed 109 of 110 with one Linux-only skip. Verified artifact SHA256, ZIP and VSIX source matches, real upgrade and rollback, editor, ASan, offline replay and measurement equivalence. Extended one-million-request run completed in 35.20 s. See verification/README.md and dist/hardening-060. Installer unsigned. No external publication. Outstanding platform gates are 8B and 8D.
 
-## Resume point
+## Historical checkpoint before Windows replay repair
 
 35/37 verified (94.6%). Development took place on feature/hardening-060. The original main.dna working copy is excluded from the v0.6.0 main update. The commit marker [skip release] keeps the test jobs enabled and skips automatic tagging and publication for this push. Windows artifacts are local under dist/hardening-060. The setup executable is unsigned.
 
@@ -26,3 +26,11 @@
 - 8D needs a disposable Windows runner for installer/test-install.py including user PATH changes and uninstall. The successful portable upgrade used a private temporary directory. The Windows build and installer checks can also run on a non-main workflow dispatch. Local YAML checks confirmed that the release job remains gated to main and unchanged by this dispatch option. No remote run was started.
 
 Implementation locations include dna/compiler.py and ownership.py for native values, bindings.py and dynamic_worker.py for API contracts, go_gen.py and rust_gen.py for wrappers, backend.py and rpc_source.py for transport, packages.py for receipts and conflicts, and vscode-dna/extension.js for the editor. See verification/README.md for the individual checks and docs/hardening-060.md for limitations.
+- 2027-01-02 17:17 8B **COMPLETED** Run 53180890987, commit f51fed8. Native Ubuntu 164684138887 and macOS 164684139298 passed. Universal jobs 164684139248 and 164684139261 passed fresh resolution, offline replay and 110 tests with 2 and 3 skips respectively. Linux allocation wrapper passed.
+- 2027-01-02 17:17 6B,8D **IN_PROGRESS** Reopened offline verification after job 164684139440 failed. Reproduced exit 1 through a Windows junction. Verify the repaired path and real prior-version installer upgrade on hosted Windows.
+
+## Windows replay repair
+
+[Job 164684139440](https://github.com/Tanvir-yzu/DNA_Programming_Language/actions/runs/53180890987/job/164684139440) failed after Go verification. The complete 962-line log shows both RUNNER~1 and runneradmin. CPython 3.12.10 raised CalledProcessError at offline_replay.py line 37 when python -m dna pkg install --offline --allow-build exited 1. The underlying ValueError was "expected local crate inside project" for rust:dna_stats = path:stats, before offline Cargo execution. No TLS, cache or checksum error preceded it.
+
+On Windows, a junction named RUNNER~1 targeting runneradmin under a temporary path containing spaces reproduced the same failure and exit code. The volume did not emit short names, so the junction supplied an equivalent path alias. The old check compared a resolved crate to a lexical project path. The generator now canonicalizes its work root and shares the containment check with installed-project verification. A regression test accepts the alias and rejects both external junctions and missing manifests. Offline replay checks both lockfiles byte for byte. Hosted installer verification now includes the digest-pinned v0.5.5 installer, runtime rollback, setup upgrade and reinstall. Publication requires an explicit owner dispatch after the test matrices pass.

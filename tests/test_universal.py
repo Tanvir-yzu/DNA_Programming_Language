@@ -13,6 +13,7 @@ from dna.compiler import CompileError, compile_source
 from dna.doctor import inspect_source
 from dna.packages import check, install, manifest
 from dna.projects import validate_catalog
+from dna.rust_gen import local_crate
 
 ROOT = Path(__file__).resolve().parents[1]
 DEMO = ROOT / "examples/universal"
@@ -20,6 +21,34 @@ PY = "import python.pandas as pd\nimport python.numpy as np\nimport python.slug 
 
 
 class Catalog(unittest.TestCase):
+    def test_local_crate_aliased_project_and_escape(self):
+        def link(alias, target):
+            if os.name == "nt":
+                import _winapi
+
+                _winapi.CreateJunction(str(target), str(alias))
+            else:
+                alias.symlink_to(target, target_is_directory=True)
+
+        with tempfile.TemporaryDirectory(prefix="DNA replay ") as tmp:
+            base = Path(tmp)
+            project = base / "runneradmin"
+            alias = base / "RUNNER~1"
+            crate = project / "demo" / "stats"
+            crate.mkdir(parents=True)
+            (crate / "Cargo.toml").touch()
+            link(alias, project)
+            root = alias / "demo"
+            self.assertFalse(crate.resolve().is_relative_to(root))
+            self.assertEqual(local_crate(root, "stats"), crate.resolve())
+            outside = base / "other"
+            outside.mkdir()
+            (outside / "Cargo.toml").touch()
+            link(project / "demo" / "escape", outside)
+            for invalid in ("escape", "missing", "../../other"):
+                with self.assertRaisesRegex(ValueError, "inside project"):
+                    local_crate(root, invalid)
+
     def test_examples(self):
         for name in ("main.dna", "collections.dna", "extended.dna"):
             source = (DEMO / name).read_text()

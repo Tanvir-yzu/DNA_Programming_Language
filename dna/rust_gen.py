@@ -182,6 +182,19 @@ def wrapper(sig, m, c):
     return "\n".join(lines)
 
 
+def local_crate(root, relative):
+    # A Windows cwd can contain 8.3 components such as RUNNER~1.
+    # Compare physical paths on both sides, including junction targets.
+    project = root.resolve(strict=True)
+    directory = (project / relative).resolve()
+    if (
+        not directory.is_relative_to(project)
+        or not (directory / "Cargo.toml").is_file()
+    ):
+        raise ValueError(f"expected local crate inside project: {relative}")
+    return directory
+
+
 def local_digest(directory):
     h = hashlib.sha256()
     for path in sorted(directory.rglob("*")):
@@ -205,6 +218,7 @@ def generate(root, deps, selected, offline, locked):
     offline = offline or os.environ.get("CARGO_NET_OFFLINE") == "true"
     from .packages import digest, write
 
+    root = root.resolve(strict=True)
     base = root / ".dna"
     work = base / "rust"
     (work / "src").mkdir(parents=True, exist_ok=True)
@@ -243,12 +257,7 @@ def generate(root, deps, selected, offline, locked):
     required = {"serde_json": "1.0.157"} if needs_json else {}
     for name, v in sorted({**required, **deps}.items()):
         if v.startswith("path:"):
-            directory = (root / v[5:]).resolve()
-            if (
-                not directory.is_relative_to(root)
-                or not (directory / "Cargo.toml").is_file()
-            ):
-                raise ValueError("expected local crate inside project")
+            directory = local_crate(root, v[5:])
             local[name] = local_digest(directory)
             spec = "path=" + json.dumps(
                 os.path.relpath(directory, work).replace(os.sep, "/")

@@ -1,10 +1,12 @@
 """Exercise the actual EXE only in a disposable GitHub-hosted Windows job."""
+import hashlib
 import json
 from contextlib import chdir
 import os
 from pathlib import Path
 import shutil
 import subprocess
+import sys
 import tempfile
 import time
 from urllib.request import urlopen
@@ -52,13 +54,45 @@ def test_install():
         project.mkdir()
         source = project / "test.dna"
         source.write_text('print("Hello from another directory")')
+        # Use the published setup as the actual upgrade baseline. Keep it
+        # outside dist so it cannot be included in the candidate artifacts.
+        previous = Path(tmp) / "DNA-Setup-0.5.5-windows-x64.exe"
+        with urlopen("https://github.com/Tanvir-yzu/DNA_Programming_Language/releases/download/v0.5.5/" + previous.name, timeout=60) as response:
+            previous.write_bytes(response.read(16 * 1024 * 1024))
+        if hashlib.sha256(previous.read_bytes()).hexdigest() != "c63f1ed0a3cfcb8cd55050fea34a5eba0cf1700b79a8b6066ddac8f66d3e5503":
+            raise ValueError("prior installer SHA-256 mismatch")
+        setup(previous, f"/DIR={app}", "/TASKS=path,associate", "/CURRENTUSER")
+        exe = app / "bin/dna.exe"
+        def installed_version():
+            return subprocess.check_output([exe, "--full", "--version"], cwd=project, text=True, timeout=30).strip()
+        assert installed_version() == "DNA 0.5.5"
+        assert user_value("Environment", "Path").split(";").count(str(app)) == 1
+        (app / "personal.dna").write_text("my program")
+        (app / "examples/main.dna").write_text("edited sample")
+        sys.path.insert(0, str(Path.cwd()))
+        from dna import updater
+        archive, = Path("dist").glob("DNA-*-windows-x64.zip")
+        version = archive.name.removeprefix("DNA-").removesuffix("-windows-x64.zip")
+        sums = (archive.parent / "SHA256SUMS.txt").read_text().splitlines()
+        for artifact in (archive, installer):
+            digest = hashlib.sha256(artifact.read_bytes()).hexdigest()
+            if f"{digest}  {artifact.name}" not in sums:
+                raise ValueError(f"SHA-256 mismatch for {artifact.name}")
+            print("Verified SHA-256", artifact.name, digest)
+        directory = app / "bin/updates"
+        updater.install(directory, updater.state(directory), version, archive.read_bytes())
+        assert installed_version() == "DNA " + version
+        subprocess.run([exe, "--full", "update", "--rollback"], cwd=project,
+                       input="yes\n", text=True, check=True, timeout=30)
+        assert installed_version() == "DNA 0.5.5"
+        print("Verified installed runtime upgrade and rollback to 0.5.5")
         for attempt in range(2):
             setup(installer, f"/DIR={app}", "/TASKS=path,associate", "/CURRENTUSER")
+            assert installed_version() == "DNA " + version
             assert user_value("Environment", "Path").split(";").count(str(app)) == 1
             assert user_value(r"Software\Classes\TanvirYzu.DNA.Source\shell\open\command", "")
-            if attempt == 0:
-                (app / "personal.dna").write_text("my program")
-                (app / "examples/main.dna").write_text("edited sample")
+            assert (app / "personal.dna").read_text() == "my program"
+            assert (app / "examples/main.dna").read_text() == "edited sample"
         assert (app / "examples/main.dna").read_text() == "edited sample"
         env = os.environ.copy()
         env["PATH"] = os.path.expandvars(user_value("Environment", "Path")) + ";" + env["PATH"]

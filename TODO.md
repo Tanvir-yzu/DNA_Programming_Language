@@ -24,7 +24,7 @@ The complete work order below is indexed by phase and dependency. Partial work n
 | 5B | COMPLETED | 2A,2B,2C,4B | Handle release, cancellation, failure, panic, crash, timeout, object limits and process lifecycle |
 | 5C | COMPLETED | 4B | Parser, binding and IPC fuzzing, ASan, static checks and allocation balance |
 | 6A | COMPLETED | 1A | All pkg commands, dependency and import mapping, conflict checks, tool diagnostics, approval and update separation |
-| 6B | COMPLETED | 6A | Hashes, cache validation, target and toolchain records, dependency locks and offline replay |
+| 6B | IN_PROGRESS | 6A | Hashes, cache validation, target and toolchain records, dependency locks and offline replay |
 | 6C | COMPLETED | 6A | Live verified Cargo TLS resolution and clean online install |
 | 7A | COMPLETED | 2A,2B,2C | Scientific computing with structured Rust output |
 | 7B | COMPLETED | 2D,2B,2C | Deterministic sklearn training, predictions and metrics |
@@ -33,9 +33,9 @@ The complete work order below is indexed by phase and dependency. Partial work n
 | 7E | COMPLETED | 2A,2B,2C | New packages across three ecosystems without compiler changes |
 | 7F | COMPLETED | 5A,5B | Thousands of calls and repeated owner release, failures and cleanup |
 | 8A | COMPLETED | 1A | Cross-platform native and universal CI, fresh and offline dependency gates, release dependency |
-| 8B | NOT TESTED | 8A | Linux x64 and macOS results on actual hosts |
+| 8B | COMPLETED | 8A | Linux x64 and macOS results on actual hosts |
 | 8C | COMPLETED | 6B | Windows portable extraction, native and LLVM execution, project dependencies, upgrade, integrity, preservation and rollback |
-| 8D | NOT TESTED | 8A | Disposable Windows install, upgrade, PATH and uninstall verification |
+| 8D | IN_PROGRESS | 8A | Disposable Windows install, upgrade, PATH and uninstall verification |
 | 9A | COMPLETED | 4A,4B,4C,4D | Compile and execute identical scalar, small and large cases, cold/warm, batching, mapped versus copying, CPU and RSS statistics |
 | 9B | COMPLETED | 7F | Long-run process-tree memory observations |
 | 10A | COMPLETED | 1A | VS Code grammar, semantic tokens, completion, signatures, documentation, navigation and diagnostics |

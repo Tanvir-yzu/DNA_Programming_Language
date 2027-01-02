@@ -118,10 +118,10 @@ def artifacts(root, data):
 def verify(root, deps, info, record):
     data = validate_catalog(root, deps)
     if "rust" in info:
-        from .rust_gen import local_digest
+        from .rust_gen import local_crate, local_digest
 
         for name, expected in info["rust"]["local"].items():
-            if local_digest(root / deps["rust:" + name][5:]) != expected:
+            if local_digest(local_crate(root, deps["rust:" + name][5:])) != expected:
                 raise ValueError(f"local crate {name} changed, refresh its pin")
     if data:
         if info.get("catalog") != normalized_digest(

@@ -4,6 +4,11 @@ on:
     branches: ['**']
   pull_request:
   workflow_dispatch:
+    inputs:
+      publish:
+        description: Publish only with explicit repository owner authorization
+        type: boolean
+        default: false
 concurrency:
   group: dna-${{ github.ref }}
   cancel-in-progress: false
@@ -52,6 +57,7 @@ jobs:
         run: |
           $exe = Get-Item dist/DNA-Setup-*.exe
           $sig = Get-AuthenticodeSignature $exe.FullName
+          Write-Output "Installer Authenticode status $($sig.Status)"
           @{ file=$exe.Name; status=$sig.Status.ToString(); publisher=$sig.SignerCertificate.Subject } |
             ConvertTo-Json | Set-Content dist/SIGNATURE_REPORT.json -Encoding utf8
       - uses: actions/upload-artifact@v7
@@ -66,7 +72,7 @@ jobs:
   release:
     name: Publish numbered Windows release
     needs: [test, universal]
-    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main' && !github.event.deleted && !contains(github.event.head_commit.message, '[skip release]')
+    if: github.event_name == 'workflow_dispatch' && inputs.publish && github.actor == github.repository_owner && github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     permissions:
       contents: write
