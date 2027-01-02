@@ -1,0 +1,5 @@
+test_checked_interfaces (test_modules.Safety.test_checked_interfaces) ... ok
+test_invalid_library (test_modules.Safety.test_invalid_library) ... ok
+test_nested_cleanup (test_modules.Safety.test_nested_cleanup) ... ok
+Ran 3 tests in 1.937s
+OK

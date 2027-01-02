@@ -1,0 +1,37 @@
+https://github.com/Tanvir-yzu/DNA_Programming_Language/actions/runs/53294162336/job/165045233719
+9cf7f75335279f04811fa62dba1277927243b4e8
+success
+Apple clang version 21.0.0 (clang-2100.1.1.101)
+Target: arm64-apple-darwin25.6.0
+test_bad_imports (test_modules.Grammar.test_bad_imports) ... ok
+test_export_and_locations (test_modules.Grammar.test_export_and_locations) ... ok
+test_chain (test_modules.GraphTests.test_chain) ... ok
+test_diamond (test_modules.GraphTests.test_diamond) ... ok
+test_paths (test_modules.GraphTests.test_paths) ... ok
+test_cache_boundary (test_modules.Incremental.test_cache_boundary) ... ok
+test_invalidation (test_modules.Incremental.test_invalidation) ... ok
+test_parallel (test_modules.Incremental.test_parallel) ... ok
+test_cli_and_ir (test_modules.Linking.test_cli_and_ir) ... ok
+test_fuzz_native_frontend (test_modules.Mutations.test_fuzz_native_frontend) ... ok
+test_access (test_modules.Names.test_access) ... ok
+test_scoped (test_modules.Names.test_scoped) ... ok
+test_checked_interfaces (test_modules.Safety.test_checked_interfaces) ... ok
+test_invalid_library (test_modules.Safety.test_invalid_library) ... ok
+test_nested_cleanup (test_modules.Safety.test_nested_cleanup) ... ok
+test_native_modules (test_native_cli.NativeCLI.test_native_modules) ... ok
+test_windows_unicode_console (test_native_cli.NativeCLI.test_windows_unicode_console) ... skipped 'Windows console'
+test_native_allocation_balance (test_ownership.OwnerTests.test_native_allocation_balance) ... skipped 'Linux linker-wrapper audit'
+test_nested_cleanup (test_polyglot.Integration.test_nested_cleanup) ... skipped 'set DNA_INTEGRATION=1 after demo install'
+test_nonfinite_and_tensor_cleanup (test_polyglot.Integration.test_nonfinite_and_tensor_cleanup) ... skipped 'set DNA_INTEGRATION=1 after demo install'
+test_protocol_errors (test_polyglot.Integration.test_protocol_errors) ... skipped 'set DNA_INTEGRATION=1 after demo install'
+test_real_workers (test_polyglot.Integration.test_real_workers) ... skipped 'set DNA_INTEGRATION=1 after demo install'
+test_repeated_and_float (test_polyglot.Integration.test_repeated_and_float) ... skipped 'set DNA_INTEGRATION=1 after demo install'
+test_cleanup_across_frames (test_universal.RealPackages.test_cleanup_across_frames) ... skipped 'install examples/universal and set DNA_UNIVERSAL=1'
+test_inferred_binding (test_universal.RealPackages.test_inferred_binding) ... skipped 'install examples/universal and set DNA_UNIVERSAL=1'
+test_mixed_modules (test_universal.RealPackages.test_mixed_modules) ... skipped 'install examples/universal and set DNA_UNIVERSAL=1'
+test_programs (test_universal.RealPackages.test_programs) ... skipped 'install examples/universal and set DNA_UNIVERSAL=1'
+test_repeated_objects (test_universal.RealPackages.test_repeated_objects) ... skipped 'install examples/universal and set DNA_UNIVERSAL=1'
+test_v2_faults (test_universal.RealPackages.test_v2_faults) ... skipped 'install examples/universal and set DNA_UNIVERSAL=1'
+test_refuse_and_offline_rollback (test_updater.UpdateTests.test_refuse_and_offline_rollback) ... skipped 'Windows CLI'
+Ran 128 tests in 59.148s
+OK (skipped=14)

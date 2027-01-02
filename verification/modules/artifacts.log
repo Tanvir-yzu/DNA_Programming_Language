@@ -1,0 +1,10 @@
+DNA-0.6.0-windows-x64.zip SHA-256 08958ee3c6c95fb9bbf1766a5d78e2abeb4655054e4956fd4bbcc85c2af8feba
+dna-language.vsix SHA-256 895d30a57c498d8947482522183e9a7c20da458f8dad3f4f8931b545799634f8
+DNA-Setup-0.6.0-windows-x64.exe SHA-256 5aafa7bc4cb28b1fa672531009c68ec83a128edbe090a9430f13dfd9aff7d2a4
+Local installer Authenticode NotSigned
+dna.exe SHA-256 29bd00ca1dbc16a69ba08777a6c38cc97740782267448ef38fce37b0df19dd37
+GetShortPathNameW alias present: True
+<stage>\bin\dna.exe run <short-path> => 30
+<stage>\bin\dna.exe run main.dna => 30
+<stage>\bin\dna.exe build main.dna => Built <stage>\rebuild\main.exe
+<stage>\rebuild\main.exe => 30

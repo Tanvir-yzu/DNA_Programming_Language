@@ -1,0 +1,10 @@
+{"trial": 1, "mode": "cold", "build_ms": 937.47, "python": "3.14.6", "target": "Windows-AMD64", "hits": [], "misses": ["utils", "calculator", "<entry>"]}
+{"trial": 1, "mode": "warm", "build_ms": 554.05, "python": "3.14.6", "target": "Windows-AMD64", "hits": ["utils", "calculator", "<entry>"], "misses": []}
+{"trial": 2, "mode": "cold", "build_ms": 538.48, "python": "3.14.6", "target": "Windows-AMD64", "hits": [], "misses": ["utils", "calculator", "<entry>"]}
+{"trial": 2, "mode": "warm", "build_ms": 529.06, "python": "3.14.6", "target": "Windows-AMD64", "hits": ["utils", "calculator", "<entry>"], "misses": []}
+{"trial": 3, "mode": "cold", "build_ms": 573.83, "python": "3.14.6", "target": "Windows-AMD64", "hits": [], "misses": ["utils", "calculator", "<entry>"]}
+{"trial": 3, "mode": "warm", "build_ms": 550.79, "python": "3.14.6", "target": "Windows-AMD64", "hits": ["utils", "calculator", "<entry>"], "misses": []}
+{"trial": 4, "mode": "cold", "build_ms": 532.49, "python": "3.14.6", "target": "Windows-AMD64", "hits": [], "misses": ["utils", "calculator", "<entry>"]}
+{"trial": 4, "mode": "warm", "build_ms": 898.45, "python": "3.14.6", "target": "Windows-AMD64", "hits": ["utils", "calculator", "<entry>"], "misses": []}
+{"trial": 5, "mode": "cold", "build_ms": 619.85, "python": "3.14.6", "target": "Windows-AMD64", "hits": [], "misses": ["utils", "calculator", "<entry>"]}
+{"trial": 5, "mode": "warm", "build_ms": 514.84, "python": "3.14.6", "target": "Windows-AMD64", "hits": ["utils", "calculator", "<entry>"], "misses": []}

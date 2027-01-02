@@ -8,6 +8,8 @@
 
 ## 0.6.0 development build
 
+Try [native modules](docs/modules.md) with `python -m dna run examples/modules/main.dna`. The three source files compile into one program that prints `30`.
+
 Try the checked [scalars](examples/scalars.dna) and [dense arrays](examples/dense.dna) with the LLVM frontend. The [CPU lab](examples/lab/README.md) runs scientific computing, classification, inference, image processing and repeated worker cleanup. [CUDA](examples/cuda/README.md) has a separate environment. Read the [release notes and compatibility report](docs/hardening-060.md) before installing dependencies.
 
 ~~~powershell
