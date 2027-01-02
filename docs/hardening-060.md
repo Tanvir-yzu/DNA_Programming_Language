@@ -1,6 +1,6 @@
 # DNA 0.6.0 development release notes
 
-This local build extends the LLVM frontend, generated worker adapters and VS Code tools. It remains experimental. The two outstanding platform gates are tracked in [TODO](../TODO.md). No release has been published.
+This local build extends the LLVM frontend, generated worker adapters and VS Code tools. It remains experimental. All six [platform jobs](../VERIFICATION.md#final-platform-verification) passed on 93f84fa. No release has been published.
 
 ## Compatibility
 
@@ -17,7 +17,8 @@ This local build extends the LLVM frontend, generated worker adapters and VS Cod
 | PASS | VS Code 1.151.1 | [Isolated host](../verification/editor.log), native debugging with Microsoft C/C++ |
 | PASS | Windows packaging | [Portable build, installer build, prior runtime upgrade and rollback](../verification/windows.log) |
 | UNSUPPORTED | Arbitrary ABI calls, inferred Rust lifetimes, full async runtimes, native source breakpoints | Use reviewed bindings and native disassembly where appropriate |
-| NOT TESTED | Other package versions and APIs, Torch and TensorFlow GPU execution, macOS and Linux, installer PATH changes and uninstall | Run the platform matrices and disposable installer job before release |
+| PASS | Ubuntu x64, macOS arm64, Windows x64, installer upgrade, PATH restoration and uninstall | [Hosted verification](../VERIFICATION.md#final-platform-verification) |
+| NOT TESTED | Other package versions and APIs, Torch and TensorFlow GPU execution | GPU evidence covers CuPy only |
 
 The [lab](../examples/lab/README.md) includes expected outputs and failure cases. The GPU project has a separate [setup](../examples/cuda/README.md). Accuracy is measured on the training set. No model-quality claim follows from this test.
 

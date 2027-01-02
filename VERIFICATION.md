@@ -35,3 +35,32 @@ Implementation locations include dna/compiler.py and ownership.py for native val
 On Windows, a junction named RUNNER~1 targeting runneradmin under a temporary path containing spaces reproduced the same failure and exit code. The volume did not emit short names, so the junction supplied an equivalent path alias. The old check compared a resolved crate to a lexical project path. The generator now canonicalizes its work root and shares the containment check with installed-project verification. A regression test accepts the alias and rejects both external junctions and missing manifests. Offline replay checks both lockfiles byte for byte. Hosted installer verification now includes the digest-pinned v0.5.5 installer, runtime rollback, setup upgrade and reinstall. Publication requires an explicit owner dispatch after the test matrices pass.
 
 Local aliased replay passed with the same universal lock SHA-256 before and after (170db2773a35314c90c78407ccdb55d36651dc075220a7708421d98635d4344a). The first hosted regression setup hit WinError 183 at junction creation in job 164992292031 because NTFS provided the short name automatically. The test now uses that actual alias, checks samefile, and creates a junction only when the alias is absent. All containment assertions remain enabled.
+- 2027-01-02 17:26 6B **COMPLETED** Windows job 164992292475 separately passed fresh dependency resolution at 09:22:55 UTC and clean offline replay at 09:25:06 UTC. Windows alias logs verification/windows-replay-before.log and windows-replay-after.log show the original exception and repaired install, doctor, all three examples, unchanged locks and cleanup.
+- 2027-01-02 17:31 8D **COMPLETED** Hosted Windows job 164994978399 passed digest-pinned 0.5.5 setup, 0.6.0 runtime activation and rollback, setup upgrade, reinstall, one PATH entry, HTTP, uninstall, PATH restoration and project preservation. Downloaded windows-x64 and rechecked both SHA-256 values and ZIP integrity independently. Installer Authenticode status NotSigned.
+- 2027-01-02 17:36 11B **COMPLETED** Run 53277733891 at 93f84fa passed all six native and universal jobs. Fresh resolution, clean cache-only rebuild, scientific CPU tests, hosted installer lifecycle and both artifact digests verified. Publication skipped. See VERIFICATION.md for job links and exact counts.
+
+## Final platform verification
+
+**37/37 roadmap items verified.** [GitHub Actions run 53277733891](https://github.com/Tanvir-yzu/DNA_Programming_Language/actions/runs/53277733891) tested commit 93f84fa on Ubuntu 26.04 x64, macOS 26 arm64 and Windows Server 2025 x64. All six test jobs passed and the release job was skipped. This percentage measures the defined backlog. It does not certify every package or deployment.
+
+| Job | Passed | Skipped | Suite seconds |
+|---|---:|---:|---:|
+| [test (macos-latest)](https://github.com/Tanvir-yzu/DNA_Programming_Language/actions/runs/53277733891/job/164994978261) | 98 | 13 | 51.470 |
+| [test (ubuntu-latest)](https://github.com/Tanvir-yzu/DNA_Programming_Language/actions/runs/53277733891/job/164994978055) | 99 | 12 | 18.566 |
+| [test (windows-latest)](https://github.com/Tanvir-yzu/DNA_Programming_Language/actions/runs/53277733891/job/164994978399) | 100 | 11 | 46.956 |
+| [universal / integration (macos-latest)](https://github.com/Tanvir-yzu/DNA_Programming_Language/actions/runs/53277733891/job/164994978499) | 108 | 3 | 102.087 |
+| [universal / integration (ubuntu-latest)](https://github.com/Tanvir-yzu/DNA_Programming_Language/actions/runs/53277733891/job/164994978338) | 109 | 2 | 47.903 |
+| [universal / integration (windows-latest)](https://github.com/Tanvir-yzu/DNA_Programming_Language/actions/runs/53277733891/job/164994978327) | 110 | 1 | 62.591 |
+
+Each job discovered 111 tests. Native runs omit integration cases. Platform-specific skips remain visible in the job logs. Linux passed the allocation wrapper. Windows passed the real short-name regression, scientific CPU lab, package and installer checks. The separate local Windows suite passed 110 of 111 tests with the Linux-only allocation test skipped.
+
+All three universal jobs resolved fresh dependencies before copying source, lock and registry caches to a new directory with spaces. The Windows job logged RUNNER~1 resolving to runneradmin. Offline install, package doctor and main.dna, extended.dna and collections.dna passed. Both lockfiles matched byte for byte and the temporary tree was removed. [Local failure](verification/windows-replay-before.log) and [local repair](verification/windows-replay-after.log) document the junction reproduction.
+
+The disposable Windows job verified the pinned v0.5.5 installer, runtime upgrade and rollback, v0.6.0 installer upgrade, reinstall, PATH and association changes, HTTP checks, user file preservation and uninstall. The windows-x64 artifact was downloaded and rehashed independently. Authenticode reported NotSigned. SHA-256 values below apply to this run only.
+
+~~~text
+f73bb82b9a1c257700eaa5fa8f771255c32ac731df1ba4742ba01fb12bed5036  DNA-0.6.0-windows-x64.zip
+a2847f259fbe6e0f0da14b9799498b28405440d5e034eb245cdabb17148b2a55  DNA-Setup-0.6.0-windows-x64.exe
+~~~
+
+No tag or public release was created. Pushes run the tests without publishing. Release requires an explicit owner dispatch on main with publish enabled and all test dependencies passing.

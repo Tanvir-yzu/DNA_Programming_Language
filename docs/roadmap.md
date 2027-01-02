@@ -187,4 +187,4 @@ These features are planned for future work. The current development server does 
 
 ## 0.6.0 verification status
 
-The [Windows development report](hardening-060.md) supersedes the earlier ecosystem forecast. Remaining release checks include native and universal results for Linux and macOS plus a disposable Windows installer run. Future investigations include sustained worker RSS growth, native source-level debug information, device-specific backends and binary transport for generated Go and Rust calls.
+The [Windows development report](hardening-060.md) supersedes the earlier ecosystem forecast. The [hosted platform and installer checks](../VERIFICATION.md#final-platform-verification) passed with publication disabled. Future investigations include sustained worker RSS growth, native source-level debug information, device-specific backends and binary transport for generated Go and Rust calls.
