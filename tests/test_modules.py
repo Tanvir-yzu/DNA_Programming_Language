@@ -247,7 +247,12 @@ class Linking(Project):
             p = subprocess.run(
                 [sys.executable, "-m", "dna", *args],
                 cwd=self.base,
-                env=dict(os.environ, PYTHONPATH=str(repo), DNA_NO_UPDATE_NOTICES="1"),
+                env=dict(
+                    os.environ,
+                    PYTHONPATH=str(repo),
+                    DNA_NO_UPDATE_NOTICES="1",
+                    PYTHONIOENCODING="cp1252",
+                ),
                 capture_output=True,
                 text=True,
                 timeout=40,
@@ -267,7 +272,7 @@ class Linking(Project):
         for level in ["-O0", "-O3"]:
             self.assertEqual(invoke("run", entry, level), "30\n")
             exe = self.base / ("built" + level + ".exe")
-            invoke("build", entry, level, "-o", exe)
+            self.assertIn(r"\u09ac", invoke("build", entry, level, "-o", exe))
             result = subprocess.run(
                 [exe],
                 cwd=self.base,

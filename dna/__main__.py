@@ -117,7 +117,14 @@ def main():
         if a.command=='build':
             out=a.output or a.source.with_suffix(suffix or '.bin')
             if out.resolve()==a.source.resolve(): raise BackendError('Output would overwrite source')
-            print(f'Built {build(ir,out,a.O,a.source.resolve().parent)}'); return 0
+            built=build(ir,out,a.O,entry.parent)
+            # A redirected Windows stream may use a legacy code page.
+            message=f'Built {built}'
+            try:
+                print(message)
+            except UnicodeEncodeError:
+                print(ascii(message)[1:-1])
+            return 0
         return run_program(ir,a.O,a.source.resolve().parent)
     except (CompileError,BackendError,OSError,UnicodeError,RecursionError) as e:
         print(f'{a.source}: {e}',file=sys.stderr); return 1
